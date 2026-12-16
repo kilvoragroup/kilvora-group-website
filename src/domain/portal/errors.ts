@@ -1,7 +1,7 @@
 import { type LocalizedText, v } from "@/content/types";
 
 /**
- * Tradução de erros da base (SQLSTATE das RPCs/RLS da M1–M3) e do PostgREST para mensagens
+ * Tradução de erros da base (SQLSTATE das RPCs/RLS da M1–M5) e do PostgREST para mensagens
  * neutras pt-AO/pt-BR.
  *
  * Regras:
@@ -56,7 +56,38 @@ export type PortalErrorReason =
   | "provisioning_mismatch"
   | "has_activity"
   | "self_action_forbidden"
-  | "concurrent_change";
+  | "concurrent_change"
+  // MY KILVORA (M5 / KG-G1)
+  | "not_a_client"
+  | "invalid_name"
+  | "invalid_country"
+  | "invalid_sector"
+  | "too_many_organizations"
+  | "invitation_pending"
+  | "too_many_invitations"
+  | "invitation_closed"
+  | "invitation_expired"
+  | "account_inactive"
+  | "already_member"
+  | "titular_cannot_leave"
+  | "subscription_inactive"
+  | "invalid_quantity"
+  | "invalid_justification"
+  | "request_pending"
+  | "request_decided"
+  | "invalid_decision"
+  | "invalid_service"
+  | "invalid_plan"
+  | "invalid_code"
+  | "invalid_product"
+  | "code_in_use"
+  | "team_inactive"
+  | "invalid_role"
+  | "role_scope_unavailable"
+  | "invalid_team_member"
+  | "invalid_title"
+  | "invalid_category"
+  | "invalid_visibility";
 
 export type PortalError = {
   readonly kind: PortalErrorKind;
@@ -302,6 +333,180 @@ const REASONS: Readonly<
       "O registo foi alterado entretanto. Actualize a página e tente novamente.",
       "O registro foi alterado nesse meio-tempo. Atualize a página e tente novamente.",
     ),
+  },
+  not_a_client: {
+    code: "42501",
+    message: v(
+      "Esta área é exclusiva de clientes activos.",
+      "Esta área é exclusiva de clientes ativos.",
+    ),
+  },
+  invalid_name: {
+    code: "22023",
+    message: v(
+      "O nome deve ter entre 2 e 160 caracteres.",
+      "O nome deve ter entre 2 e 160 caracteres.",
+    ),
+  },
+  invalid_country: {
+    code: "22023",
+    message: v(
+      "Use o código de 2 letras do país (por exemplo, AO).",
+      "Use o código de 2 letras do país (por exemplo, BR).",
+    ),
+  },
+  invalid_sector: {
+    code: "22023",
+    message: v(
+      "O sector deve ter no máximo 80 caracteres.",
+      "O setor deve ter no máximo 80 caracteres.",
+    ),
+  },
+  too_many_organizations: {
+    code: "PT429",
+    message: v(
+      "Atingiu o limite de organizações. Tente novamente mais tarde.",
+      "Você atingiu o limite de organizações. Tente novamente mais tarde.",
+    ),
+  },
+  invitation_pending: {
+    code: "PT409",
+    message: v(
+      "Já existe um convite pendente para este e-mail.",
+      "Já existe um convite pendente para este e-mail.",
+    ),
+  },
+  too_many_invitations: {
+    code: "PT429",
+    message: v(
+      "Atingiu o limite de convites. Revogue convites pendentes ou tente mais tarde.",
+      "Você atingiu o limite de convites. Revogue convites pendentes ou tente mais tarde.",
+    ),
+  },
+  invitation_closed: {
+    code: "PT409",
+    message: v("Este convite já foi encerrado.", "Este convite já foi encerrado."),
+  },
+  invitation_expired: {
+    code: "PT409",
+    message: v(
+      "Este convite expirou. Peça um novo convite ao titular.",
+      "Este convite expirou. Peça um novo convite ao titular.",
+    ),
+  },
+  account_inactive: {
+    code: "PT422",
+    message: v("Esta organização não está activa.", "Esta organização não está ativa."),
+  },
+  already_member: {
+    code: "PT409",
+    message: v("Já é membro desta organização.", "Você já é membro desta organização."),
+  },
+  titular_cannot_leave: {
+    code: "PT409",
+    message: v(
+      "O titular não pode sair nem ser removido da organização.",
+      "O titular não pode sair nem ser removido da organização.",
+    ),
+  },
+  subscription_inactive: {
+    code: "PT422",
+    message: v(
+      "Só é possível pedir ampliação de subscrições activas.",
+      "Só é possível pedir ampliação de assinaturas ativas.",
+    ),
+  },
+  invalid_quantity: {
+    code: "22023",
+    message: v(
+      "Indique uma quantidade válida (superior à actual).",
+      "Informe uma quantidade válida (superior à atual).",
+    ),
+  },
+  invalid_justification: {
+    code: "22023",
+    message: v(
+      "A justificação deve ter entre 10 e 1000 caracteres.",
+      "A justificativa deve ter entre 10 e 1000 caracteres.",
+    ),
+  },
+  request_pending: {
+    code: "PT409",
+    message: v(
+      "Já existe um pedido de ampliação pendente para esta subscrição.",
+      "Já existe um pedido de ampliação pendente para esta assinatura.",
+    ),
+  },
+  request_decided: {
+    code: "PT409",
+    message: v("Este pedido já foi decidido.", "Este pedido já foi decidido."),
+  },
+  invalid_decision: {
+    code: "22023",
+    message: v("Escolha aprovar ou recusar.", "Escolha aprovar ou recusar."),
+  },
+  invalid_service: {
+    code: "22023",
+    message: v("Escolha um serviço do catálogo.", "Escolha um serviço do catálogo."),
+  },
+  invalid_plan: {
+    code: "22023",
+    message: v(
+      "O plano deve ter entre 1 e 80 caracteres.",
+      "O plano deve ter entre 1 e 80 caracteres.",
+    ),
+  },
+  invalid_code: {
+    code: "22023",
+    message: v(
+      "O código deve começar por uma letra e usar só minúsculas, números e hífenes (2–40).",
+      "O código deve começar com uma letra e usar só minúsculas, números e hífens (2–40).",
+    ),
+  },
+  invalid_product: {
+    code: "22023",
+    message: v("Escolha um produto válido.", "Escolha um produto válido."),
+  },
+  code_in_use: {
+    code: "PT409",
+    message: v("Este código já está em uso.", "Este código já está em uso."),
+  },
+  team_inactive: {
+    code: "PT422",
+    message: v("Esta equipa está inactiva.", "Esta equipe está inativa."),
+  },
+  invalid_role: {
+    code: "22023",
+    message: v("Escolha um papel do catálogo.", "Escolha um papel do catálogo."),
+  },
+  role_scope_unavailable: {
+    code: "PT422",
+    message: v(
+      "Os papéis de parceiro só ficam disponíveis com o Partner Portal (G3).",
+      "Os papéis de parceiro só ficam disponíveis com o Partner Portal (G3).",
+    ),
+  },
+  invalid_team_member: {
+    code: "22023",
+    message: v(
+      "O utilizador tem de pertencer à equipa indicada.",
+      "O usuário deve pertencer à equipe informada.",
+    ),
+  },
+  invalid_title: {
+    code: "22023",
+    message: v(
+      "O título deve ter entre 3 e 160 caracteres.",
+      "O título deve ter entre 3 e 160 caracteres.",
+    ),
+  },
+  invalid_category: {
+    code: "22023",
+    message: v("Escolha uma categoria válida.", "Escolha uma categoria válida."),
+  },
+  invalid_visibility: {
+    code: "22023",
+    message: v("Escolha uma visibilidade válida.", "Escolha uma visibilidade válida."),
   },
 };
 

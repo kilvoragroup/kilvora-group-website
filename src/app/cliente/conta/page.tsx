@@ -7,6 +7,7 @@ import { isPortalEnabled } from "@/config/portal";
 import { portalAuth } from "@/content/portal-auth";
 import { portalClient } from "@/content/portal-client";
 import { requireClient } from "@/lib/portal/dal";
+import { getActiveOrganization } from "@/services/portal/active-organization";
 import { getClientProfileAndAccount } from "@/services/portal/client-portal";
 
 import { Loading } from "../_components/auth-shell";
@@ -17,9 +18,9 @@ import { t } from "../_lib/text";
 export const metadata: Metadata = { title: t(portalClient.account.title) };
 
 /**
- * Perfil e conta (A3). Perfil: `full_name`, `phone`, `locale` (UPDATE da M3). Conta: `name`,
- * `country`, `sector`, só para o titular (RLS `api_accounts_update_owner`). Membros adicionais
- * ficam fora da V1 (L4).
+ * Perfil e conta (A3). Perfil: `full_name`, `phone`, `locale` (UPDATE da M3). Conta: a
+ * organização ACTIVA (KG-G1) — `name`, `country`, `sector`, só para o titular (RLS
+ * `api_accounts_update_owner`). Membros e convites: página «Organização».
  */
 export default function AccountPage() {
   const s = portalClient.account;
@@ -35,7 +36,10 @@ export default function AccountPage() {
 async function Account() {
   if (!isPortalEnabled()) notFound();
   const viewer = await requireClient();
-  const result = await getClientProfileAndAccount(viewer.profile.id);
+  // Organização activa (KG-G1): a conta editável é a activa, resolvida no servidor.
+  const context = await getActiveOrganization();
+  if (!context.ok) return <FormMessage tone="error" message={t(context.error.message)} />;
+  const result = await getClientProfileAndAccount(viewer.profile.id, context.value.active);
   if (!result.ok) return <FormMessage tone="error" message={t(result.error.message)} />;
   if (!result.value) notFound();
 

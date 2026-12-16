@@ -55,6 +55,11 @@ export const portalClient = {
     tickets: v("Os meus pedidos", "Meus pedidos"),
     newTicket: v("Novo pedido", "Novo pedido"),
     account: v("Perfil e conta", "Perfil e conta"),
+    organization: v("Organização", "Organização"),
+    services: v("Serviços", "Serviços"),
+    documents: v("Documentos", "Documentos"),
+    notifications: v("Notificações", "Notificações"),
+    support: v("Suporte", "Suporte"),
     signOut: v("Terminar sessão", "Sair"),
   },
   home: {
@@ -253,6 +258,63 @@ export const portalClient = {
       "Introduza o código de 6 algarismos da aplicação autenticadora.",
       "Digite o código de 6 dígitos do aplicativo autenticador.",
     ),
+    // MY KILVORA (KG-G1)
+    orgName: v(
+      "O nome deve ter entre 2 e 160 caracteres.",
+      "O nome deve ter entre 2 e 160 caracteres.",
+    ),
+    organization: v("Escolha uma das suas organizações.", "Escolha uma das suas organizações."),
+    invitationId: v("Convite inválido.", "Convite inválido."),
+    subscriptionId: v("Subscrição inválida.", "Assinatura inválida."),
+    requestedTotal: v(
+      "Indique um número inteiro superior à capacidade actual (até 100 000).",
+      "Informe um número inteiro superior à capacidade atual (até 100 000).",
+    ),
+    justification: v(
+      "A justificação deve ter entre 10 e 1000 caracteres.",
+      "A justificativa deve ter entre 10 e 1000 caracteres.",
+    ),
+    teamCode: v(
+      "Use 2–40 caracteres: minúsculas, números e hífenes, a começar por uma letra.",
+      "Use 2–40 caracteres: minúsculas, números e hífens, começando com uma letra.",
+    ),
+    teamName: v(
+      "O nome deve ter entre 2 e 80 caracteres.",
+      "O nome deve ter entre 2 e 80 caracteres.",
+    ),
+    product: v("Escolha um produto.", "Escolha um produto."),
+    teamId: v("Escolha uma equipa válida.", "Escolha uma equipe válida."),
+    roleCode: v("Escolha um papel do catálogo.", "Escolha uma função do catálogo."),
+    roleReason: v(
+      "O motivo deve ter entre 3 e 300 caracteres.",
+      "O motivo deve ter entre 3 e 300 caracteres.",
+    ),
+    assignmentId: v("Atribuição inválida.", "Atribuição inválida."),
+    accountId: v("Escolha uma organização.", "Escolha uma organização."),
+    serviceCode: v("Escolha um serviço do catálogo.", "Escolha um serviço do catálogo."),
+    servicePlan: v(
+      "O plano deve ter entre 1 e 80 caracteres.",
+      "O plano deve ter entre 1 e 80 caracteres.",
+    ),
+    licensesTotal: v("Indique um total entre 0 e 100 000.", "Informe um total entre 0 e 100 000."),
+    licensesUsed: v(
+      "A ocupação deve estar entre 0 e o total.",
+      "A ocupação deve estar entre 0 e o total.",
+    ),
+    subscriptionStatus: v("Escolha um estado.", "Escolha um status."),
+    requestId: v("Pedido inválido.", "Pedido inválido."),
+    decision: v("Escolha aprovar ou recusar.", "Escolha aprovar ou recusar."),
+    decisionNote: v(
+      "A nota pode ter no máximo 1000 caracteres.",
+      "A nota pode ter no máximo 1000 caracteres.",
+    ),
+    documentTitle: v(
+      "O título deve ter entre 3 e 160 caracteres.",
+      "O título deve ter entre 3 e 160 caracteres.",
+    ),
+    category: v("Escolha uma categoria.", "Escolha uma categoria."),
+    visibility: v("Escolha a visibilidade.", "Escolha a visibilidade."),
+    documentId: v("Documento inválido.", "Documento inválido."),
   },
 } as const;
 

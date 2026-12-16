@@ -14,6 +14,17 @@ vi.mock("@/services/portal/client-portal", () => services);
 const dal = vi.hoisted(() => ({ checkClientAccess: vi.fn() }));
 vi.mock("@/lib/portal/dal", () => dal);
 
+// Organização activa (KG-G1) resolvida no servidor: valores FICTÍCIOS.
+const ORG = vi.hoisted(() => ({
+  id: "00000000-0000-4000-8000-0000000000c1",
+  name: "Empresa",
+  country: null,
+  sector: null,
+  role: "titular" as const,
+}));
+const orgContext = vi.hoisted(() => ({ getActiveOrganization: vi.fn() }));
+vi.mock("@/services/portal/active-organization", () => orgContext);
+
 const cache = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/cache", () => cache);
 
@@ -67,6 +78,11 @@ beforeEach(() => {
   for (const fn of Object.values(services)) fn.mockReset();
   dal.checkClientAccess.mockReset();
   cache.refresh.mockReset();
+  orgContext.getActiveOrganization.mockReset();
+  orgContext.getActiveOrganization.mockResolvedValue({
+    ok: true,
+    value: { organizations: [ORG], active: ORG },
+  });
   vi.stubEnv("NEXT_PUBLIC_PORTAL_ENABLED", "true");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_ficticia_teste_000");
@@ -124,6 +140,7 @@ describe("acções", () => {
     expect(services.createClientTicket).toHaveBeenCalledWith(
       { type: "consultoria", planId: "", subject: "A", details: "B" },
       "pt-AO",
+      ORG.id,
     );
   });
 
@@ -155,5 +172,17 @@ describe("acções", () => {
     // Perfil e conta usam o id verificado pela DAL, nunca um campo do formulário.
     expect(services.updateClientProfile.mock.calls[0][0]).toBe(USER);
     expect(services.updateClientAccount.mock.calls[0][0]).toBe(USER);
+    expect(services.updateClientAccount.mock.calls[0][1]).toBe(ORG);
+  });
+
+  it("falha ao resolver a organização activa → erro, sem chamar o serviço", async () => {
+    dal.checkClientAccess.mockResolvedValue(allowed());
+    orgContext.getActiveOrganization.mockResolvedValue({
+      ok: false,
+      error: { kind: "unavailable", message: { "pt-AO": "ao", "pt-BR": "br" } },
+    });
+    const state = await createTicketAction(PORTAL_IDLE, form({ type: "consultoria" }));
+    expect(state).toMatchObject({ status: "error", message: "ao" });
+    expect(services.createClientTicket).not.toHaveBeenCalled();
   });
 });

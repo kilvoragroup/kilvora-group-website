@@ -19,21 +19,33 @@ export type Database = {
       account_members: {
         Row: {
           account_id: string;
+          can_view_all_tickets: boolean;
           created_at: string;
+          invited_by: string | null;
           member_role: Database["public"]["Enums"]["member_role"];
+          revoked_at: string | null;
+          revoked_by: string | null;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           account_id: string;
+          can_view_all_tickets?: boolean;
           created_at?: string;
+          invited_by?: string | null;
           member_role?: Database["public"]["Enums"]["member_role"];
+          revoked_at?: string | null;
+          revoked_by?: string | null;
           user_id: string;
         };
         Update: {
           account_id?: string;
+          can_view_all_tickets?: boolean;
           created_at?: string;
+          invited_by?: string | null;
           member_role?: Database["public"]["Enums"]["member_role"];
+          revoked_at?: string | null;
+          revoked_by?: string | null;
           user_id?: string;
         };
         Relationships: [
@@ -42,6 +54,20 @@ export type Database = {
             columns: ["account_id"];
             isOneToOne: false;
             referencedRelation: "accounts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "account_members_invited_by_fkey";
+            columns: ["invited_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "account_members_revoked_by_fkey";
+            columns: ["revoked_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
           {
@@ -383,6 +409,72 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_account_invitation: { Args: { p_invitation_id: string }; Returns: string };
+      account_capacity_requests: {
+        Args: { p_account_id: string };
+        Returns: {
+          created_at: string;
+          current_total: number;
+          decided_at: string;
+          id: string;
+          reference: string;
+          requested_total: number;
+          service_name: string;
+          status: string;
+          subscription_id: string;
+          ticket_id: string;
+        }[];
+      };
+      account_documents_list: {
+        Args: { p_account_id: string };
+        Returns: {
+          category: string;
+          created_at: string;
+          file_available: boolean;
+          id: string;
+          title: string;
+          visibility: string;
+        }[];
+      };
+      account_invitations_overview: {
+        Args: { p_account_id: string };
+        Returns: {
+          created_at: string;
+          email: string;
+          expires_at: string;
+          id: string;
+          state: string;
+        }[];
+      };
+      account_members_overview: {
+        Args: { p_account_id: string };
+        Returns: {
+          can_view_all_tickets: boolean;
+          full_name: string;
+          is_self: boolean;
+          joined_at: string;
+          member_role: Database["public"]["Enums"]["member_role"];
+          user_id: string;
+        }[];
+      };
+      account_subscriptions_list: {
+        Args: { p_account_id: string };
+        Returns: {
+          ends_on: string;
+          id: string;
+          licenses_total: number;
+          licenses_used: number;
+          pending_request: boolean;
+          plan: string;
+          product: string;
+          service_code: string;
+          service_name: string;
+          starts_on: string;
+          status: string;
+          synthetic: boolean;
+          unit: string;
+        }[];
+      };
       add_internal_note: { Args: { p_body: string; p_ticket_id: string }; Returns: number };
       add_ticket_message: { Args: { p_body: string; p_ticket_id: string }; Returns: number };
       admin_audit_log: {
@@ -400,14 +492,75 @@ export type Database = {
         }[];
       };
       admin_cancel_staff_provisioning: { Args: { p_provisioning_id: number }; Returns: undefined };
+      admin_capacity_requests: {
+        Args: { p_only_pending?: boolean };
+        Returns: {
+          account_id: string;
+          account_name: string;
+          created_at: string;
+          current_total: number;
+          id: string;
+          justification: string;
+          reference: string;
+          requested_total: number;
+          service_name: string;
+          status: string;
+        }[];
+      };
+      admin_create_team: {
+        Args: { p_code: string; p_name: string; p_product: string };
+        Returns: string;
+      };
+      admin_decide_capacity_request: {
+        Args: { p_decision: string; p_note: string; p_request_id: string };
+        Returns: undefined;
+      };
+      admin_grant_role_assignment: {
+        Args: { p_reason: string; p_role_code: string; p_team_id: string; p_user_id: string };
+        Returns: string;
+      };
       admin_provision_staff: { Args: { p_email: string }; Returns: number };
+      admin_register_document: {
+        Args: { p_account_id: string; p_category: string; p_title: string; p_visibility: string };
+        Returns: string;
+      };
       admin_remove_misclassified_registration: {
         Args: { p_provisioning_id: number; p_user_id: string };
         Returns: Json;
       };
+      admin_revoke_role_assignment: {
+        Args: { p_assignment_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      admin_role_assignments_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          full_name: string;
+          granted_at: string;
+          id: string;
+          reason: string;
+          role_code: string;
+          role_label: string;
+          team_code: string;
+          user_id: string;
+        }[];
+      };
       admin_set_profile_status: {
         Args: { p_status: Database["public"]["Enums"]["profile_status"]; p_user_id: string };
         Returns: undefined;
+      };
+      admin_set_team_member: {
+        Args: { p_active: boolean; p_team_id: string; p_user_id: string };
+        Returns: undefined;
+      };
+      admin_staff_directory: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          base_roles: string[];
+          full_name: string;
+          team_codes: string[];
+          user_id: string;
+        }[];
       };
       admin_staff_provisioning_status: {
         Args: { p_provisioning_id: number };
@@ -421,6 +574,29 @@ export type Database = {
           state: string;
         }[];
       };
+      admin_teams_overview: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active: boolean;
+          code: string;
+          id: string;
+          member_count: number;
+          name: string;
+          product: string;
+        }[];
+      };
+      admin_upsert_subscription: {
+        Args: {
+          p_account_id: string;
+          p_licenses_total: number;
+          p_licenses_used: number;
+          p_plan: string;
+          p_service_code: string;
+          p_status: string;
+        };
+        Returns: string;
+      };
+      admin_withdraw_document: { Args: { p_document_id: string }; Returns: undefined };
       assign_ticket: { Args: { p_operator_id?: string; p_ticket_id: string }; Returns: Json };
       change_ticket_status: {
         Args: {
@@ -432,6 +608,19 @@ export type Database = {
         };
         Returns: Json;
       };
+      create_account_ticket: {
+        Args: {
+          p_account_id: string;
+          p_description: string;
+          p_subject: string;
+          p_type: Database["public"]["Enums"]["ticket_type"];
+        };
+        Returns: Json;
+      };
+      create_organization: {
+        Args: { p_country?: string; p_name: string; p_sector?: string };
+        Returns: string;
+      };
       create_ticket: {
         Args: {
           p_description: string;
@@ -440,13 +629,81 @@ export type Database = {
         };
         Returns: Json;
       };
+      decline_account_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       grant_role: {
         Args: { p_role: Database["public"]["Enums"]["staff_role"]; p_user_id: string };
         Returns: number;
       };
+      invite_account_member: { Args: { p_account_id: string; p_email: string }; Returns: string };
+      mark_notifications_read: { Args: { p_ticket_id?: string }; Returns: undefined };
+      my_account_invitations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          account_name: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+        }[];
+      };
+      my_notifications: {
+        Args: { p_limit?: number };
+        Returns: {
+          kind: string;
+          occurred_at: string;
+          reference: string;
+          subject: string;
+          ticket_id: string;
+          unread: boolean;
+        }[];
+      };
+      my_organizations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          account_id: string;
+          country: string;
+          joined_at: string;
+          member_role: Database["public"]["Enums"]["member_role"];
+          name: string;
+          sector: string;
+        }[];
+      };
+      remove_account_member: {
+        Args: { p_account_id: string; p_user_id: string };
+        Returns: undefined;
+      };
       reopen_ticket: { Args: { p_reason: string; p_ticket_id: string }; Returns: Json };
+      request_capacity_increase: {
+        Args: { p_justification: string; p_requested_total: number; p_subscription_id: string };
+        Returns: Json;
+      };
+      revoke_account_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
       revoke_role: {
         Args: { p_role: Database["public"]["Enums"]["staff_role"]; p_user_id: string };
+        Returns: undefined;
+      };
+      role_catalog_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active: boolean;
+          code: string;
+          description: string;
+          label: string;
+          scope: string;
+        }[];
+      };
+      service_catalog_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          code: string;
+          description: string;
+          name: string;
+          product: string;
+          synthetic: boolean;
+          unit: string;
+        }[];
+      };
+      set_member_ticket_access: {
+        Args: { p_account_id: string; p_allowed: boolean; p_user_id: string };
         Returns: undefined;
       };
       staff_ticket_events: {
