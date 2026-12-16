@@ -241,8 +241,8 @@ Todas as validações correram só em instâncias locais descartáveis, com dado
 Cada passo exige autorização própria:
 
 1. **Revisão e integração:** branch e PR. A CI tem de passar com 477 testes pgTAP.
-2. **E2E A3–A6 no ambiente alojado:** a pendência real do KG-B00.
-3. **Aplicar a M5 no Supabase alojado:**
+2. **E2E A3–A6 no ambiente alojado:** a pendência real do KG-B00. **Concluído no G1.H (§8 e §8.1).**
+3. **Aplicar a M5 no Supabase alojado** (feito na homologação no G1.H; falta só no Supabase definitivo, se for outro projecto):
    - janela própria;
    - cópia de segurança;
    - reversão alojada preparada (`…hosted.down.sql`);
@@ -250,3 +250,134 @@ Cada passo exige autorização própria:
    - Se a `pg_graphql` for activada no alojado, repetir o delta GraphQL.
 4. **Decisões de produto:** SMTP (D09) para a autenticação, e a política de convites por e-mail, que pode ficar para mais tarde.
 5. **Activação:** `NEXT_PUBLIC_PORTAL_ENABLED` num ambiente de pré-produção e, só depois de validado, em Produção.
+
+## 8. Homologação alojada (G1.H, 2026-12-16)
+
+Ambiente: Supabase de homologação `kxuxsmsqlbjpiccugquq` (plano Free) e Preview da branch `homologacao` (`2178d68`). Production, `"main": false` e os restantes projectos não foram alterados.
+
+| Etapa              | Resultado                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Isolamento         | Production sem variáveis nem referências Supabase (HTML e bundles); `/cliente/*` e `/interno/*` com 404. Só o Preview `homologacao` aponta para o projecto de homologação.                                                                                                                                                                                         |
+| Cópia de segurança | `supabase db dump` (papéis, esquema, dados) fora da plataforma, com `SHA256SUMS`. Guardada fora do repositório, no perfil do proprietário.                                                                                                                                                                                                                         |
+| Restauro           | Instância local descartável: contagens estruturais e linhas de todas as tabelas iguais ao alojado. Ajustes necessários: papéis e esquema como superutilizador; pertenças `portal_*` de `postgres` (INHERIT false, SET true); tabelas `storage` vazias omitidas.                                                                                                    |
+| Reversão           | Na cópia restaurada, como `postgres` não superutilizador: M5 → `…hosted.down.sql` → M5. A reversão devolve exactamente o estado pré-M5 (15/23 funções, 50 políticas), com dados intactos.                                                                                                                                                                          |
+| M5                 | `db push` aplicou só `20261215120000`: 47/27 funções, 82 políticas; utilizador existente intacto; `pg_graphql` ausente. Tipos gerados do alojado iguais aos versionados (só formatação).                                                                                                                                                                           |
+| Preview            | `homologacao` → `2178d68`, deploy Vercel `success`. CSP, `X-Frame-Options: DENY`, HSTS e `noindex` confirmados.                                                                                                                                                                                                                                                    |
+| E2E alojado        | **11/11** (`e2e-portal-hosted/`, `playwright.portal-hosted.config.ts`): Auth e cookies (Secure, Lax), credenciais erradas, várias organizações, convite e aceitação, autorização G1.R, cookie forjado, ampliações só do titular, isolamento API/RPC (PT404), GraphQL sem dados, consola recusada a clientes, revogação de membro, cabeçalhos e Production isolada. |
+| Limpeza            | Procedimento derivado de `e2e-portal/sql/cleanup.sql`, alargado às tabelas M5, ensaiado com `ROLLBACK` e executado: 12 utilizadores e 16 organizações sintéticos removidos; utilizador existente preservado. Resíduo imutável: 34 linhas de `audit_log` (ids e domínio `e2e.example.test`, sem e-mails nem nomes).                                                 |
+
+**Fora deste passe, por serem irreversíveis no alojado** (ambos resolvidos depois no G1.H.FINAL, §8.1):
+
+- **Arranque D13 (A4/A5 e G1-05..08 do lado da equipa):** `private.system_bootstrap` é imutável e o perfil do admin fica preso por `ON DELETE RESTRICT`. Um admin sintético consumiria o D13 da homologação de forma definitiva. Exige decisão: primeiro admin real (procedimento `supabase/ops`) ou aceitação expressa de um admin sintético permanente.
+- **Pedidos:** eventos e mensagens são imutáveis; pedidos sintéticos ficariam como resíduo permanente. A lógica está provada localmente (pgTAP 477, E2E A3 e G1).
+
+**SMTP (D09):** os E2E alojados criam utilizadores já confirmados e não precisam de SMTP. O SMTP da homologação (Mailtrap Sandbox) só serve para testes; o fornecedor definitivo continua por decidir.
+
+**Domínio:** `kilvoragroup.com` **não está registado** (NXDOMAIN no registo `.com`; RDAP 404, com controlo positivo). Não há DNS a corrigir: o domínio tem de ser adquirido, o que exige decisão e despesa.
+
+### 8.1 G1.H.FINAL — decisões e procedimento D13 alojado
+
+O proprietário aprovou conjuntamente **DP-G1HF-01 a DP-G1HF-10** (2026-12-16). O texto individual de cada DP não foi transcrito para este repositório; o âmbito aprovado é:
+
+- primeiro administrador **institucional e permanente**, com MFA TOTP obrigatório;
+- recuperação administrativa, revogação de privilégios e preservação do histórico;
+- arranque D13 só com autorização específica, por ser irreversível;
+- testes internos A4/A5 e pendências administrativas G1 automatizados no alojado, reutilizando as evidências anteriores;
+- Production bloqueada, `"main": false`, sem investimento e sem tocar em HCM, Core, POS ou Simulador.
+
+**Procedimento D13 no alojado.** Os scripts `supabase/ops` usam comandos do psql; no alojado correm pela CLI (`db query --remote`) com o e-mail já substituído e sem `\set`/`\echo`. A lógica é a mesma.
+
+1. Fase A (`bootstrap_admin_1_provision.sql`) pelo operador: provisionamento de arranque, válido 72 h.
+2. Convite pelo Dashboard (Authentication → Users → Invite user), para que o perfil seja classificado `interno` (F2).
+3. A pessoa abre o convite e define a palavra-passe pelo fluxo de recuperação do portal. O callback `/cliente/auth/confirmar` não aceita `type=invite`.
+4. Inscrição TOTP: a página `/interno/mfa` só serve staff com papel e a fase B exige TOTP verificado antes do papel. Por isso a pessoa usa `supabase/ops/bootstrap_admin_mfa_enroll.ts` no seu terminal: só chave publishable, palavra-passe sem eco, segredo apenas no terminal dela.
+5. Fase B (`bootstrap_admin_2_grant.sql`) pelo operador: papel `admin`, `system_bootstrap` e auditoria numa só transacção.
+
+**Recuperação administrativa:**
+
+- **Palavra-passe:** fluxo de recuperação do portal (e-mail; na homologação, Mailtrap Sandbox).
+- **TOTP perdido:** o proprietário remove o factor no Dashboard (Authentication → Users → utilizador → MFA). Com o papel já atribuído, a pessoa volta a inscrever-se em `/interno/mfa`.
+- **Segundo admin:** recomendado logo após o arranque, pela consola (`admin_provision_staff` + `grant_role`). Não existe segundo arranque, e `last_admin` (PT409) impede revogar ou suspender o único admin activo.
+
+**Revogação e histórico:** `revoke_role` e `admin_set_profile_status` (por outro admin) marcam `revoked_at`/estado, sem apagar. `audit_log`, `system_bootstrap`, eventos, mensagens e notas são imutáveis, e os perfis referenciados ficam protegidos por `ON DELETE RESTRICT`. O pessoal sintético dos testes fica, por isso, **permanente, mas inerte**: papéis revogados e perfil suspenso.
+
+**Execução (2026-12-16):** a fase A foi executada no alojado para um primeiro endereço. Antes de qualquer convite, o proprietário autorizou a mudança de endereço. O provisionamento pendente anterior foi removido com auditoria (`bootstrap_provision_replaced`, sem e-mail), porque `cancelled_by` exige um perfil e ainda não há admin. Na mesma transacção, com guardas, ensaio prévio com `ROLLBACK` e verificação final, correu a fase A para o endereço definitivo, válida até 2026-12-19 11:10 UTC. O endereço é provisório: a transferência futura para uma conta institucional faz-se com um segundo admin e a revogação deste, sem tocar no histórico.
+
+**D13 concluído (2026-12-16):** convite pelo Dashboard (perfil `interno`, provisionamento consumido), confirmação do e-mail, palavra-passe pelo fluxo de recuperação PKCE e TOTP inscrito pela própria pessoa com `bootstrap_admin_mfa_enroll.ts`. A primeira versão da ferramenta corrompia texto colado no terminal do VS Code (marcadores de colagem), o que deu `invalid_credentials`; a captura em modo raw corrigiu-o. A fase B foi ensaiada com `ROLLBACK` e depois executada: `system_bootstrap` = 1, um admin activo, TOTP verificado e auditoria `bootstrap_admin_granted`. Production e `"main": false` ficaram inalterados.
+
+**A4/A5 e G1 administrativo no alojado (2026-12-16).** Correu num único passe no Preview `homologacao` (`2178d68`) com o Supabase de homologação, usando apenas a chave publishable. Ferramentas: `e2e-portal-hosted/admin.spec.ts`, que adapta X-01..X-16 a partir das suites locais A4, A5 e G1, e `prepare-staff.ts`. Actores sintéticos:
+
+- um admin de teste, a quem o admin institucional deu o papel pela consola;
+- um operador, provisionado pelo admin de teste (com aal2) e convidado por API, o que o classifica como `interno` (F2);
+- um cliente;
+- três pedidos.
+
+Resultado: **15/16 automatizados** verdes, numa só execução; **X-16 confirmado por BD/API**. O X-16 falhou só pela asserção (a RPC `void` devolve 204, não 200); a acção foi aplicada e a asserção corrigida. As verificações restantes do X-16 foram feitas sem repetir o passe, que não é idempotente:
+
+- leitura na base: o operador tem os dois papéis `operador` revogados (`revoked_at`), perfil suspenso e TOTP; o cliente está suspenso;
+- API: os dois ficam sem pedidos e recebem 403 `not_a_…` nas organizações.
+
+Coberto:
+
+- **Acesso:** sem sessão, o pedido vai para a página de entrada; o cliente não acede à consola.
+- **Base de dados:** com aal1 nega a atribuição; o operador sem MFA fica bloqueado na UI e na API (PT404) e inscreve o TOTP pela UI, com o código errado recusado.
+- **Trabalho do operador no pedido:** transições com evidência obrigatória, mensagem e nota.
+- **Isolamento:** o operador não vê o T2 nem administra (UI e RPC); o admin vê tudo.
+- **Lado do cliente:** vê o progresso e a mensagem «Equipa KILVORA», nunca notas, evidência ou ids; recebe a notificação «Nova» e marca-a como lida.
+- **Ciclo do pedido:** o cliente cancela e o admin reabre, com motivo obrigatório.
+- **Gestão de papéis e perfis:** revogar o papel retira a atribuição do pedido; suspender bloqueia e reactivar repõe; auto-protecção (`self_revoke_forbidden`, `self_status_change_forbidden`).
+- **Provisionamento:** registo, duplicado recusado, cancelamento e resposta neutra.
+- **Organização do cliente:** subscrição sintética, pedido de ampliação do titular e decisão do admin; documento registado («Ficheiro indisponível»).
+- **Equipas e papéis granulares:** equipa, membro, papel `sd_n1`, `partner` recusado (`role_scope_unavailable`) e revogação.
+- **Auditoria:** completa, com filtro `user_role`.
+
+Resíduo sintético permanente e inerte (imutabilidade e `ON DELETE RESTRICT`): 3 utilizadores `e2e-g1hf-*@e2e.example.test`, uma organização, 3 pedidos, uma subscrição e um registo documental sem ficheiro, uma equipa e um papel granular revogado.
+
+**Lote 3 — revogação (2026-12-16).** O admin institucional retirou o papel ao admin de teste e suspendeu-o pela consola; o proprietário revogou a chave secreta `g1hf_e2e` e o segredo de bypass da Vercel. Confirmação técnica:
+
+- Leitura na base:
+  - o admin de teste está suspenso, com 0 papéis activos;
+  - há 1 admin activo, o institucional (`interno`/`activo`/`admin`);
+  - `system_bootstrap` = 1;
+  - nenhum perfil sintético está activo;
+  - a auditoria tem 79 linhas, mais 2 da revogação.
+- Pedidos HTTP com as chaves revogadas, sem imprimir valores:
+  - a chave secreta recebe 401 no Auth admin e no REST;
+  - o bypass já não abre o Preview (302 para o login Vercel, como sem bypass).
+- Limpeza local: valores de `.env.local` esvaziados (ficam só os nomes); apagados os fixtures sintéticos, o carregador de ambiente, os registos de Auth temporários e os resultados Playwright alojados.
+
+## 8.2 Encerramento do G1.H (2026-12-16)
+
+**Decisão: GO — G1.H encerrado e ratificado pelo proprietário (G1.H.INT, 2026-12-16).**
+
+O proprietário aprovou conjuntamente **DP-HF-01 a DP-HF-10**. O texto individual de cada DP não foi transcrito para este repositório. O âmbito aprovado:
+
+- ratificar o G1.H;
+- integrar em `main` a documentação, os testes alojados (`e2e-portal-hosted/`, `playwright.portal-hosted.config.ts`) e a ferramenta MFA (`supabase/ops/bootstrap_admin_mfa_enroll.ts`);
+- fazê-lo por branch dedicada com deploy automático bloqueado, CI obrigatória e squash merge;
+- sem novos testes, deploys, migrações alojadas nem gastos;
+- preservar `"main": false`, Production, a homologação e o admin institucional.
+
+| Requisito                          | Estado                                                                |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| Isolamento de Production           | Confirmado; portal com 404 em Production; `"main": false` mantido     |
+| Backup, restauro e reversão        | Verificados (§8)                                                      |
+| M5 na homologação                  | Aplicada; tipos iguais aos versionados                                |
+| E2E do cliente no alojado          | 11/11                                                                 |
+| D13 — primeiro admin institucional | Concluído, com TOTP e recuperação documentada                         |
+| A4/A5 + G1 administrativo alojado  | 15/16 automatizados; X-16 confirmado por BD/API                       |
+| Privilégios e chaves temporárias   | Revogados e confirmados; credenciais locais limpas                    |
+| Dados sintéticos                   | Inertes (nenhum perfil activo); resíduo imutável documentado          |
+| Gastos                             | Nenhum (Supabase Free, Vercel sem alterações pagas, Mailtrap Sandbox) |
+
+## 8.3 Caminho mínimo para o G1.P (publicação do portal)
+
+Cada passo exige autorização própria. A ordem é a recomendada:
+
+1. **Segundo admin real** pela consola (provisionar → convite pelo Dashboard → TOTP em `/interno/mfa` → «Dar papel»). Elimina o ponto único de falha (`last_admin`).
+2. **Chaves legadas** `anon`/`service_role` desactivadas no Supabase, depois de confirmar que nada as usa (a aplicação usa só publishable/secret).
+3. **Segunda cópia do backup**, num suporte distinto do perfil local, com verificação `SHA256SUMS`.
+4. **Domínio:** registar `kilvoragroup.com` (com despesa) e, só depois, configurar o DNS e associá-lo à Vercel.
+5. **SMTP definitivo (D09):** escolher o fornecedor, verificar o domínio (SPF/DKIM/DMARC) e substituir o Mailtrap Sandbox. Depende do passo 4.
+6. **Ambiente definitivo:** decidir se a homologação passa a produção ou se se cria um projecto próprio (neste caso, repetir a M5 com backup e reversão e um novo D13).
+7. **Activação:** retirar `"main": false` do `vercel.json` (PR próprio), definir as variáveis Supabase e `NEXT_PUBLIC_PORTAL_ENABLED` em Production, fazer um deploy autorizado e um teste de fumo.

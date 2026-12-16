@@ -4,14 +4,15 @@ Scripts executados **manualmente pelo proprietário**, como `postgres`, com auto
 
 ## Arranque do primeiro administrador
 
-| Ordem | Script                            | Efeito                                                                                             |
-| ----- | --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 0     | `bootstrap_admin_status.sql`      | Só leitura: estado do arranque, provisionamentos (e-mail mascarado), e-mail confirmado, TOTP       |
-| 1     | `bootstrap_admin_1_provision.sql` | Fase A: provisionamento de arranque (72 h), com auditoria. Requer `-v email=...`                   |
-| —     | Dashboard → Invite user           | Convite ao mesmo e-mail, **só depois do COMMIT da fase A**                                         |
-| —     | Primeiro acesso da pessoa         | Confirma o e-mail e regista TOTP                                                                   |
-| 2     | `bootstrap_admin_2_grant.sql`     | Fase B: papel `admin`, `system_bootstrap` e auditoria numa só transacção; exige TOTP verificado    |
-| (x)   | `bootstrap_admin_0_abort.sql`     | Só se o arranque foi consumido pela pessoa errada: suspende esse perfil e permite repetir a fase A |
+| Ordem | Script                            | Efeito                                                                                                                                        |
+| ----- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | `bootstrap_admin_status.sql`      | Só leitura: estado do arranque, provisionamentos (e-mail mascarado), e-mail confirmado, TOTP                                                  |
+| 1     | `bootstrap_admin_1_provision.sql` | Fase A: provisionamento de arranque (72 h), com auditoria. Requer `-v email=...`                                                              |
+| —     | Dashboard → Invite user           | Convite ao mesmo e-mail, **só depois do COMMIT da fase A**                                                                                    |
+| —     | Primeiro acesso da pessoa         | Confirma o e-mail e regista TOTP                                                                                                              |
+| 2     | `bootstrap_admin_2_grant.sql`     | Fase B: papel `admin`, `system_bootstrap` e auditoria numa só transacção; exige TOTP verificado                                               |
+| (x)   | `bootstrap_admin_0_abort.sql`     | Só se o arranque foi consumido pela pessoa errada: suspende esse perfil e permite repetir a fase A                                            |
+| 1b    | `bootstrap_admin_mfa_enroll.ts`   | Entre A e B: inscrição TOTP pela própria pessoa (`node supabase/ops/bootstrap_admin_mfa_enroll.ts --project-ref <ref>`), só chave publishable |
 
 Exemplo local (PowerShell):
 
@@ -23,6 +24,8 @@ Get-Content -Encoding UTF8 supabase\ops\bootstrap_admin_status.sql |
 Garantias aplicadas pela base de dados (M2): no máximo um arranque (`private.system_bootstrap`), bloqueio consultivo `kilvora.admin_set`, coerência entre papel, arranque e auditoria verificada no COMMIT, e recusa de `granted_by`/`provisioned_by` nulos depois do arranque.
 
 Depois do arranque, provisionar logo um segundo admin pela aplicação: não existe segundo arranque.
+
+No Supabase alojado, os scripts correm pela CLI (`npx supabase db query --remote=<ref> -f <ficheiro>`) sem os comandos do psql (`\set`, `\if`, `\echo`) e com o e-mail já substituído. A `/interno/mfa` só serve staff com papel, por isso a inscrição TOTP anterior à fase B usa `bootstrap_admin_mfa_enroll.ts` (ver `documentacao/engenharia/kg-g1-fundacao.md` §8.1).
 
 ## F2 — utilizadores do Auth sem perfil (M4-BD, C5)
 
