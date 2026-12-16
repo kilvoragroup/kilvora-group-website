@@ -42,6 +42,19 @@ Ratificadas no encerramento G1.INT (2026-12-16) com as evidências 732/732 (Vite
 | DP-G1R-09 | Utilitários usados por Server Components não vivem em módulos `"use client"` (`_lib/control-classes.ts`).                            | §5           |
 | DP-G1R-10 | Avisos `Date.now()` em pré-renderização tratados como seguimento técnico, não bloqueante.                                            | §6.12        |
 
+### 1.2 Política temporária de publicação controlada (G1.MERGE)
+
+A integração Git da Vercel publica automaticamente cada commit em `main` (ramo de produção). Para que a integração do G1 não publique código que depende da M5 antes de esta ser aplicada no Supabase alojado, `vercel.json` define:
+
+| Branch               | `git.deploymentEnabled` | Efeito                                        |
+| -------------------- | ----------------------- | --------------------------------------------- |
+| `main`               | `false`                 | Sem deploy automático de produção após merge. |
+| `feat/g1-my-kilvora` | `false`                 | Sem Preview da branch de integração G1.       |
+
+- As restantes branches mantêm o comportamento por omissão (Preview automático).
+- Enquanto vigorar, a produção só muda por deploy ou promoção manual, explicitamente autorizados; o site público continua a servir o último deploy de produção.
+- Levantamento: remover `"main": false` (por PR) só depois de aplicar a M5 no alojado com backup e reversão preparada (G1.H) e de autorizar a publicação.
+
 ## 2. Modelo de dados (M5)
 
 Alterações a objectos existentes (aditivas no efeito; nenhum dado é alterado):
