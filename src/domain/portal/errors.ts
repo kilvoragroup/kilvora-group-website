@@ -87,7 +87,44 @@ export type PortalErrorReason =
   | "invalid_team_member"
   | "invalid_title"
   | "invalid_category"
-  | "invalid_visibility";
+  | "invalid_visibility"
+  // Service Desk (M6 / KG-G2)
+  | "invalid_calendar"
+  | "invalid_comment"
+  | "invalid_day"
+  | "invalid_idempotency_key"
+  | "invalid_impact"
+  | "invalid_kind"
+  | "invalid_level"
+  | "invalid_note"
+  | "invalid_priority"
+  | "invalid_rating"
+  | "invalid_slug"
+  | "invalid_solution"
+  | "invalid_targets"
+  | "invalid_team"
+  | "invalid_tier"
+  | "invalid_urgency"
+  | "invalid_view"
+  | "already_rated"
+  | "holiday_exists"
+  | "no_change"
+  | "slug_in_use"
+  | "version_conflict"
+  | "assign_others_forbidden"
+  | "assignee_not_eligible"
+  | "level_insufficient"
+  | "link_depth"
+  | "not_assignee"
+  | "not_incident"
+  | "past_holiday"
+  | "self_review_forbidden"
+  | "service_inactive"
+  | "sla_policy_missing"
+  | "solution_required"
+  | "survey_not_eligible"
+  | "team_product_mismatch"
+  | "rate_limited";
 
 export type PortalError = {
   readonly kind: PortalErrorKind;
@@ -507,6 +544,210 @@ const REASONS: Readonly<
   invalid_visibility: {
     code: "22023",
     message: v("Escolha uma visibilidade válida.", "Escolha uma visibilidade válida."),
+  }, // Service Desk (M6 / KG-G2)
+  invalid_calendar: {
+    code: "22023",
+    message: v("Escolha um calendário válido.", "Escolha um calendário válido."),
+  },
+  invalid_comment: {
+    code: "22023",
+    message: v(
+      "O comentário pode ter no máximo 1000 caracteres.",
+      "O comentário pode ter no máximo 1000 caracteres.",
+    ),
+  },
+  invalid_day: {
+    code: "22023",
+    message: v(
+      "Indique uma data dentro do intervalo permitido.",
+      "Informe uma data dentro do intervalo permitido.",
+    ),
+  },
+  invalid_idempotency_key: {
+    code: "22023",
+    message: v(
+      "Não foi possível identificar o envio. Actualize a página e tente novamente.",
+      "Não foi possível identificar o envio. Atualize a página e tente novamente.",
+    ),
+  },
+  invalid_impact: {
+    code: "22023",
+    message: v("Escolha o impacto.", "Escolha o impacto."),
+  },
+  invalid_kind: {
+    code: "22023",
+    message: v("Escolha incidente ou solicitação.", "Escolha incidente ou solicitação."),
+  },
+  invalid_level: {
+    code: "22023",
+    message: v(
+      "Escolha um nível superior ao actual (até N4).",
+      "Escolha um nível superior ao atual (até N4).",
+    ),
+  },
+  invalid_note: {
+    code: "22023",
+    message: v(
+      "A nota pode ter no máximo 500 caracteres.",
+      "A nota pode ter no máximo 500 caracteres.",
+    ),
+  },
+  invalid_priority: {
+    code: "22023",
+    message: v("Escolha uma prioridade de P1 a P4.", "Escolha uma prioridade de P1 a P4."),
+  },
+  invalid_rating: {
+    code: "22023",
+    message: v("Escolha uma avaliação de 1 a 5.", "Escolha uma avaliação de 1 a 5."),
+  },
+  invalid_slug: {
+    code: "22023",
+    message: v("O identificador do artigo é inválido.", "O identificador do artigo é inválido."),
+  },
+  invalid_solution: {
+    code: "22023",
+    message: v(
+      "A solução deve ter entre 10 e 5000 caracteres.",
+      "A solução deve ter entre 10 e 5000 caracteres.",
+    ),
+  },
+  invalid_targets: {
+    code: "22023",
+    message: v(
+      "Metas SLA inválidas: indique quantidades inteiras de 1 a 1000 e a unidade.",
+      "Metas SLA inválidas: informe quantidades inteiras de 1 a 1000 e a unidade.",
+    ),
+  },
+  invalid_team: {
+    code: "22023",
+    message: v("Escolha uma equipa activa.", "Escolha uma equipe ativa."),
+  },
+  invalid_tier: {
+    code: "22023",
+    message: v("Escolha o nível contratual.", "Escolha o nível contratual."),
+  },
+  invalid_urgency: {
+    code: "22023",
+    message: v("Escolha a urgência.", "Escolha a urgência."),
+  },
+  invalid_view: {
+    code: "22023",
+    message: v("Vista de fila inválida.", "Visão de fila inválida."),
+  },
+  already_rated: {
+    code: "PT409",
+    message: v("Esta resolução já foi avaliada.", "Esta resolução já foi avaliada."),
+  },
+  holiday_exists: {
+    code: "PT409",
+    message: v("Este feriado já está registado.", "Este feriado já está registrado."),
+  },
+  no_change: {
+    code: "PT409",
+    message: v(
+      "Nada mudou: a equipa e o responsável são os actuais.",
+      "Nada mudou: a equipe e o responsável são os atuais.",
+    ),
+  },
+  slug_in_use: {
+    code: "PT409",
+    message: v(
+      "Já existe um artigo com este identificador.",
+      "Já existe um artigo com este identificador.",
+    ),
+  },
+  version_conflict: {
+    code: "PT409",
+    message: v(
+      "O pedido foi alterado entretanto. Actualize a página e reveja antes de repetir.",
+      "O pedido foi alterado nesse meio tempo. Atualize a página e revise antes de repetir.",
+    ),
+  },
+  assign_others_forbidden: {
+    code: "PT422",
+    message: v(
+      "Só a gestão do suporte atribui pedidos a outros agentes.",
+      "Só a gestão do suporte atribui pedidos a outros agentes.",
+    ),
+  },
+  assignee_not_eligible: {
+    code: "PT422",
+    message: v(
+      "Este agente não é elegível (papel, nível, equipa ou perfil).",
+      "Este agente não é elegível (função, nível, equipe ou perfil).",
+    ),
+  },
+  level_insufficient: {
+    code: "PT422",
+    message: v(
+      "O seu nível de suporte não permite esta operação (exige N2 ou superior).",
+      "Seu nível de suporte não permite esta operação (exige N2 ou superior).",
+    ),
+  },
+  link_depth: {
+    code: "PT422",
+    message: v(
+      "Só é possível ligar a um incidente principal, sem cadeias.",
+      "Só é possível vincular a um incidente principal, sem cadeias.",
+    ),
+  },
+  not_assignee: {
+    code: "PT422",
+    message: v(
+      "Só o responsável (ou a gestão) inicia o tratamento.",
+      "Só o responsável (ou a gestão) inicia o tratamento.",
+    ),
+  },
+  not_incident: {
+    code: "PT422",
+    message: v("Só incidentes podem ser relacionados.", "Só incidentes podem ser relacionados."),
+  },
+  past_holiday: {
+    code: "PT422",
+    message: v("Só se retiram feriados futuros.", "Só é possível retirar feriados futuros."),
+  },
+  self_review_forbidden: {
+    code: "PT422",
+    message: v(
+      "O autor não pode rever o próprio artigo.",
+      "O autor não pode revisar o próprio artigo.",
+    ),
+  },
+  service_inactive: {
+    code: "PT422",
+    message: v("Este serviço de suporte está inactivo.", "Este serviço de suporte está inativo."),
+  },
+  sla_policy_missing: {
+    code: "PT422",
+    message: v(
+      "Não há política SLA para o nível contratual.",
+      "Não há política SLA para o nível contratual.",
+    ),
+  },
+  solution_required: {
+    code: "PT422",
+    message: v("Registe a solução antes de resolver.", "Registre a solução antes de resolver."),
+  },
+  survey_not_eligible: {
+    code: "PT422",
+    message: v(
+      "Só pedidos resolvidos podem ser avaliados.",
+      "Só pedidos resolvidos podem ser avaliados.",
+    ),
+  },
+  team_product_mismatch: {
+    code: "PT422",
+    message: v(
+      "A equipa tem de ser do mesmo produto do pedido.",
+      "A equipe deve ser do mesmo produto do pedido.",
+    ),
+  },
+  rate_limited: {
+    code: "PT429",
+    message: v(
+      "Abriu demasiados pedidos na última hora. Tente mais tarde.",
+      "Você abriu pedidos demais na última hora. Tente mais tarde.",
+    ),
   },
 };
 

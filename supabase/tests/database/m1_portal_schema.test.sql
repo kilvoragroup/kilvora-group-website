@@ -39,6 +39,12 @@ create function pg_temp.m5_applied()
   select to_regclass('private.account_invitations') is not null
 $fn$;
 
+-- KG-G2 (M6) aplicada? (Service Desk: tabelas private.sd_* e RPCs sd_*)
+create function pg_temp.m6_applied()
+  returns boolean language sql stable as $fn$
+  select to_regclass('private.sd_tickets') is not null
+$fn$;
+
 -- -----------------------------------------------------------------------------
 -- Dados de teste (como postgres)
 -- -----------------------------------------------------------------------------
@@ -120,8 +126,14 @@ select tables_are('private',
        else array['audit_log', 'ticket_transitions', 'staff_provisioning', 'system_bootstrap',
                   'auth_invite_facts', 'account_invitations', 'role_catalog', 'teams', 'team_members',
                   'role_assignments', 'service_catalog', 'account_subscriptions', 'capacity_requests',
-                  'account_documents', 'notification_reads'] end,
-  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4; 10 tabelas G1 com a M5)');
+                  'account_documents', 'notification_reads']
+       || case when pg_temp.m6_applied()
+               then array['sd_calendars', 'sd_calendar_holidays', 'sd_sla_policies', 'sd_sla_targets',
+                          'sd_services', 'sd_account_support', 'sd_tickets', 'sd_messages',
+                          'sd_internal_notes', 'sd_events', 'sd_sla_alerts', 'sd_notifications',
+                          'sd_surveys', 'sd_kb_articles']
+               else array[]::text[] end end,
+  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4; 10 tabelas G1 com a M5; 14 tabelas sd_* com a M6)');
 
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace

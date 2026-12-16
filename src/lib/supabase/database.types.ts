@@ -10,7 +10,6 @@
  * aparece no tipo `Row`, mas a M3 não concede SELECT dessa coluna. As leituras usam listas de
  * colunas explícitas; nunca `select("*")`.
  */
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -690,6 +689,330 @@ export type Database = {
           label: string;
           scope: string;
         }[];
+      };
+      sd_add_note: { Args: { p_body: string; p_ticket_id: string }; Returns: number };
+      sd_admin_account_support: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          account_id: string;
+          account_name: string;
+          calendar_code: string;
+          configured: boolean;
+          country: string;
+          tier: string;
+        }[];
+      };
+      sd_admin_add_holiday: {
+        Args: { p_calendar: string; p_day: string; p_name: string };
+        Returns: undefined;
+      };
+      sd_admin_publish_sla_policy: {
+        Args: {
+          p_note: string;
+          p_pause_on_customer_wait: boolean;
+          p_targets: Json;
+          p_tier: string;
+        };
+        Returns: Json;
+      };
+      sd_admin_remove_holiday: { Args: { p_calendar: string; p_day: string }; Returns: undefined };
+      sd_admin_services: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active: boolean;
+          code: string;
+          default_team_id: string;
+          description: string;
+          name: string;
+          product: string;
+          sort_order: number;
+          team_name: string;
+        }[];
+      };
+      sd_admin_set_account_support: {
+        Args: { p_account_id: string; p_calendar: string; p_tier: string };
+        Returns: undefined;
+      };
+      sd_admin_upsert_service: {
+        Args: {
+          p_active: boolean;
+          p_code: string;
+          p_default_team_id: string;
+          p_description: string;
+          p_name: string;
+          p_product: string;
+        };
+        Returns: undefined;
+      };
+      sd_agent_context: { Args: Record<PropertyKey, never>; Returns: Json };
+      sd_agent_reply: { Args: { p_body: string; p_ticket_id: string }; Returns: number };
+      sd_assign: {
+        Args: {
+          p_assignee_id: string;
+          p_expected_version: number;
+          p_reason: string;
+          p_team_id: string;
+          p_ticket_id: string;
+        };
+        Returns: number;
+      };
+      sd_assignable_agents: {
+        Args: { p_team_id?: string; p_ticket_id: string };
+        Returns: {
+          full_name: string;
+          user_id: string;
+        }[];
+      };
+      sd_calendars_overview: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          code: string;
+          holidays: Json;
+          name: string;
+          timezone: string;
+          work_days: number[];
+          work_end: string;
+          work_start: string;
+        }[];
+      };
+      sd_client_cancel: { Args: { p_reason: string; p_ticket_id: string }; Returns: undefined };
+      sd_client_confirm: { Args: { p_ticket_id: string }; Returns: undefined };
+      sd_client_events: {
+        Args: { p_ticket_id: string };
+        Returns: {
+          created_at: string;
+          event_type: string;
+          to_status: string;
+        }[];
+      };
+      sd_client_reopen: { Args: { p_reason: string; p_ticket_id: string }; Returns: undefined };
+      sd_client_reply: { Args: { p_body: string; p_ticket_id: string }; Returns: number };
+      sd_client_ticket: { Args: { p_ticket_id: string }; Returns: Json };
+      sd_close: { Args: { p_expected_version: number; p_ticket_id: string }; Returns: number };
+      sd_create_ticket: {
+        Args: {
+          p_account_id: string;
+          p_category: string;
+          p_description: string;
+          p_idempotency_key: string;
+          p_impact: string;
+          p_kind: string;
+          p_service_code: string;
+          p_subject: string;
+          p_urgency: string;
+        };
+        Returns: Json;
+      };
+      sd_dashboard: {
+        Args: { p_days?: number; p_product?: string; p_team_id?: string };
+        Returns: Json;
+      };
+      sd_escalate: {
+        Args: {
+          p_expected_version: number;
+          p_reason: string;
+          p_ticket_id: string;
+          p_to_level: number;
+        };
+        Returns: number;
+      };
+      sd_kb_archive: { Args: { p_id: string; p_reason: string }; Returns: undefined };
+      sd_kb_article: {
+        Args: { p_slug: string };
+        Returns: {
+          body: string;
+          product: string;
+          published_at: string;
+          slug: string;
+          title: string;
+          version: number;
+          visibility: string;
+        }[];
+      };
+      sd_kb_review: {
+        Args: { p_approve: boolean; p_id: string; p_note: string };
+        Returns: undefined;
+      };
+      sd_kb_save: {
+        Args: {
+          p_body: string;
+          p_id: string;
+          p_product: string;
+          p_slug: string;
+          p_title: string;
+          p_visibility: string;
+        };
+        Returns: string;
+      };
+      sd_kb_search: {
+        Args: { p_product?: string; p_query?: string };
+        Returns: {
+          excerpt: string;
+          product: string;
+          published_at: string;
+          slug: string;
+          title: string;
+          visibility: string;
+        }[];
+      };
+      sd_kb_staff_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          author_name: string;
+          body: string;
+          id: string;
+          is_author: boolean;
+          product: string;
+          review_note: string;
+          slug: string;
+          status: string;
+          title: string;
+          updated_at: string;
+          version: number;
+          visibility: string;
+        }[];
+      };
+      sd_kb_submit: { Args: { p_id: string }; Returns: undefined };
+      sd_link_incident: {
+        Args: { p_parent_id: string; p_reason: string; p_ticket_id: string };
+        Returns: undefined;
+      };
+      sd_mark_notifications_read: { Args: { p_id?: number }; Returns: number };
+      sd_my_notifications: {
+        Args: { p_limit?: number };
+        Returns: {
+          created_at: string;
+          id: number;
+          kind: string;
+          reference: string;
+          ticket_id: string;
+          unread: boolean;
+        }[];
+      };
+      sd_my_tickets: {
+        Args: { p_account_id: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          kind: string;
+          priority: string;
+          product: string;
+          reference: string;
+          service_name: string;
+          status: string;
+          subject: string;
+          updated_at: string;
+        }[];
+      };
+      sd_public_messages: {
+        Args: { p_ticket_id: string };
+        Returns: {
+          author_name: string;
+          body: string;
+          created_at: string;
+          from_staff: boolean;
+          id: number;
+          is_own: boolean;
+        }[];
+      };
+      sd_queue: {
+        Args: { p_limit?: number; p_product?: string; p_team_id?: string; p_view?: string };
+        Returns: {
+          account_name: string;
+          assignee_id: string;
+          assignee_name: string;
+          created_at: string;
+          due_at: string;
+          id: string;
+          kind: string;
+          priority: string;
+          priority_validated: boolean;
+          product: string;
+          reference: string;
+          sla_state: string;
+          status: string;
+          subject: string;
+          support_level: number;
+          team_id: string;
+          team_name: string;
+          updated_at: string;
+        }[];
+      };
+      sd_resolve: {
+        Args: { p_expected_version: number; p_solution: string; p_ticket_id: string };
+        Returns: number;
+      };
+      sd_service_catalog: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          code: string;
+          description: string;
+          name: string;
+          product: string;
+        }[];
+      };
+      sd_set_status: {
+        Args: { p_expected_version: number; p_reason: string; p_ticket_id: string; p_to: string };
+        Returns: number;
+      };
+      sd_sla_policies: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          first_response_amount: number;
+          first_response_unit: string;
+          is_current: boolean;
+          pause_on_customer_wait: boolean;
+          policy_id: string;
+          priority: string;
+          published_at: string;
+          resolution_amount: number;
+          resolution_unit: string;
+          tier: string;
+          version: number;
+        }[];
+      };
+      sd_sla_scan: { Args: Record<PropertyKey, never>; Returns: number };
+      sd_staff_cancel: { Args: { p_reason: string; p_ticket_id: string }; Returns: undefined };
+      sd_staff_reopen: { Args: { p_reason: string; p_ticket_id: string }; Returns: undefined };
+      sd_staff_ticket: { Args: { p_ticket_id: string }; Returns: Json };
+      sd_staff_timeline: {
+        Args: { p_ticket_id: string };
+        Returns: {
+          actor_name: string;
+          body: string;
+          created_at: string;
+          detail: Json;
+          entry: string;
+          entry_id: number;
+          event_type: string;
+          from_status: string;
+          to_status: string;
+          visibility: string;
+        }[];
+      };
+      sd_submit_survey: {
+        Args: { p_comment: string; p_rating: number; p_ticket_id: string };
+        Returns: undefined;
+      };
+      sd_teams: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          code: string;
+          id: string;
+          name: string;
+          product: string;
+        }[];
+      };
+      sd_triage: {
+        Args: {
+          p_expected_version: number;
+          p_impact: string;
+          p_priority: string;
+          p_reason: string;
+          p_ticket_id: string;
+          p_urgency: string;
+        };
+        Returns: number;
       };
       service_catalog_list: {
         Args: Record<PropertyKey, never>;

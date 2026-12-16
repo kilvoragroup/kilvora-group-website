@@ -66,6 +66,27 @@ create function pg_temp.m5_rpcs()
                'admin_register_document', 'admin_withdraw_document']
 $fn$;
 
+-- KG-G2 (M6) aplicada? (Service Desk: tabelas private.sd_* e RPCs sd_*)
+create function pg_temp.m6_applied()
+  returns boolean language sql stable as $fn$
+  select to_regclass('private.sd_tickets') is not null
+$fn$;
+
+create function pg_temp.m6_rpcs()
+  returns text[] language sql immutable as $fn$
+  select array['sd_service_catalog', 'sd_create_ticket', 'sd_my_tickets', 'sd_client_ticket',
+               'sd_public_messages', 'sd_client_events', 'sd_client_reply', 'sd_client_cancel',
+               'sd_client_confirm', 'sd_client_reopen', 'sd_submit_survey', 'sd_my_notifications',
+               'sd_mark_notifications_read', 'sd_kb_search', 'sd_kb_article', 'sd_kb_staff_list', 'sd_kb_save',
+               'sd_kb_submit', 'sd_kb_review', 'sd_kb_archive', 'sd_agent_context', 'sd_teams', 'sd_queue',
+               'sd_staff_ticket', 'sd_staff_timeline', 'sd_assignable_agents', 'sd_triage', 'sd_assign',
+               'sd_set_status', 'sd_resolve', 'sd_close', 'sd_escalate', 'sd_agent_reply', 'sd_add_note',
+               'sd_staff_reopen', 'sd_staff_cancel', 'sd_link_incident', 'sd_sla_scan', 'sd_dashboard',
+               'sd_admin_services', 'sd_admin_upsert_service', 'sd_sla_policies',
+               'sd_admin_publish_sla_policy', 'sd_calendars_overview', 'sd_admin_add_holiday',
+               'sd_admin_remove_holiday', 'sd_admin_account_support', 'sd_admin_set_account_support']
+$fn$;
+
 -- -----------------------------------------------------------------------------
 -- Utilitários de teste (temporários; revertidos com a transacção)
 -- -----------------------------------------------------------------------------
@@ -132,8 +153,12 @@ select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.p
 
 select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.proowner) = 'portal_guard' $$,
   array['is_staff', 'is_admin', 'is_account_member', 'is_account_owner', 'is_assigned', 'can_view_ticket']
-  || case when pg_temp.m5_applied() then array['has_role', 'can_view_account_ticket'] else array[]::text[] end,
-  'C5/G2: portal_guard é dono exactamente das 6 funções auxiliares (+ has_role e can_view_account_ticket com a M5)');
+  || case when pg_temp.m5_applied() then array['has_role', 'can_view_account_ticket'] else array[]::text[] end
+  || case when pg_temp.m6_applied()
+          then array['sd_is_agent', 'sd_is_manager', 'sd_is_config_admin', 'sd_has_level', 'sd_in_team',
+                     'sd_can_view', 'sd_can_work', 'sd_is_eligible']
+          else array[]::text[] end,
+  'C5/G2: portal_guard é dono exactamente das 6 funções auxiliares (+ has_role e can_view_account_ticket com a M5; + 8 auxiliares sd_* com a M6)');
 
 select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.proowner) = 'portal_definer' $$,
   array['require_user', 'write_audit', 'next_ticket_reference', 'create_ticket', 'add_ticket_message',
@@ -143,8 +168,13 @@ select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.p
   || case when pg_temp.m4_applied()
           then array['admin_remove_misclassified_registration', 'admin_staff_provisioning_status']
           else array[]::text[] end
-  || case when pg_temp.m5_applied() then pg_temp.m5_rpcs() || array['require_client'] else array[]::text[] end,
-  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4; + 32 RPCs G1 e require_client com a M5)');
+  || case when pg_temp.m5_applied() then pg_temp.m5_rpcs() || array['require_client'] else array[]::text[] end
+  || case when pg_temp.m6_applied()
+          then pg_temp.m6_rpcs() || array['sd_require_agent', 'sd_lock_ticket', 'sd_add_event', 'sd_reason',
+                                          'sd_notify', 'sd_notify_managers', 'sd_notify_staff', 'sd_resumed_due',
+                                          'sd_record_first_response', 'sd_do_reopen']
+          else array[]::text[] end,
+  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4; + 32 RPCs G1 e require_client com a M5; + 48 RPCs sd_* e 10 funções internas com a M6)');
 
 select is_empty($$
   select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -176,8 +206,9 @@ $$, array['jwt_claims', 'jwt_sub', 'jwt_aal', 'jwt_role',
   || case when pg_temp.m4_applied()
           then array['admin_remove_misclassified_registration', 'admin_staff_provisioning_status']
           else array[]::text[] end
-  || case when pg_temp.m5_applied() then pg_temp.m5_rpcs() || array['jwt_email', 'has_role', 'can_view_account_ticket'] else array[]::text[] end,
-  'C10: authenticated executa exactamente as funções aprovadas (+ RPCs G1, jwt_email, has_role e can_view_account_ticket com a M5)');
+  || case when pg_temp.m5_applied() then pg_temp.m5_rpcs() || array['jwt_email', 'has_role', 'can_view_account_ticket'] else array[]::text[] end
+  || case when pg_temp.m6_applied() then pg_temp.m6_rpcs() else array[]::text[] end,
+  'C10: authenticated executa exactamente as funções aprovadas (+ RPCs G1, jwt_email, has_role e can_view_account_ticket com a M5; + 48 RPCs sd_* com a M6)');
 
 select is_empty($$
   select p.proname::text from pg_proc p
