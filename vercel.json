@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "chore/g1h-int": false,
       "feat/g1-my-kilvora": false,
       "main": false
     }
