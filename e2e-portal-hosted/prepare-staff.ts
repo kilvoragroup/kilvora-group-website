@@ -1,6 +1,7 @@
 /**
  * Preparação do PESSOAL SINTÉTICO do E2E alojado A4/A5 (G1.H.FINAL) — homologação apenas.
  *
+ * Prefixo do e-mail: `E2E_HOSTED_PREFIX` (por omissão `g1hf`; o G2.H usa `g2h`).
  * Pré-condição: o e-mail já foi provisionado na consola (`admin_provision_staff`). O convite pela
  * API do Auth faz o perfil ser classificado `interno` (F2). A palavra-passe é sintética e
  * aleatória; com `--totp`, o factor é inscrito e verificado pela própria sessão (publishable).
@@ -68,7 +69,9 @@ async function main() {
   const index = process.argv.indexOf("--label");
   const label = index >= 0 ? process.argv[index + 1] : "";
   if (!/^[a-z0-9]+$/.test(label ?? "")) fail("indicar --label <rótulo>.");
-  const email = `e2e-g1hf-${label}@e2e.example.test`;
+  const prefix = process.env.E2E_HOSTED_PREFIX ?? "g1hf";
+  if (!/^[a-z0-9]+$/.test(prefix)) fail("prefixo inválido.");
+  const email = `e2e-${prefix}-${label}@e2e.example.test`;
   if (!SYNTHETIC.test(email)) fail("e-mail fora do padrão sintético.");
 
   const all = existsSync(file)
@@ -85,7 +88,7 @@ async function main() {
       email_confirm: true,
       user_metadata: {
         full_name: `E2E Teste ${label.toUpperCase()}`,
-        company: `E2E Empresa ${label.toUpperCase()} G1HF`,
+        company: `E2E Empresa ${label.toUpperCase()} ${prefix.toUpperCase()}`,
         locale: "pt-AO",
       },
     });

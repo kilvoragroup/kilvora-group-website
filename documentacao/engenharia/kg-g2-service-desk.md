@@ -1,6 +1,6 @@
 # KILVORA SERVICE DESK — G2 (G2-A + G2-B): Service Desk, Agent Workspace, SLA e conhecimento
 
-**Estado:** implementado e validado **localmente**, em instâncias Supabase descartáveis, com dados sintéticos; integrado em `main` por PR squash no G2.INT (branch `feat/g2-service-desk`, deploy automático bloqueado). Sem deploy e sem alterações em ambientes alojados: a M6 **não** está aplicada no Supabase alojado. `vercel.json` mantém `"main": false`.
+**Estado:** implementado e validado **localmente**, em instâncias Supabase descartáveis, com dados sintéticos; integrado em `main` por PR squash no G2.INT (branch `feat/g2-service-desk`, deploy automático bloqueado). Homologado no alojado no G2.H (§7): M6 aplicada só no Supabase de homologação e Preview `homologacao` em `56ac7ad`; sem deploy de Production. `vercel.json` mantém `"main": false`.
 **Base:** `main` em `cde4499` (G1 + G1.R + G1.H encerrados).
 **Fontes:** `Docs/KILVORA_SERVICE_DESK_Plano_Director_v2.docx` (RF01–RF19, SLA, papéis N1–N4, testes obrigatórios) e `Docs/KILVORA_Ecossistema_Plano_Director_v3.docx`.
 **Fontes de verdade técnicas:** [`supabase/migrations/20261217120000_kg_g2_service_desk.sql`](../../supabase/migrations/20261217120000_kg_g2_service_desk.sql) (M6) e [`supabase/tests/database/m6_kg_g2.test.sql`](../../supabase/tests/database/m6_kg_g2.test.sql). Se este documento divergir delas, prevalecem a migração e os testes.
@@ -255,18 +255,91 @@ Directrizes do pedido G2.INT, aplicadas sem correspondência atribuída a identi
    - o `pg_graphql` trata todos os argumentos como obrigatórios, por isso os opcionais SQL não podem ser `null` pelo GraphQL. É uma limitação funcional, não de segurança, e a aplicação usa `/rest/v1/rpc`;
    - o `pg_graphql` não está activo no alojado (G1.H). Se for activado, repetir o delta.
 6. **Ambiente alojado.**
-   - A M6 não está aplicada no alojado e não há reversão alojada (`…hosted.down.sql`) preparada.
-   - A aplicação alojada exige autorização própria, backup e ensaio da reversão numa cópia restaurada, como no G1.H.
-   - A reversão local (`supabase/rollback/20261217120000_kg_g2_service_desk.down.sql`) elimina dados do suporte; é só para instâncias locais.
-7. **Histórico de migrações local.** Nas instâncias `kilvora_e2e_m4` e `kilvora_e2e_m4h` a M6 foi aplicada por `psql`, por isso o histórico mostra M1–M5. A CI aplica-a pela CLI e verifica o histórico completo.
-8. **Envelhecimento e produto no dashboard.** São agregados por prioridade e por prazos; não há gráfico de envelhecimento nem quebra por produto.
-9. **Ciclos de vida da interface.** Formulários de transição desaparecem após a mudança de estado (o efeito é visível no estado e na cronologia, não numa mensagem).
-10. **Avisos `Date.now()` em pré-renderização.** São anteriores ao G2 (DP-G1R-10) e não bloqueiam.
+   - A M6 está aplicada só na homologação alojada (G2.H, §7). No Supabase definitivo, se for outro projecto, exige autorização própria, backup e ensaio da reversão, como no G2.H.
+   - A reversão local (`supabase/rollback/20261217120000_kg_g2_service_desk.down.sql`) elimina dados do suporte; é só para instâncias locais. No alojado usa-se `…hosted.down.sql` (§7.1).
+7. **Equipas sem desactivação.** Não há RPC para desactivar uma equipa (`private.teams.active`); só se removem membros. Uma equipa criada por engano ou para testes fica activa, sem membros. Em G3 ou num passe de manutenção, avaliar `admin_set_team_active` com auditoria.
+8. **Histórico de migrações local.** Nas instâncias `kilvora_e2e_m4` e `kilvora_e2e_m4h` a M6 foi aplicada por `psql`, por isso o histórico mostra M1–M5. A CI aplica-a pela CLI e verifica o histórico completo.
+9. **Envelhecimento e produto no dashboard.** São agregados por prioridade e por prazos; não há gráfico de envelhecimento nem quebra por produto.
+10. **Ciclos de vida da interface.** Formulários de transição desaparecem após a mudança de estado (o efeito é visível no estado e na cronologia, não numa mensagem).
+11. **Avisos `Date.now()` em pré-renderização.** São anteriores ao G2 (DP-G1R-10) e não bloqueiam.
 
 ## 6. Caminho mínimo para a integração e publicação do G2
 
-1. Rever e autorizar o commit numa branch `feat/g2-service-desk` e abrir o PR para `main`. A CI exige M1–M6 e 655 asserções pgTAP.
-2. Preparar a reversão alojada da M6 e ensaiá-la numa cópia restaurada do alojado.
-3. Aplicar a M6 na homologação alojada (autorização própria) e correr o E2E G2 alojado com dados sintéticos.
+1. ~~Commit, PR e CI~~ — concluído no G2.INT (PR #22, `56ac7ad`).
+2. ~~Reversão alojada da M6 ensaiada numa cópia restaurada~~ — concluído no G2.H (§7.1).
+3. ~~M6 na homologação alojada e E2E G2 alojado~~ — concluído no G2.H (§7.2–7.3).
 4. Validar metas SLA, feriados e textos provisórios com o negócio antes de qualquer publicação.
 5. Manter `"main": false` até à decisão de publicação.
+
+## 7. Homologação alojada (G2.H, 2026-12-16)
+
+Projecto de homologação `kxuxsmsqlbjpiccugquq` (a CLI rotula-o «production», mas é a homologação). DP-G2-28…44 (G2.H) e DP-G2-45…56 (G2.H.INT) aprovadas conjuntamente pelo proprietário; textos originais por fornecer (não reconstituídos aqui). Evidências reutilizadas sem repetição: Vitest 797/797, pgTAP 655/655, E2E G2 local 8/8, delta GraphQL M6 18/18, CI do PR #22, D13 e G1.H.
+
+### 7.1 Backup, restauro e reversão (bloco A)
+
+- **Backup pré-M6** (fora do repositório): `C:\Users\FSCS\Kilvora_Backups\website-homologacao\20261216-pre-M6\` com `roles.sql`, `schema.sql`, `data.sql` e `SHA256SUMS`, todos verificados.
+- **Restauro isolado** numa instância local própria (`kilvora_g2h_restore`, depois parada), com `postgres` sem superutilizador e membro dos `portal_*` com `INHERIT false, SET true`, como no alojado. A impressão digital ficou idêntica à do alojado.
+- **Ensaio**: aplicar a M6, aplicar `supabase/rollback/20261217120000_kg_g2_service_desk.hosted.down.sql` (estado pré-M6 exacto, dados G1 intactos) e reaplicar a M6. PASS.
+- A reversão alojada usa `SET LOCAL ROLE` para cada dono (`portal_definer`, `postgres`, `portal_guard`), valida a pré-condição e a ausência de alterações aos dados G1, e anuncia quantos pedidos de suporte descarta. **Não foi executada no alojado.**
+
+### 7.2 Migração e Preview (blocos B e C)
+
+- `db push --remote`: só `20261217120000` pendente; aplicada. Histórico M1–M6.
+- Catálogo só de leitura: 0 funções definer fora dos `portal_*`, 0 sem `search_path`, 0 `EXECUTE` indevidos; 14 tabelas `sd_*` com RLS e sem grants de API; `pg_graphql` ausente; 4 serviços, 3 políticas SLA e 2 calendários. Tipos gerados do alojado iguais aos versionados (salvo o bloco `__InternalSupabase`).
+- Dados G1 e administrador institucional inalterados.
+- `homologacao` avançou de `2178d68` para `56ac7ad` (fast-forward, push autorizado, sem force). Implementação Preview concluída; protecção Vercel activa (`noindex`, SSO sem bypass). Production devolve 404 nas rotas do portal; `"main": false` mantido.
+
+### 7.3 E2E G2 alojado (bloco D)
+
+Actores sintéticos `e2e-g2h-*@e2e.example.test`: `ta` (admin de teste, provisionado e promovido pelo administrador institucional), `ag1`/`ag2` (N1/N2, provisionados pelo `ta`), `cl`/`cx` (clientes de duas organizações). Preparação com `e2e-portal-hosted/prepare-staff.ts` (`E2E_HOSTED_PREFIX=g2h`) e `e2e-portal-hosted/g2-admin.ts setup`.
+
+`e2e-portal-hosted/g2-service-desk.spec.ts`: **6/6 PASS** (57 s) contra a Preview `homologacao`.
+
+| Teste | Cobertura                                                                                                                             |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| H2-01 | Cliente abre incidente; anexos bloqueados; encaminhamento comercial; referência SD-                                                   |
+| H2-02 | Isolamento multiempresa: 404 na interface e ≥400 nas RPCs `sd_client_ticket`/`sd_staff_ticket`                                        |
+| H2-03 | Agente N1 (aal2): fila, triagem, atribuição, tratamento, nota interna, resposta                                                       |
+| H2-04 | Cliente vê a resposta como «Equipa KILVORA», sem nota interna                                                                         |
+| H2-05 | N1 não resolve; escalonamento; N2 resolve; cliente confirma; CSAT único; artigo KB rascunho→revisão→aprovação e pesquisa pelo cliente |
+| H2-06 | Regressão G1: pedido comercial, organização, consola sem o pedido comercial; Production 404                                           |
+
+### 7.4 Limpeza e revogação (bloco E)
+
+- `g2-admin.ts cleanup`: artigo KB sintético arquivado; `hcm_suporte` reposto sem equipa por omissão; atribuições N1/N2 revogadas; membros removidos; papel `operador` de `ag1`/`ag2` revogado; `ag1`, `ag2`, `cl`, `cx` suspensos.
+- Sessão 3 (humana): o administrador institucional revogou o `admin` do `ta` e suspendeu-o; o proprietário eliminou a chave secreta temporária `g2h_e2e` e revogou o bypass de automação da Vercel.
+- Verificação: chave secreta → 401; Preview com o bypass antigo → 302 (SSO); único admin activo é o institucional; os cinco actores `g2h` suspensos e sem papéis activos; nenhum provisionamento `g2h` pendente.
+- Variáveis temporárias de `.env.local` esvaziadas; fixtures e script local de introdução de chaves eliminados.
+
+**Resíduo sintético inerte** (sem RPC de eliminação; registos de auditoria; donos suspensos):
+
+- 5 utilizadores/perfis `e2e-g2h-*` (suspensos) e as organizações de `cl` e `cx`;
+- 1 pedido `sd_tickets` encerrado, com eventos, mensagens, nota interna e 1 inquérito CSAT;
+- 1 pedido comercial G1 (H2-06);
+- 1 artigo KB `e2e-g2h-*` arquivado;
+- 1 equipa `e2e-g2h-*` **activa, sem membros e sem serviço**, por não existir RPC de desactivação (§5.11);
+- registos de auditoria correspondentes.
+
+### 7.5 Ficheiros do G2.H (integrados no G2.H.INT, branch `chore/g2h-int`, deploy automático bloqueado)
+
+- `supabase/rollback/20261217120000_kg_g2_service_desk.hosted.down.sql` e nota no cabeçalho do `.down.sql`;
+- `e2e-portal-hosted/prepare-staff.ts` (prefixo configurável, `--client`, `--provision-by-ta`);
+- `e2e-portal-hosted/g2-admin.ts` e `e2e-portal-hosted/g2-service-desk.spec.ts`;
+- esta secção e a linha de estado em `CLAUDE.md`.
+
+As specs alojadas carregam as fixtures ao serem recolhidas: correr **uma spec de cada vez**, por exemplo `npx.cmd playwright test -c playwright.portal-hosted.config.ts e2e-portal-hosted/g2-service-desk.spec.ts`, com `E2E_PORTAL_RUN=1`, `E2E_HOSTED_STAFF` (fixtures fora do repositório), `E2E_HOSTED_PUBLISHABLE_KEY` e `VERCEL_AUTOMATION_BYPASS_SECRET` temporário. Sequência: `prepare-staff.ts` (`ta` provisionado e promovido na consola; `--provision-by-ta --totp` para `ag1`/`ag2`; `--client` para `cl`/`cx`), `g2-admin.ts setup`, spec, `g2-admin.ts cleanup` e revogações humanas (admin do `ta`, chave secreta, bypass).
+
+## 8. Continuidade para G3 — Partner Portal (preparação, sem implementação)
+
+Fonte: `Docs/KILVORA_Ecossistema_Plano_Director_v3.docx` (§05 Partner Portal, §06 Control Center, §07 Segurança e perfis, blocos KG-B04/KG-B05, prompts P04/P05, §14 Homologação). O G3 corresponde ao **KG-B04 — Partner Portal núcleo**: PP01 (registo e aprovação do parceiro: pendente/activo/suspenso), PP02 (NDA e contrato só em metadados, versão e aprovação; assinatura não presumida), PP03 (prospectos e oportunidades só da carteira atribuída, com deduplicação e resolução de conflito), PP04 (propostas com preçário autorizado só de leitura, rascunho e aprovação central) e PP08 (cessação: revogação de acesso com preservação do histórico). PP05–PP07 (comissões, biblioteca/formação, demo) são KG-B05.
+
+- **Vedado ao parceiro por defeito:** activar licenças, alterar preços, receber pagamentos sem mandato, consultar RH, margens, código, segredos, preços oficiais fora do autorizado e dados de outros clientes.
+- **Reutilizar** a identidade existente (utilizadores, organizações, vínculos, papéis, auditoria, guardas `portal_*`, erro neutro PT404); domínio conceptual `partner` em `private`, sem duplicar estruturas. Rota reservada: `/parceiro`.
+- **Testes exigidos pelo plano (P04):** conflito de carteira, transições, acesso cruzado parceiro/cliente/parceiro e revogação.
+
+### 8.1 Requisitos herdados do G2 para G3
+
+- **R-G3-01 — Desactivação controlada de equipas.** Criar uma RPC administrativa (por exemplo `admin_set_team_active`) com aal2, motivo obrigatório, auditoria, recusa enquanto houver membros activos, atribuições activas ou serviços que a usem como equipa por omissão, e reactivação simétrica. Fecha a limitação §5.11 e permite desactivar a equipa sintética `e2e-g2h-*` do G2.H. Necessária antes de equipas comerciais/de parceiros (CC01/CC02).
+- **R-G3-02** — Manter anexos bloqueados também para documentos de parceiro (PP02 fica em metadados) até à decisão própria sobre Storage.
+- **R-G3-03** — Textos originais das DP-G2-01…56 e as decisões próprias do G3 fornecidos antes da implementação; não se reconstituem.
+- **R-G3-04** — Mesma disciplina do G1/G2: migração M7 com reversão local e alojada ensaiada numa cópia restaurada, pgTAP, E2E local isolado, delta GraphQL, e só depois homologação alojada com autorização própria; `"main": false` até decisão de publicação.

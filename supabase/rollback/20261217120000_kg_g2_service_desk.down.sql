@@ -11,7 +11,7 @@
 --   * repõe a lista de entity_type da M5 em private.audit_log (NOT VALID se já houver registos
 --     sd_*: a auditoria é imutável e não se apaga).
 --
--- Execução (SÓ instâncias locais isoladas; nunca no alojado, que exige reversão própria):
+-- Execução (SÓ instâncias locais isoladas; no alojado usar a variante …hosted.down.sql):
 --   docker exec -i <contentor_db> psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -q < este_ficheiro
 -- Transacção única, sem CASCADE nem IF EXISTS: qualquer divergência aborta sem efeitos.
 -- =============================================================================
