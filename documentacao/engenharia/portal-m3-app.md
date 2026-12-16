@@ -435,3 +435,5 @@ Com autorização específica do proprietário, foi activado (`pg_graphql` 1.6.2
 | G8    |           16 | PASS: sem `private.*`, sem `audit_log` e sem RPC expostas como campos de consulta          |
 
 O portão GQL fica aprovado localmente. A verificação de que a GraphQL remota se comporta da mesma forma continua prevista para a A7 (secção 7) e exige autorização própria. O `pg_graphql` **não** foi activado em nenhum ambiente alojado.
+
+**Precisão (G1.R, 2026-12-16):** o G8 refere-se aos campos de **consulta** (`Query`). O `pg_graphql` publica como campos de `Mutation` as funções **voláteis com retorno escalar** e EXECUTE para `authenticated`. Isso já acontecia com RPCs da M2, por exemplo `add_ticket_message` e `admin_provision_staff`. É a **mesma** função servida em `/rest/v1/rpc`, com as mesmas guardas e a mesma recusa neutra. Não é uma superfície nova nem uma escalada de privilégios. A introspecção (`__schema`/`__type`) está indisponível nesta instância, por isso a exposição foi provada por sondagem de campos com um controlo positivo. O delta da M5 está em [`kg-g1-fundacao.md`](kg-g1-fundacao.md) §5.

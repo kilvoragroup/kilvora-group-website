@@ -23,12 +23,9 @@ import {
  * devolvido. Os textos chegam já resolvidos para o idioma.
  */
 
-export const controlClasses = (error?: string) =>
-  cx(
-    "bg-background text-foreground w-full rounded-md border px-3 text-base",
-    "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-    error ? "border-danger" : "border-input",
-  );
+import { controlClasses } from "../_lib/control-classes";
+
+export { controlClasses };
 
 export function errorsOf(state: PortalFormState) {
   return state.status === "error" ? state.fieldErrors : {};

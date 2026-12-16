@@ -10,6 +10,7 @@ import { type LocalizedText, resolve } from "@/content/types";
 import { mapPortalError } from "@/domain/portal/errors";
 import { checkClientAccess } from "@/lib/portal/dal";
 import { assertPortalEnabled } from "@/lib/portal/portal-guard";
+import { getActiveOrganization } from "@/services/portal/active-organization";
 import {
   type Failure,
   addClientMessage,
@@ -30,7 +31,8 @@ import type { PortalFormState } from "./_lib/portal-form-state";
  * 2. `checkClientAccess()` na DAL (portão S2) — sem sessão → entrada; outro perfil → recusa;
  * 3. o serviço, que valida a entrada e escreve só pelas RPCs/colunas autorizadas.
  *
- * O cliente nunca indica a conta nem o requerente: a base decide pela sessão. `redirect()` é
+ * O cliente nunca indica a conta nem o requerente: a organização é a activa, resolvida no
+ * servidor contra `my_organizations()` (KG-G1), e a base volta a validar pela sessão. `redirect()` é
  * sempre chamado fora de `try/catch`. Sucesso só depois da resposta da base.
  */
 
@@ -79,7 +81,10 @@ export async function createTicketAction(
   const viewer = await authorise(sent);
   if (typeof viewer !== "string") return viewer;
 
-  const result = await createClientTicket(sent, locale);
+  // Organização activa resolvida no servidor (D-2); a RPC volta a validar a associação.
+  const context = await getActiveOrganization();
+  if (!context.ok) return errorState(context, sent);
+  const result = await createClientTicket(sent, locale, context.value.active?.id ?? null);
   if (!result.ok) return errorState(result, sent);
   redirect(`${ticketPath(result.value.id)}?aviso=criado`);
 }
@@ -134,7 +139,9 @@ export async function updateAccountAction(
   const viewer = await authorise(sent);
   if (typeof viewer !== "string") return viewer;
 
-  const result = await updateClientAccount(viewer, sent);
+  const context = await getActiveOrganization();
+  if (!context.ok) return errorState(context, sent);
+  const result = await updateClientAccount(viewer, context.value.active, sent);
   if (!result.ok) return errorState(result, sent);
   refresh();
   return { status: "success", message: text(portalClient.account.accountSaved) };

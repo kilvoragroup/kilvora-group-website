@@ -33,6 +33,12 @@ begin
 end
 $fn$;
 
+-- KG-G1 (M5) aplicada? (fundação MY KILVORA: tabelas privadas e RPCs G1)
+create function pg_temp.m5_applied()
+  returns boolean language sql stable as $fn$
+  select to_regclass('private.account_invitations') is not null
+$fn$;
+
 -- -----------------------------------------------------------------------------
 -- Dados de teste (como postgres)
 -- -----------------------------------------------------------------------------
@@ -108,9 +114,14 @@ select tables_are('private',
        then array['audit_log', 'ticket_transitions', 'staff_provisioning']
        when to_regclass('private.auth_invite_facts') is null
        then array['audit_log', 'ticket_transitions', 'staff_provisioning', 'system_bootstrap']
+       when not pg_temp.m5_applied()
+       then array['audit_log', 'ticket_transitions', 'staff_provisioning', 'system_bootstrap',
+                  'auth_invite_facts']
        else array['audit_log', 'ticket_transitions', 'staff_provisioning', 'system_bootstrap',
-                  'auth_invite_facts'] end,
-  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4)');
+                  'auth_invite_facts', 'account_invitations', 'role_catalog', 'teams', 'team_members',
+                  'role_assignments', 'service_catalog', 'account_subscriptions', 'capacity_requests',
+                  'account_documents', 'notification_reads'] end,
+  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4; 10 tabelas G1 com a M5)');
 
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -188,7 +199,8 @@ select is_empty($$
            where a.grantee = 0 or a.grantee in (select oid from pg_roles where rolname in ('anon', 'service_role')))
          or (has_function_privilege('authenticated', p.oid, 'EXECUTE')
              and p.proname not in ('jwt_claims', 'jwt_sub', 'jwt_aal', 'jwt_role', 'is_staff', 'is_admin',
-                                   'is_account_member', 'is_account_owner', 'is_assigned', 'can_view_ticket')))
+                                   'is_account_member', 'is_account_owner', 'is_assigned', 'can_view_ticket')
+             and not (pg_temp.m5_applied() and p.proname in ('jwt_email', 'has_role', 'can_view_account_ticket'))))
 $$, 'R-PRIV0: funções privadas sem EXECUTE para PUBLIC/anon/service_role; authenticated só na lista aprovada');
 
 select is_empty($$

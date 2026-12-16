@@ -70,6 +70,13 @@ const STAFF = "00000000-0000-4000-8000-000000000099";
 const TICKET = "00000000-0000-4000-8000-00000000000a";
 const ACCOUNT = "00000000-0000-4000-8000-0000000000c1";
 const T0 = "2026-11-15T10:00:00Z";
+const OWNED = {
+  id: ACCOUNT,
+  name: "Empresa",
+  country: "AO",
+  sector: null,
+  role: "titular" as const,
+};
 
 function enablePortal() {
   vi.stubEnv("NEXT_PUBLIC_PORTAL_ENABLED", "true");
@@ -103,9 +110,9 @@ describe("interruptor do portal", () => {
       ),
       addClientMessage({ ticketId: TICKET, body: "Olá" }),
       cancelClientTicket({ ticketId: TICKET, expectedStatus: "recebido" }),
-      getClientProfileAndAccount(USER),
+      getClientProfileAndAccount(USER, OWNED),
       updateClientProfile(USER, { fullName: "Ana", phone: "", locale: "pt-AO" }),
-      updateClientAccount(USER, { name: "Empresa", country: "", sector: "" }),
+      updateClientAccount(USER, OWNED, { name: "Empresa", country: "", sector: "" }),
     ]);
     for (const result of results) {
       expect(result).toMatchObject({ ok: false, error: { kind: "unavailable" } });
@@ -251,6 +258,40 @@ describe("escritas pelas RPCs", () => {
     expect(String(call.args.p_description)).toContain("sujeitos a confirmação comercial");
   });
 
+  it("criar pedido na organização activa: create_account_ticket com p_account_id do servidor", async () => {
+    fake.rpc = { data: { id: TICKET, reference: "KG-2026-000008" }, error: null };
+    const result = await createClientTicket(
+      {
+        type: "consultoria",
+        subject: "Assunto",
+        details: "Descrição suficiente.",
+        accountId: "00000000-0000-4000-8000-0000000000ff",
+      },
+      "pt-AO",
+      ACCOUNT,
+    );
+    expect(result.ok).toBe(true);
+    const [call] = fake.rpcCalls;
+    expect(call.fn).toBe("create_account_ticket");
+    expect(call.args.p_account_id).toBe(ACCOUNT);
+    expect(Object.keys(call.args).sort()).toEqual([
+      "p_account_id",
+      "p_description",
+      "p_subject",
+      "p_type",
+    ]);
+  });
+
+  it("lista filtrada pela organização activa (apresentação; isolamento na RLS)", async () => {
+    fake.results.tickets = { data: [], error: null };
+    await listClientTickets(ACCOUNT);
+    expect(fake.calls).toContainEqual({
+      table: "tickets",
+      op: "eq",
+      args: ["account_id", ACCOUNT],
+    });
+  });
+
   it("entrada inválida → nenhuma RPC", async () => {
     const result = await createClientTicket({ type: "x" }, "pt-AO");
     expect(result).toMatchObject({ ok: false, error: { kind: "invalid_input" } });
@@ -348,20 +389,21 @@ describe("perfil e conta", () => {
     expect(fake.factoryCalls).toBe(0);
   });
 
-  it("conta: quem não é titular → recusado, sem UPDATE", async () => {
-    fake.results.account_members = { data: [], error: null };
-    const result = await updateClientAccount(USER, { name: "Empresa", country: "ao", sector: "" });
-    expect(result).toMatchObject({ ok: false, error: { kind: "forbidden" } });
+  it("conta: quem não é titular da organização activa → recusado, sem UPDATE", async () => {
+    for (const active of [null, { ...OWNED, role: "membro" as const }]) {
+      const result = await updateClientAccount(USER, active, {
+        name: "Empresa",
+        country: "ao",
+        sector: "",
+      });
+      expect(result).toMatchObject({ ok: false, error: { kind: "forbidden" } });
+    }
     expect(fake.calls.some((c) => c.op === "update")).toBe(false);
   });
 
-  it("conta: o titular actualiza a SUA conta (id lido sob RLS, nunca do formulário)", async () => {
-    fake.results.account_members = {
-      data: [{ account_id: ACCOUNT, member_role: "titular" }],
-      error: null,
-    };
+  it("conta: o titular actualiza a organização ACTIVA (resolvida no servidor, nunca do formulário)", async () => {
     fake.results.accounts = { data: [{ id: ACCOUNT }], error: null };
-    const result = await updateClientAccount(USER, {
+    const result = await updateClientAccount(USER, OWNED, {
       name: "Empresa",
       country: "ao",
       sector: "Comércio",
@@ -373,20 +415,12 @@ describe("perfil e conta", () => {
     expect(fake.calls).toContainEqual({ table: "accounts", op: "eq", args: ["id", ACCOUNT] });
   });
 
-  it("perfil e conta: titular primeiro, só contas activas", async () => {
+  it("perfil e conta: a organização é a activa (my_organizations), sem ler associações pela API", async () => {
     fake.results.profiles = {
       data: { id: USER, full_name: "Ana", phone: null, locale: "pt-BR" },
       error: null,
     };
-    fake.results.account_members = {
-      data: [{ account_id: ACCOUNT, member_role: "titular" }],
-      error: null,
-    };
-    fake.results.accounts = {
-      data: [{ id: ACCOUNT, name: "Empresa", country: "AO", sector: null, status: "activa" }],
-      error: null,
-    };
-    const result = await getClientProfileAndAccount(USER);
+    const result = await getClientProfileAndAccount(USER, OWNED);
     expect(result).toEqual({
       ok: true,
       value: {
@@ -394,6 +428,16 @@ describe("perfil e conta", () => {
         account: { id: ACCOUNT, name: "Empresa", country: "AO", sector: null, role: "titular" },
       },
     });
-    expect(fake.calls).toContainEqual({ table: "accounts", op: "eq", args: ["status", "activa"] });
+    // A política da API devolveria ao próprio as associações revogadas: nunca é consultada.
+    expect(fake.calls.some((c) => c.table === "account_members")).toBe(false);
+  });
+
+  it("perfil sem organização activa → conta nula", async () => {
+    fake.results.profiles = {
+      data: { id: USER, full_name: "Ana", phone: null, locale: "pt-AO" },
+      error: null,
+    };
+    const result = await getClientProfileAndAccount(USER, null);
+    expect(result).toMatchObject({ ok: true, value: { account: null } });
   });
 });

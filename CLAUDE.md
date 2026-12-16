@@ -66,3 +66,6 @@ Utilizar `npm.cmd` / `npx.cmd` no PowerShell.
 - W2-A — Análise de identidade e conteúdos: concluída.
 - W2-B — Interface institucional: implementada localmente na branch `feat/w2-b-institutional-ui` (sem commit). Aguarda auditoria.
 - W3–W5: não iniciados. Rotas `/cliente/*` reservadas para W3.
+- G1 (MY KILVORA, KG-B01 + KG-B02) + G1.R (estabilização): implementado e validado só localmente (migração M5 `20261215120000`, sem commit nem aplicação alojada). Membros vêem só os seus pedidos, salvo autorização expressa do titular. Reversões: local `.down.sql` e alojada `.hosted.down.sql` (preparada, não executada). Ver `documentacao/engenharia/kg-g1-fundacao.md`.
+- Tipos BD (`src/lib/supabase/database.types.ts`): regenerar com `npx.cmd supabase gen types typescript --db-url <instância local isolada com todas as migrações> --schema public`, repor o cabeçalho e formatar. A CLI tipa os argumentos SQL anuláveis como obrigatórios: usar `nullableArg` (`src/services/portal/outcome.ts`) ou omitir os opcionais.
+- E2E do portal em instâncias isoladas próprias (`E2E_ISOLATED_PROJECT_ID`, preparadas com `e2e-portal-a4/prepare.ts`; G1: `npm.cmd run test:e2e:portal:g1`). A instância pgTAP tem de ficar sem arranque D13 (BS-0): nunca preparar E2E nela. Delta GraphQL da M5: `e2e-portal-g1/graphql/m5-graphql-delta.sql` (só instância isolada com `pg_graphql`).

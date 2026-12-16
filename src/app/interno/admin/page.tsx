@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { FormMessage } from "@/components/form-message";
 import { isPortalEnabled } from "@/config/portal";
 import { site } from "@/config/site";
+import { myKilvoraAdmin } from "@/content/my-kilvora";
 import { portalAuth } from "@/content/portal-auth";
 import { portalStaff } from "@/content/portal-staff";
 import { formatDateTime } from "@/domain/portal/tickets";
@@ -129,12 +130,25 @@ async function Admin() {
 
   return (
     <div className="grid max-w-5xl gap-10">
-      <p>
+      <p className="flex flex-wrap gap-x-6 gap-y-2">
         <Link
           href="/interno/admin/auditoria"
           className="text-primary text-sm font-semibold underline-offset-4 hover:underline"
         >
           {t(a.navAudit)}
+        </Link>
+        {/* MY KILVORA (KG-G1): administração mínima. */}
+        <Link
+          href="/interno/admin/equipas"
+          className="text-primary text-sm font-semibold underline-offset-4 hover:underline"
+        >
+          {t(myKilvoraAdmin.teams.title)}
+        </Link>
+        <Link
+          href="/interno/admin/organizacoes"
+          className="text-primary text-sm font-semibold underline-offset-4 hover:underline"
+        >
+          {t(myKilvoraAdmin.organizations.title)}
         </Link>
       </p>
 

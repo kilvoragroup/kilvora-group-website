@@ -2,6 +2,7 @@ import "server-only";
 
 import type { PtLocale } from "@/content/types";
 import { type PortalError, mapPortalError } from "@/domain/portal/errors";
+import type { Organization } from "@/domain/portal/my-kilvora";
 import { accountUpdateSchema, profileUpdateSchema, uuidSchema } from "@/domain/portal/schemas";
 import {
   type CancelInput,
@@ -22,10 +23,8 @@ import type {
 } from "@/domain/portal/types";
 import { toPortalLocale } from "@/domain/portal/types";
 import {
-  ACCOUNT_SELF_COLUMNS,
   CLIENT_TICKET_DETAIL_COLUMNS,
   CLIENT_TICKET_LIST_COLUMNS,
-  MEMBERSHIP_SELF_COLUMNS,
   PROFILE_SELF_COLUMNS,
   TICKET_EVENT_COLUMNS,
   TICKET_MESSAGE_COLUMNS,
@@ -111,15 +110,18 @@ export type TicketDetail = TicketSummary & {
 const CLIENT_VISIBILITY: EventVisibility = "cliente";
 const LIST_LIMIT = 100;
 
-/** Pedidos visíveis ao cliente (a RLS limita às contas de que é membro activo). */
-export async function listClientTickets(): Promise<Outcome<TicketSummary[]>> {
+/**
+ * Pedidos visíveis ao cliente (a RLS limita às contas de que é membro activo). Com a organização
+ * activa (KG-G1, D-2), filtra por ela — um filtro de apresentação: o isolamento continua na RLS.
+ */
+export async function listClientTickets(
+  accountId: string | null = null,
+): Promise<Outcome<TicketSummary[]>> {
   const client = await openClient();
   if (!client) return fail(UNAVAILABLE);
-  const { data, error } = await client
-    .from("tickets")
-    .select(CLIENT_TICKET_LIST_COLUMNS)
-    .order("updated_at", { ascending: false })
-    .limit(LIST_LIMIT);
+  const base = client.from("tickets").select(CLIENT_TICKET_LIST_COLUMNS);
+  const scoped = accountId ? base.eq("account_id", accountId) : base;
+  const { data, error } = await scoped.order("updated_at", { ascending: false }).limit(LIST_LIMIT);
   if (error) return fail(error);
   return ok(
     (data ?? []).map((row) => ({
@@ -200,21 +202,33 @@ export async function getClientTicket(
   });
 }
 
-/** Cria um pedido pela RPC `create_ticket` (a conta é escolhida pela base). */
+/**
+ * Cria um pedido comercial. Com a organização activa (KG-G1), pela RPC `create_account_ticket`
+ * (a base valida a associação activa); sem ela, pela RPC `create_ticket` da M2 (a base escolhe a
+ * conta). O `accountId` vem SEMPRE da organização activa resolvida no servidor, nunca do formulário.
+ */
 export async function createClientTicket(
   raw: unknown,
   locale: PtLocale,
+  accountId: string | null = null,
 ): Promise<Outcome<{ id: string; reference: string }>> {
   const parsed = parseNewTicket(raw, locale);
   if (!parsed.ok) return invalid(parsed.issues);
   const client = await openClient();
   if (!client) return fail(UNAVAILABLE);
 
-  const { data, error } = await client.rpc("create_ticket", {
-    p_type: parsed.value.type,
-    p_subject: parsed.value.subject,
-    p_description: parsed.value.description,
-  });
+  const { data, error } = accountId
+    ? await client.rpc("create_account_ticket", {
+        p_account_id: accountId,
+        p_type: parsed.value.type,
+        p_subject: parsed.value.subject,
+        p_description: parsed.value.description,
+      })
+    : await client.rpc("create_ticket", {
+        p_type: parsed.value.type,
+        p_subject: parsed.value.subject,
+        p_description: parsed.value.description,
+      });
   if (error) return fail(error);
   const created = createdTicketSchema.safeParse(data);
   if (!created.success) return fail(null);
@@ -277,49 +291,25 @@ export type ProfileAndAccount = {
   readonly account: ClientAccount | null;
 };
 
-/** Perfil próprio e a conta activa (titular primeiro). */
+/**
+ * Perfil próprio e a organização activa (KG-G1): a organização vem de `my_organizations()`
+ * (só associações activas — as revogadas nunca aparecem), resolvida no servidor.
+ */
 export async function getClientProfileAndAccount(
   viewerId: string,
+  active: Organization | null,
 ): Promise<Outcome<ProfileAndAccount | null>> {
   const client = await openClient();
   if (!client) return fail(UNAVAILABLE);
 
-  const [profileResult, membershipResult] = await Promise.all([
-    client.from("profiles").select(PROFILE_SELF_COLUMNS).eq("id", viewerId).maybeSingle(),
-    client.from("account_members").select(MEMBERSHIP_SELF_COLUMNS).eq("user_id", viewerId),
-  ]);
+  const profileResult = await client
+    .from("profiles")
+    .select(PROFILE_SELF_COLUMNS)
+    .eq("id", viewerId)
+    .maybeSingle();
   if (profileResult.error) return fail(profileResult.error);
-  if (membershipResult.error) return fail(membershipResult.error);
   const profile = profileResult.data;
   if (!profile) return ok(null);
-
-  const memberships = [...(membershipResult.data ?? [])].sort(
-    (a, b) => Number(b.member_role === "titular") - Number(a.member_role === "titular"),
-  );
-
-  let account: ClientAccount | null = null;
-  if (memberships.length > 0) {
-    const ids = memberships.map((m) => m.account_id);
-    const { data, error } = await client
-      .from("accounts")
-      .select(ACCOUNT_SELF_COLUMNS)
-      .in("id", ids)
-      .eq("status", "activa");
-    if (error) return fail(error);
-    for (const membership of memberships) {
-      const row = (data ?? []).find((item) => item.id === membership.account_id);
-      if (row) {
-        account = {
-          id: row.id,
-          name: row.name,
-          country: row.country,
-          sector: row.sector,
-          role: membership.member_role,
-        };
-        break;
-      }
-    }
-  }
 
   return ok({
     profile: {
@@ -327,7 +317,15 @@ export async function getClientProfileAndAccount(
       phone: profile.phone,
       locale: toPortalLocale(profile.locale),
     },
-    account,
+    account: active
+      ? {
+          id: active.id,
+          name: active.name,
+          country: active.country,
+          sector: active.sector,
+          role: active.role,
+        }
+      : null,
   });
 }
 
@@ -385,12 +383,13 @@ export async function updateClientProfile(
 }
 
 /**
- * Actualiza a conta (UPDATE concedido pela M3 a `name`, `country`, `sector`; a RLS só deixa o
- * titular de uma conta activa). A conta é a do próprio, lida sob a RLS — nunca um identificador
- * vindo do formulário.
+ * Actualiza a organização activa (UPDATE concedido pela M3 a `name`, `country`, `sector`; a RLS
+ * só deixa o titular de uma conta activa). A organização é a activa resolvida no servidor a partir
+ * de `my_organizations()` — nunca um identificador vindo do formulário.
  */
 export async function updateClientAccount(
   viewerId: string,
+  active: Organization | null,
   raw: Record<string, unknown>,
 ): Promise<Outcome<{ name: string }>> {
   const parsed = accountUpdateSchema.safeParse({
@@ -405,20 +404,12 @@ export async function updateClientAccount(
   }
   const client = await openClient();
   if (!client) return fail(UNAVAILABLE);
-
-  const membership = await client
-    .from("account_members")
-    .select(MEMBERSHIP_SELF_COLUMNS)
-    .eq("user_id", viewerId)
-    .eq("member_role", "titular");
-  if (membership.error) return fail(membership.error);
-  const owned = membership.data ?? [];
-  if (owned.length !== 1) return fail({ code: "42501" });
+  if (!viewerId || !active || active.role !== "titular") return fail({ code: "42501" });
 
   const { data, error } = await client
     .from("accounts")
     .update({ name: parsed.data.name, country: parsed.data.country, sector: parsed.data.sector })
-    .eq("id", owned[0].account_id)
+    .eq("id", active.id)
     .select("id");
   if (error) return fail(error);
   if (!data || data.length !== 1) return fail({ code: "PT404" });

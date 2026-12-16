@@ -46,6 +46,26 @@ create function pg_temp.m4_applied()
   select to_regclass('private.auth_invite_facts') is not null
 $fn$;
 
+-- KG-G1 (M5) aplicada? (fundação MY KILVORA: tabelas privadas e RPCs G1)
+create function pg_temp.m5_applied()
+  returns boolean language sql stable as $fn$
+  select to_regclass('private.account_invitations') is not null
+$fn$;
+
+create function pg_temp.m5_rpcs()
+  returns text[] language sql immutable as $fn$
+  select array['create_organization', 'my_organizations', 'account_members_overview', 'account_invitations_overview',
+               'invite_account_member', 'revoke_account_invitation', 'my_account_invitations',
+               'accept_account_invitation', 'decline_account_invitation', 'remove_account_member', 'set_member_ticket_access',
+               'create_account_ticket', 'service_catalog_list', 'account_subscriptions_list',
+               'request_capacity_increase', 'account_capacity_requests', 'account_documents_list',
+               'my_notifications', 'mark_notifications_read', 'role_catalog_list', 'admin_create_team',
+               'admin_set_team_member', 'admin_grant_role_assignment', 'admin_revoke_role_assignment',
+               'admin_teams_overview', 'admin_staff_directory', 'admin_role_assignments_list',
+               'admin_upsert_subscription', 'admin_capacity_requests', 'admin_decide_capacity_request',
+               'admin_register_document', 'admin_withdraw_document']
+$fn$;
+
 -- -----------------------------------------------------------------------------
 -- Utilitários de teste (temporários; revertidos com a transacção)
 -- -----------------------------------------------------------------------------
@@ -111,8 +131,9 @@ select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.p
   'C4/S1-1: portal_registrar é dono exactamente das 2 funções de trigger de registo (+ record_auth_invite com a M4)');
 
 select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.proowner) = 'portal_guard' $$,
-  array['is_staff', 'is_admin', 'is_account_member', 'is_account_owner', 'is_assigned', 'can_view_ticket'],
-  'C5/G2: portal_guard é dono exactamente das 6 funções auxiliares');
+  array['is_staff', 'is_admin', 'is_account_member', 'is_account_owner', 'is_assigned', 'can_view_ticket']
+  || case when pg_temp.m5_applied() then array['has_role', 'can_view_account_ticket'] else array[]::text[] end,
+  'C5/G2: portal_guard é dono exactamente das 6 funções auxiliares (+ has_role e can_view_account_ticket com a M5)');
 
 select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.proowner) = 'portal_definer' $$,
   array['require_user', 'write_audit', 'next_ticket_reference', 'create_ticket', 'add_ticket_message',
@@ -121,8 +142,9 @@ select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.p
         'admin_set_profile_status', 'admin_audit_log', 'staff_ticket_events']
   || case when pg_temp.m4_applied()
           then array['admin_remove_misclassified_registration', 'admin_staff_provisioning_status']
-          else array[]::text[] end,
-  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4)');
+          else array[]::text[] end
+  || case when pg_temp.m5_applied() then pg_temp.m5_rpcs() || array['require_client'] else array[]::text[] end,
+  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4; + 32 RPCs G1 e require_client com a M5)');
 
 select is_empty($$
   select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -153,8 +175,9 @@ $$, array['jwt_claims', 'jwt_sub', 'jwt_aal', 'jwt_role',
           'admin_set_profile_status', 'admin_audit_log', 'staff_ticket_events']
   || case when pg_temp.m4_applied()
           then array['admin_remove_misclassified_registration', 'admin_staff_provisioning_status']
-          else array[]::text[] end,
-  'C10: authenticated executa exactamente as funções aprovadas');
+          else array[]::text[] end
+  || case when pg_temp.m5_applied() then pg_temp.m5_rpcs() || array['jwt_email', 'has_role', 'can_view_account_ticket'] else array[]::text[] end,
+  'C10: authenticated executa exactamente as funções aprovadas (+ RPCs G1, jwt_email, has_role e can_view_account_ticket com a M5)');
 
 select is_empty($$
   select p.proname::text from pg_proc p
@@ -245,9 +268,10 @@ $$, array['consumed_at', 'consumed_user_id'],
   'C20/PRIV-I2: portal_registrar só actualiza consumed_at/consumed_user_id em staff_provisioning');
 
 select is_empty($$
-  select t from unnest(array['public.profiles', 'public.accounts', 'public.account_members']) t
+  select t from unnest(case when pg_temp.m5_applied() then array['public.profiles']
+                            else array['public.profiles', 'public.accounts', 'public.account_members'] end) t
   where has_any_column_privilege('portal_definer', t, 'INSERT')
-$$, 'C21/S1-5: portal_definer não insere perfis, contas nem membros');
+$$, 'C21/S1-5: portal_definer não insere perfis, contas nem membros (com a M5: insere contas e membros via RPCs G1; nunca perfis)');
 
 select is_empty($$
   select t || '.' || c from (values

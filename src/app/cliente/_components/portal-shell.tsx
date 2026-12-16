@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { buttonClasses } from "@/components/button";
 import { Container } from "@/components/container";
 import { getContent } from "@/content";
+import { myKilvora } from "@/content/my-kilvora";
 import { portalClient, portalClientStatus, ticketStatusLabels } from "@/content/portal-client";
 import type { TicketStatus } from "@/domain/portal/types";
 import { cx } from "@/lib/cx";
@@ -31,6 +32,11 @@ export function PortalShell({
   const links = [
     { href: portalPaths.home, label: t(nav.tickets) },
     { href: portalPaths.newTicket, label: t(nav.newTicket) },
+    { href: portalPaths.organization, label: t(nav.organization) },
+    { href: portalPaths.services, label: t(nav.services) },
+    { href: portalPaths.documents, label: t(nav.documents) },
+    { href: portalPaths.notifications, label: t(nav.notifications) },
+    { href: portalPaths.support, label: t(nav.support) },
     { href: portalPaths.account, label: t(nav.account) },
   ];
   return (
@@ -40,6 +46,7 @@ export function PortalShell({
           aria-label={t(nav.label)}
           className="border-border mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-b pb-4"
         >
+          <p className="text-primary text-sm font-bold tracking-wide">{myKilvora.brand}</p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
             {links.map((link) => (
               <li key={link.href}>
