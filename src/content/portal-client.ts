@@ -315,6 +315,86 @@ export const portalClient = {
     category: v("Escolha uma categoria.", "Escolha uma categoria."),
     visibility: v("Escolha a visibilidade.", "Escolha a visibilidade."),
     documentId: v("Documento inválido.", "Documento inválido."),
+    // Service Desk (KG-G2)
+    supportKind: v("Escolha incidente ou solicitação.", "Escolha incidente ou solicitação."),
+    supportCategory: v(
+      "Escolha a categoria da solicitação (um incidente não tem categoria).",
+      "Escolha a categoria da solicitação (um incidente não tem categoria).",
+    ),
+    supportDescription: v(
+      "A descrição deve ter entre 10 e 5000 caracteres.",
+      "A descrição deve ter entre 10 e 5000 caracteres.",
+    ),
+    impact: v("Escolha o impacto.", "Escolha o impacto."),
+    urgency: v("Escolha a urgência.", "Escolha a urgência."),
+    priority: v("Escolha P1, P2, P3, P4 ou a matriz.", "Escolha P1, P2, P3, P4 ou a matriz."),
+    ticketId: v("Pedido inválido.", "Pedido inválido."),
+    version: v(
+      "Versão do pedido inválida. Actualize a página.",
+      "Versão do pedido inválida. Atualize a página.",
+    ),
+    supportReason: v(
+      "O motivo deve ter entre 3 e 1000 caracteres.",
+      "O motivo deve ter entre 3 e 1000 caracteres.",
+    ),
+    solution: v(
+      "A solução deve ter entre 10 e 5000 caracteres.",
+      "A solução deve ter entre 10 e 5000 caracteres.",
+    ),
+    level: v(
+      "Escolha um nível superior ao actual (até N4).",
+      "Escolha um nível superior ao atual (até N4).",
+    ),
+    rating: v("Escolha uma avaliação de 1 a 5.", "Escolha uma avaliação de 1 a 5."),
+    comment: v(
+      "O comentário pode ter no máximo 1000 caracteres.",
+      "O comentário pode ter no máximo 1000 caracteres.",
+    ),
+    slug: v(
+      "Use 3–80 caracteres: minúsculas, números e hífenes, a começar por letra ou número.",
+      "Use 3–80 caracteres: minúsculas, números e hífens, começando com letra ou número.",
+    ),
+    articleBody: v(
+      "O conteúdo deve ter entre 20 e 20 000 caracteres.",
+      "O conteúdo deve ter entre 20 e 20 000 caracteres.",
+    ),
+    calendar: v("Escolha um calendário.", "Escolha um calendário."),
+    day: v("Indique uma data válida.", "Informe uma data válida."),
+    holidayName: v(
+      "A designação deve ter entre 3 e 80 caracteres.",
+      "A designação deve ter entre 3 e 80 caracteres.",
+    ),
+    tier: v("Escolha o nível contratual.", "Escolha o nível contratual."),
+    amount: v(
+      "Indique um número inteiro entre 1 e 1000.",
+      "Informe um número inteiro entre 1 e 1000.",
+    ),
+    unit: v("Escolha horas ou dias úteis.", "Escolha horas ou dias úteis."),
+    policyNote: v(
+      "A nota pode ter no máximo 500 caracteres.",
+      "A nota pode ter no máximo 500 caracteres.",
+    ),
+    serviceCodeFormat: v(
+      "Use 3–40 caracteres: minúsculas, números e «_», a começar por uma letra.",
+      "Use 3–40 caracteres: minúsculas, números e «_», começando com uma letra.",
+    ),
+    serviceName: v(
+      "O nome deve ter entre 3 e 120 caracteres.",
+      "O nome deve ter entre 3 e 120 caracteres.",
+    ),
+    serviceDescription: v(
+      "A descrição deve ter entre 3 e 500 caracteres.",
+      "A descrição deve ter entre 3 e 500 caracteres.",
+    ),
+    parentId: v(
+      "Indique o identificador do incidente principal.",
+      "Informe o identificador do incidente principal.",
+    ),
+    assigneeId: v("Escolha um agente elegível.", "Escolha um agente elegível."),
+    reviewNote: v(
+      "Indique a nota de revisão (3–1000 caracteres) ao devolver o artigo.",
+      "Informe a nota de revisão (3–1000 caracteres) ao devolver o artigo.",
+    ),
   },
 } as const;
 

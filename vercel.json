@@ -4,6 +4,7 @@
     "deploymentEnabled": {
       "chore/g1h-int": false,
       "feat/g1-my-kilvora": false,
+      "feat/g2-service-desk": false,
       "main": false
     }
   }

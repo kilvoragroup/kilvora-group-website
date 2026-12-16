@@ -5,10 +5,12 @@ import { buttonClasses } from "@/components/button";
 import { Container } from "@/components/container";
 import { getContent } from "@/content";
 import { portalStaff, portalStaffStatus } from "@/content/portal-staff";
+import { support } from "@/content/support";
 import { consolePaths } from "@/lib/portal/dal";
 
 import { signOutAction } from "../../cliente/actions";
 import { t } from "../../cliente/_lib/text";
+import { supportPaths } from "../_lib/paths";
 
 /**
  * Enquadramento da consola interna (A4). Componente de servidor SEM leitura de sessão: cada
@@ -41,6 +43,14 @@ export function ConsoleShell({
               className="text-primary text-sm font-semibold underline-offset-4 hover:underline"
             >
               {t(s.tickets)}
+            </Link>
+          )}
+          {nav && (
+            <Link
+              href={supportPaths.queue}
+              className="text-primary text-sm font-semibold underline-offset-4 hover:underline"
+            >
+              {t(support.agent.nav)}
             </Link>
           )}
           {/* Saída só por POST (Server Action da A2). */}

@@ -42,6 +42,8 @@ Ratificadas no encerramento G1.INT (2026-12-16) com as evidências 732/732 (Vite
 | DP-G1R-09 | Utilitários usados por Server Components não vivem em módulos `"use client"` (`_lib/control-classes.ts`).                            | §5           |
 | DP-G1R-10 | Avisos `Date.now()` em pré-renderização tratados como seguimento técnico, não bloqueante.                                            | §6.12        |
 
+As decisões do G2 (DP-G2-01…15, Service Desk) estão registadas em [`kg-g2-service-desk.md`](kg-g2-service-desk.md) §1. Também concretizam a limitação 6.7: os papéis granulares passam a autorizar as RPCs do suporte.
+
 ### 1.2 Política temporária de publicação controlada (G1.MERGE)
 
 A integração Git da Vercel publica automaticamente cada commit em `main` (ramo de produção). Para que a integração do G1 não publique código que depende da M5 antes de esta ser aplicada no Supabase alojado, `vercel.json` define:

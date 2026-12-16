@@ -9,8 +9,20 @@ export const portalPaths = {
   documents: "/cliente/documentos",
   notifications: "/cliente/notificacoes",
   support: "/cliente/suporte",
+  // Service Desk (KG-G2)
+  newSupportTicket: "/cliente/suporte/novo",
 } as const;
 
 export function ticketPath(id: string): string {
   return `/cliente/pedidos/${encodeURIComponent(id)}`;
+}
+
+/** Detalhe de um pedido de SUPORTE (KG-G2; domínio independente dos pedidos comerciais). */
+export function supportTicketPath(id: string): string {
+  return `/cliente/suporte/${encodeURIComponent(id)}`;
+}
+
+/** Artigo publicado da base de conhecimento. */
+export function knowledgePath(slug: string): string {
+  return `/cliente/suporte/conhecimento/${encodeURIComponent(slug)}`;
 }
