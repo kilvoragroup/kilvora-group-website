@@ -395,6 +395,72 @@ export const portalClient = {
       "Indique a nota de revisão (3–1000 caracteres) ao devolver o artigo.",
       "Informe a nota de revisão (3–1000 caracteres) ao devolver o artigo.",
     ),
+    // Partner Portal (KG-G3)
+    recordId: v("Registo inválido. Actualize a página.", "Registro inválido. Atualize a página."),
+    partnerName: v(
+      "O nome comercial deve ter entre 3 e 120 caracteres.",
+      "O nome comercial deve ter entre 3 e 120 caracteres.",
+    ),
+    partnerCountry: v("Escolha Angola ou Brasil.", "Escolha Angola ou Brasil."),
+    partnerSector: v(
+      "O sector deve ter entre 2 e 80 caracteres.",
+      "O setor deve ter entre 2 e 80 caracteres.",
+    ),
+    presentation: v(
+      "A apresentação deve ter entre 10 e 1000 caracteres.",
+      "A apresentação deve ter entre 10 e 1000 caracteres.",
+    ),
+    companyName: v(
+      "O nome da empresa deve ter entre 2 e 160 caracteres, com letras ou algarismos.",
+      "O nome da empresa deve ter entre 2 e 160 caracteres, com letras ou dígitos.",
+    ),
+    taxId: v(
+      "O NIF deve ter entre 5 e 20 letras ou algarismos.",
+      "O CNPJ/NIF deve ter entre 5 e 20 letras ou dígitos.",
+    ),
+    opportunityTitle: v(
+      "O título deve ter entre 3 e 160 caracteres.",
+      "O título deve ter entre 3 e 160 caracteres.",
+    ),
+    amountValue: v(
+      "Indique um valor positivo com até 2 casas decimais.",
+      "Informe um valor positivo com até 2 casas decimais.",
+    ),
+    stage: v("Escolha uma fase permitida.", "Escolha uma fase permitida."),
+    lineQuantity: v(
+      "Indique uma quantidade entre 0 e 100 000 (0 remove a linha).",
+      "Informe uma quantidade entre 0 e 100 000 (0 remove a linha).",
+    ),
+    partnerStatus: v(
+      "Escolha suspender, reactivar ou cessar.",
+      "Escolha suspender, reativar ou encerrar.",
+    ),
+    agreementKind: v("Escolha NDA ou contrato.", "Escolha NDA ou contrato."),
+    versionLabel: v(
+      "Use até 20 caracteres: letras, algarismos, «.», «_» ou «-».",
+      "Use até 20 caracteres: letras, dígitos, «.», «_» ou «-».",
+    ),
+    agreementReference: v(
+      "A referência deve ter entre 3 e 80 caracteres.",
+      "A referência deve ter entre 3 e 80 caracteres.",
+    ),
+    validUntil: v(
+      "O fim da vigência tem de ser igual ou posterior ao início.",
+      "O fim da vigência deve ser igual ou posterior ao início.",
+    ),
+    signature: v(
+      "Confirme que verificou a assinatura antes de aprovar.",
+      "Confirme que verificou a assinatura antes de aprovar.",
+    ),
+    conflictDecision: v(
+      "Escolha manter o detentor ou transferir.",
+      "Escolha manter o detentor ou transferir.",
+    ),
+    currency: v("Escolha a moeda.", "Escolha a moeda."),
+    unitPrice: v(
+      "Indique um preço positivo com até 2 casas decimais.",
+      "Informe um preço positivo com até 2 casas decimais.",
+    ),
   },
 } as const;
 

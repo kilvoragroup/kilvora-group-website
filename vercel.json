@@ -6,6 +6,7 @@
       "chore/g2h-int": false,
       "feat/g1-my-kilvora": false,
       "feat/g2-service-desk": false,
+      "feat/g3-partner-portal": false,
       "main": false
     }
   }

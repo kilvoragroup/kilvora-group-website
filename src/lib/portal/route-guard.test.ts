@@ -21,6 +21,9 @@ describe("isPortalPath", () => {
     ["/", false],
     ["/clientes", false],
     ["/internos", false],
+    ["/parceiro", true],
+    ["/parceiro/oportunidades", true],
+    ["/parceiros", false],
     ["/contactos", false],
     ["/areas/cliente", false],
   ])("%s → %s", (path, expected) => {

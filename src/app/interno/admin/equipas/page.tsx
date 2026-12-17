@@ -6,6 +6,7 @@ import { FormMessage } from "@/components/form-message";
 import { isPortalEnabled } from "@/config/portal";
 import { site } from "@/config/site";
 import { myKilvoraAdmin } from "@/content/my-kilvora";
+import { partner } from "@/content/partner";
 import { portalAuth } from "@/content/portal-auth";
 import { TEAM_PRODUCTS } from "@/domain/portal/my-kilvora";
 import { formatDateTime } from "@/domain/portal/tickets";
@@ -22,6 +23,7 @@ import {
   revokeRoleAssignmentAction,
   setTeamMemberAction,
 } from "../../my-kilvora-admin-actions";
+import { setTeamActiveAction } from "../../partner-actions";
 
 export const metadata: Metadata = { title: t(myKilvoraAdmin.teams.title) };
 
@@ -63,16 +65,38 @@ async function Teams() {
         <h2 id="equipas-titulo" className="text-lg font-semibold">
           {t(s.teamsTitle)}
         </h2>
+        <p className="text-muted-foreground text-sm">{t(partner.teams.hint)}</p>
         {teams.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t(s.noTeams)}</p>
         ) : (
           <ul className="divide-border divide-y text-sm">
             {teams.map((team) => (
-              <li key={team.id} className="py-2">
-                <span className="font-semibold">{team.name}</span>{" "}
-                <span className="text-muted-foreground font-mono">{team.code}</span> ·{" "}
-                {team.product} · {team.memberCount} {t(s.members)}
-                {!team.active && ` · ${t(s.inactive)}`}
+              <li key={team.id} className="grid gap-2 py-2">
+                <p>
+                  <span className="font-semibold">{team.name}</span>{" "}
+                  <span className="text-muted-foreground font-mono">{team.code}</span> ·{" "}
+                  {team.product} · {team.memberCount} {t(s.members)}
+                  {!team.active && ` · ${t(s.inactive)}`}
+                </p>
+                {/* R-G3-01: desactivação/reactivação com motivo; a base verifica dependências. */}
+                <ActionForm
+                  id={`equipa-activa-${team.id}`}
+                  inline
+                  variant="outline"
+                  action={setTeamActiveAction}
+                  hidden={{ teamId: team.id, active: team.active ? "false" : "true" }}
+                  submit={t(team.active ? partner.teams.deactivate : partner.teams.reactivate)}
+                  sending={sending}
+                  fields={[
+                    {
+                      kind: "text",
+                      name: "reason",
+                      label: t(partner.teams.reason),
+                      maxLength: 300,
+                      required: true,
+                    },
+                  ]}
+                />
               </li>
             ))}
           </ul>

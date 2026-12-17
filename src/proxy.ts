@@ -5,7 +5,7 @@ import { decideOptimisticRoute } from "@/lib/portal/route-guard";
 import { updateSession } from "@/lib/supabase/proxy-session";
 
 /**
- * Proxy do portal (Next.js 16). Corre só em `/cliente/*` e `/interno/*`; o website institucional
+ * Proxy do portal (Next.js 16). Corre só em `/cliente/*`, `/interno/*` e `/parceiro/*` (KG-G3); o website institucional
  * não passa por aqui.
  *
  * Faz apenas duas coisas: renova a sessão Supabase e redirecciona de forma optimista quem não
@@ -35,5 +35,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/cliente/:path*", "/interno/:path*"],
+  matcher: ["/cliente/:path*", "/interno/:path*", "/parceiro/:path*"],
 };

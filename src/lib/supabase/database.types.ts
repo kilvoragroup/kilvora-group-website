@@ -10,6 +10,7 @@
  * aparece no tipo `Row`, mas a M3 não concede SELECT dessa coluna. As leituras usam listas de
  * colunas explícitas; nunca `select("*")`.
  */
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -548,6 +549,10 @@ export type Database = {
         Args: { p_status: Database["public"]["Enums"]["profile_status"]; p_user_id: string };
         Returns: undefined;
       };
+      admin_set_team_active: {
+        Args: { p_active: boolean; p_reason: string; p_team_id: string };
+        Returns: undefined;
+      };
       admin_set_team_member: {
         Args: { p_active: boolean; p_team_id: string; p_user_id: string };
         Returns: undefined;
@@ -665,6 +670,230 @@ export type Database = {
           name: string;
           sector: string;
         }[];
+      };
+      pt_admin_assign_prospect: {
+        Args: { p_partner_id: string; p_prospect_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      pt_admin_conflicts: {
+        Args: { p_only_open?: boolean };
+        Returns: {
+          claimant_name: string;
+          claimant_partner_id: string;
+          claimed_name: string;
+          claimed_tax_id: string;
+          company_name: string;
+          country: string;
+          created_at: string;
+          decided_at: string;
+          decision_reason: string;
+          holder_name: string;
+          holder_open_opportunities: number;
+          holder_partner_id: string;
+          id: string;
+          prospect_id: string;
+          status: string;
+          tax_id: string;
+        }[];
+      };
+      pt_admin_decide_agreement: {
+        Args: {
+          p_approve: boolean;
+          p_id: string;
+          p_reason: string;
+          p_signature_confirmed: boolean;
+        };
+        Returns: undefined;
+      };
+      pt_admin_decide_partner: {
+        Args: { p_approve: boolean; p_expected_version: number; p_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      pt_admin_decide_proposal: {
+        Args: { p_approve: boolean; p_expected_version: number; p_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      pt_admin_partner: { Args: { p_id: string }; Returns: Json };
+      pt_admin_partners: {
+        Args: { p_status?: string };
+        Returns: {
+          applied_at: string;
+          contract_valid: boolean;
+          country: string;
+          decided_at: string;
+          display_name: string;
+          id: string;
+          nda_valid: boolean;
+          open_conflicts: number;
+          open_opportunities: number;
+          pending_proposals: number;
+          prospects: number;
+          sector: string;
+          status: string;
+          version: number;
+        }[];
+      };
+      pt_admin_proposals: {
+        Args: { p_status?: string };
+        Returns: {
+          company_name: string;
+          currency: string;
+          decided_at: string;
+          id: string;
+          opportunity_id: string;
+          opportunity_reference: string;
+          partner_id: string;
+          partner_name: string;
+          product: string;
+          reference: string;
+          status: string;
+          submitted_at: string;
+          title: string;
+          total: number;
+          version: number;
+        }[];
+      };
+      pt_admin_prospects: {
+        Args: { p_status?: string };
+        Returns: {
+          company_name: string;
+          country: string;
+          created_at: string;
+          id: string;
+          partner_id: string;
+          partner_name: string;
+          partner_status: string;
+          released_at: string;
+          status: string;
+          tax_id: string;
+        }[];
+      };
+      pt_admin_publish_price: {
+        Args: { p_currency: string; p_service_code: string; p_unit_price: number };
+        Returns: string;
+      };
+      pt_admin_register_agreement: {
+        Args: {
+          p_kind: string;
+          p_partner_id: string;
+          p_reference: string;
+          p_valid_from: string;
+          p_valid_until: string;
+          p_version_label: string;
+        };
+        Returns: string;
+      };
+      pt_admin_resolve_conflict: {
+        Args: { p_decision: string; p_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      pt_admin_revoke_agreement: { Args: { p_id: string; p_reason: string }; Returns: undefined };
+      pt_admin_set_partner_status: {
+        Args: { p_expected_version: number; p_id: string; p_reason: string; p_to: string };
+        Returns: Json;
+      };
+      pt_apply: {
+        Args: {
+          p_country: string;
+          p_display_name: string;
+          p_presentation: string;
+          p_sector: string;
+        };
+        Returns: string;
+      };
+      pt_cancel_proposal: {
+        Args: { p_expected_version: number; p_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      pt_create_opportunity: {
+        Args: {
+          p_estimated_value: number;
+          p_product: string;
+          p_prospect_id: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
+      pt_create_proposal: { Args: { p_opportunity_id: string }; Returns: string };
+      pt_my_agreements: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          decided_at: string;
+          id: string;
+          in_force: boolean;
+          kind: string;
+          reference: string;
+          signature_confirmed: boolean;
+          status: string;
+          valid_from: string;
+          valid_until: string;
+          version_label: string;
+        }[];
+      };
+      pt_my_opportunities: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          company_name: string;
+          currency: string;
+          estimated_value: number;
+          id: string;
+          product: string;
+          prospect_id: string;
+          reference: string;
+          stage: string;
+          title: string;
+          updated_at: string;
+          version: number;
+        }[];
+      };
+      pt_my_partner: { Args: Record<PropertyKey, never>; Returns: Json };
+      pt_my_prospects: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          company_name: string;
+          country: string;
+          created_at: string;
+          id: string;
+          open_opportunities: number;
+          tax_id: string;
+        }[];
+      };
+      pt_opportunity: { Args: { p_id: string }; Returns: Json };
+      pt_price_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          currency: string;
+          price_id: string;
+          product: string;
+          published_at: string;
+          service_code: string;
+          service_name: string;
+          unit: string;
+          unit_price: number;
+          version: number;
+        }[];
+      };
+      pt_proposal: { Args: { p_id: string }; Returns: Json };
+      pt_register_prospect: {
+        Args: { p_company_name: string; p_country: string; p_tax_id: string };
+        Returns: Json;
+      };
+      pt_set_opportunity_stage: {
+        Args: { p_expected_version: number; p_id: string; p_reason: string; p_to: string };
+        Returns: undefined;
+      };
+      pt_set_proposal_line: {
+        Args: {
+          p_expected_version: number;
+          p_proposal_id: string;
+          p_quantity: number;
+          p_service_code: string;
+        };
+        Returns: number;
+      };
+      pt_submit_proposal: {
+        Args: { p_expected_version: number; p_id: string };
+        Returns: undefined;
       };
       remove_account_member: {
         Args: { p_account_id: string; p_user_id: string };
