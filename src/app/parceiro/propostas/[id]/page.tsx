@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { FormMessage } from "@/components/form-message";
 import { isPortalEnabled } from "@/config/portal";
 import { partner } from "@/content/partner";
-import { requireClient } from "@/lib/portal/dal";
 import { getProposal, listPriceList } from "@/services/portal/partner";
 
 import { Loading } from "../../../cliente/_components/auth-shell";
@@ -14,6 +13,7 @@ import { cancelProposalAction, setProposalLineAction, submitProposalAction } fro
 import { PartnerShell } from "../../_components/partner-parts";
 import { ProposalView } from "../../_components/proposal-view";
 import { opportunityPath } from "../../_lib/paths";
+import { requirePartnerSession } from "../../_lib/partner-gate";
 
 export const metadata: Metadata = { title: t(partner.proposal.title) };
 
@@ -42,7 +42,7 @@ export default function PartnerProposalPage({ params }: { params: Params }) {
 
 async function PartnerProposal({ params }: { params: Params }) {
   if (!isPortalEnabled()) notFound();
-  await requireClient();
+  await requirePartnerSession();
   const { id } = await params;
   const [result, prices] = await Promise.all([getProposal(id), listPriceList()]);
   if (!result.ok) {

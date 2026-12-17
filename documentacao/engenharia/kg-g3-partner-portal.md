@@ -1,9 +1,11 @@
 # KILVORA PARTNER PORTAL — G3 (KG-B04: PP01–PP04 e PP08) e R-G3-01
 
 **Estado:** G3.H encerrado (2026-12-17) — validado localmente (G3/G3.INT) e homologado no Supabase de homologação `kxuxsmsqlbjpiccugquq` com a M7 e na Preview `homologacao` (`3001b16`), só com dados sintéticos; integração documental pelo G3.H.INT (`chore/g3h-int`, deploy automático bloqueado). Production intocada (`"main": false`). **Partner Portal sem piloto nem publicação** até R-G3-05 (MFA de parceiro) e preçário real (§7).
-**Base:** `main` em `a97c033` (G1, G2 e G2.H encerrados).
-**Fontes:** `Docs/KILVORA_Ecossistema_Plano_Director_v3.docx` (KG-B04 — Partner Portal núcleo: PP01–PP04 e PP08; rota reservada `/parceiro`; testes de conflito de carteira, transições, acesso cruzado e revogação) e §8 de [`kg-g2-service-desk.md`](kg-g2-service-desk.md) (R-G3-01…04).
-**Fontes de verdade técnicas:** [`supabase/migrations/20261219120000_kg_g3_partner_portal.sql`](../../supabase/migrations/20261219120000_kg_g3_partner_portal.sql) (M7), [`supabase/rollback/20261219120000_kg_g3_partner_portal.down.sql`](../../supabase/rollback/20261219120000_kg_g3_partner_portal.down.sql) e [`supabase/tests/database/m7_kg_g3.test.sql`](../../supabase/tests/database/m7_kg_g3.test.sql). Se este documento divergir delas, prevalecem a migração e os testes.
+
+> **Actualização KG-B05 (2026-12-17, só local):** o R-G3-05 está implementado pela M8 `20261221120000` (parceiros passam a exigir `aal2`; recuperação controlada do MFA). Ver `kg-b05-partner-advanced.md`. Os pontos abaixo que referem `aal1` descrevem o estado da M7.
+> **Base:** `main` em `a97c033` (G1, G2 e G2.H encerrados).
+> **Fontes:** `Docs/KILVORA_Ecossistema_Plano_Director_v3.docx` (KG-B04 — Partner Portal núcleo: PP01–PP04 e PP08; rota reservada `/parceiro`; testes de conflito de carteira, transições, acesso cruzado e revogação) e §8 de [`kg-g2-service-desk.md`](kg-g2-service-desk.md) (R-G3-01…04).
+> **Fontes de verdade técnicas:** [`supabase/migrations/20261219120000_kg_g3_partner_portal.sql`](../../supabase/migrations/20261219120000_kg_g3_partner_portal.sql) (M7), [`supabase/rollback/20261219120000_kg_g3_partner_portal.down.sql`](../../supabase/rollback/20261219120000_kg_g3_partner_portal.down.sql) e [`supabase/tests/database/m7_kg_g3.test.sql`](../../supabase/tests/database/m7_kg_g3.test.sql). Se este documento divergir delas, prevalecem a migração e os testes.
 
 ## 1. Decisões
 

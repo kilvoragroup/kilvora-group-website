@@ -8,7 +8,6 @@ import { isPortalEnabled } from "@/config/portal";
 import { partner, ptCountryLabels } from "@/content/partner";
 import { portalAuth } from "@/content/portal-auth";
 import { PT_COUNTRIES } from "@/domain/portal/partner";
-import { requireClient } from "@/lib/portal/dal";
 import { getMyPartner } from "@/services/portal/partner";
 
 import { ActionForm } from "../cliente/_components/action-form";
@@ -24,6 +23,7 @@ import {
   when,
 } from "./_components/partner-parts";
 import { partnerPaths } from "./_lib/paths";
+import { requirePartnerSession } from "./_lib/partner-gate";
 
 export const metadata: Metadata = { title: t(partner.home.title) };
 
@@ -45,7 +45,7 @@ export default function PartnerHomePage() {
 
 async function PartnerHome() {
   if (!isPortalEnabled()) notFound();
-  await requireClient();
+  await requirePartnerSession();
   const result = await getMyPartner();
   const h = partner.home;
   const sending = t(portalAuth.common.sending);

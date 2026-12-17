@@ -17,6 +17,7 @@ import {
   ptProposalStatusLabels,
   ptStageLabels,
 } from "@/content/partner";
+import { partnerB05 } from "@/content/partner-b05";
 import { portalClient } from "@/content/portal-client";
 import type { Text } from "@/content/types";
 import type {
@@ -236,6 +237,11 @@ export function PartnerShell({
     { href: partnerPaths.opportunities, label: t(nav.opportunities) },
     { href: partnerPaths.prices, label: t(nav.prices) },
     { href: partnerPaths.agreements, label: t(nav.agreements) },
+    { href: partnerPaths.commissions, label: t(partnerB05.nav.commissions) },
+    { href: partnerPaths.library, label: t(partnerB05.nav.library) },
+    { href: partnerPaths.demos, label: t(partnerB05.nav.demos) },
+    { href: partnerPaths.support, label: t(partnerB05.nav.support) },
+    { href: partnerPaths.mfa, label: t(partnerB05.nav.mfa) },
     { href: portalPaths.home, label: t(nav.clientArea) },
   ];
   return (

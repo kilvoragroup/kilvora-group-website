@@ -5,7 +5,17 @@ export const partnerPaths = {
   opportunities: "/parceiro/oportunidades",
   prices: "/parceiro/precos",
   agreements: "/parceiro/documentos",
+  // KG-B05 (PP05–PP07) e R-G3-05
+  commissions: "/parceiro/comissoes",
+  library: "/parceiro/biblioteca",
+  demos: "/parceiro/demonstracoes",
+  support: "/parceiro/suporte",
+  mfa: "/parceiro/mfa",
 } as const;
+
+export function coursePath(id: string): string {
+  return `/parceiro/formacao/${encodeURIComponent(id)}`;
+}
 
 export function opportunityPath(id: string): string {
   return `/parceiro/oportunidades/${encodeURIComponent(id)}`;
@@ -21,6 +31,10 @@ export const partnerAdminPaths = {
   conflicts: "/interno/parceiros/conflitos",
   proposals: "/interno/parceiros/propostas",
   prices: "/interno/parceiros/precos",
+  commissions: "/interno/parceiros/comissoes",
+  library: "/interno/parceiros/biblioteca",
+  demos: "/interno/parceiros/demonstracoes",
+  mfa: "/interno/parceiros/mfa",
 } as const;
 
 export function adminPartnerPath(id: string): string {

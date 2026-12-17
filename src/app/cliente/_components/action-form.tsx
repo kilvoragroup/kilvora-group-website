@@ -19,7 +19,7 @@ type ServerAction = (previous: PortalFormState, formData: FormData) => Promise<P
 
 export type FieldSpec =
   | {
-      readonly kind: "text" | "email" | "number" | "date";
+      readonly kind: "text" | "email" | "number" | "date" | "datetime-local";
       readonly name: string;
       readonly label: string;
       readonly hint?: string;

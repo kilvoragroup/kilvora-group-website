@@ -100,6 +100,22 @@ export const ptEventLabels = {
   proposal_approved: v("Proposta aprovada", "Proposta aprovada"),
   proposal_refused: v("Proposta recusada", "Proposta recusada"),
   proposal_cancelled: v("Proposta cancelada", "Proposta cancelada"),
+  // KG-B05 (M8) e R-G3-05
+  commission_calculated: v("Comissão apurada", "Comissão apurada"),
+  commission_approved: v("Comissão aprovada", "Comissão aprovada"),
+  commission_voided: v("Comissão anulada", "Comissão anulada"),
+  training_started: v("Formação iniciada", "Treinamento iniciado"),
+  training_completed: v("Formação concluída", "Treinamento concluído"),
+  demo_requested: v("Demonstração pedida", "Demonstração solicitada"),
+  demo_scheduled: v("Demonstração agendada", "Demonstração agendada"),
+  demo_refused: v("Demonstração recusada", "Demonstração recusada"),
+  demo_cancelled: v("Demonstração cancelada", "Demonstração cancelada"),
+  demo_completed: v("Demonstração realizada", "Demonstração realizada"),
+  support_opened: v("Pedido de suporte aberto", "Chamado de suporte aberto"),
+  mfa_recovery_requested: v("Reposição do MFA pedida", "Redefinição do MFA solicitada"),
+  mfa_recovery_decided: v("Reposição do MFA decidida", "Redefinição do MFA decidida"),
+  mfa_recovery_executed: v("MFA reposto", "MFA redefinido"),
+  mfa_revoked: v("MFA revogado pela KILVORA", "MFA revogado pela KILVORA"),
 } satisfies Labels;
 
 export const ptActorLabels = {

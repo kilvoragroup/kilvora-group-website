@@ -5,13 +5,13 @@ import { Suspense } from "react";
 import { FormMessage } from "@/components/form-message";
 import { isPortalEnabled } from "@/config/portal";
 import { partner } from "@/content/partner";
-import { requireClient } from "@/lib/portal/dal";
 import { listPriceList } from "@/services/portal/partner";
 
 import { Loading } from "../../cliente/_components/auth-shell";
 import { t } from "../../cliente/_lib/text";
 import { InactiveNotice, PartnerShell } from "../_components/partner-parts";
 import { PriceTable } from "../_components/price-table";
+import { requirePartnerSession } from "../_lib/partner-gate";
 
 export const metadata: Metadata = { title: t(partner.prices.title) };
 
@@ -29,7 +29,7 @@ export default function PricesPage() {
 
 async function Prices() {
   if (!isPortalEnabled()) notFound();
-  await requireClient();
+  await requirePartnerSession();
   const result = await listPriceList();
   if (!result.ok) return <FormMessage tone="error" message={t(result.error.message)} />;
   if (result.value === null) return <InactiveNotice />;

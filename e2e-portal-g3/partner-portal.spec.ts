@@ -20,6 +20,10 @@ import {
  * a Vitest as camadas de domínio, serviço e acção. Aqui prova-se que a INTERFACE respeita essas
  * regras nas jornadas do parceiro, do comercial, do cliente, do operador e do admin. Só a chave
  * publishable; leituras de verificação na base apenas em modo só de leitura.
+ *
+ * KG-B05 (M8): o parceiro activo tem de verificar TOTP (R-G3-05) antes de qualquer acesso
+ * comercial; os testes B05-* cobrem comissões demonstrativas (PP05), biblioteca e formação
+ * (PP06), demonstrações sintéticas e suporte G2 (PP07) e a reposição controlada do MFA.
  */
 
 test.describe.configure({ mode: "serial" });
@@ -44,6 +48,13 @@ const PRICE = 1000 + (Date.now() % 900);
 const NOT_FOUND = "Página não encontrada";
 
 const state = { partnerA: "", partnerB: "", opportunity: "", proposal: "" };
+const mfaSecret = { a: "", b: "" };
+const STORAGE_URL = "https://exemplo.supabase.co/storage/v1/object/public/kit.pdf";
+const COURSE = `Curso HCM ${run.runId}`;
+const SUBJECT = `Suporte parceiro ${run.runId}`;
+/** Datas futuras dentro do limite de um ano da base (campo datetime-local, UTC). */
+const inDays = (days: number) =>
+  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 16);
 const contexts: BrowserContext[] = [];
 
 test.afterAll(async () => {
@@ -149,6 +160,27 @@ async function apply(page: Page, name: string) {
   await submitOk(page, "pt-candidatura");
 }
 
+/** R-G3-05: parceiro activo sem aal2 é enviado para /parceiro/mfa e inscreve o TOTP na interface. */
+async function enrolPartnerMfa(page: Page): Promise<string> {
+  await page.goto("/parceiro");
+  await expect(page).toHaveURL(/\/parceiro\/mfa$/);
+  await page.getByRole("button", { name: "Gerar código QR" }).click();
+  const secret = (await page.locator("#mfa-segredo").innerText()).replace(/\s+/g, "");
+  await page.locator("#mfa-codigo").fill(await freshTotp(secret));
+  await page.getByRole("button", { name: "Verificar" }).click();
+  await expect(page).toHaveURL(/\/parceiro$/);
+  return secret;
+}
+
+async function partnerToken(user: SyntheticUser, secret: string): Promise<string> {
+  return aal2Token(fx, {
+    email: user.email,
+    password: user.password,
+    userId: "",
+    totpSecret: secret,
+  });
+}
+
 async function registerAgreement(page: Page, kind: "nda" | "contrato", reference: string) {
   await page.locator("#pt-registar-documento-kind").selectOption(kind);
   await page.locator("#pt-registar-documento-versionLabel").fill("v1.0");
@@ -198,10 +230,15 @@ async function approvePartner(
     // A assinatura nunca é presumida: sem confirmação, recusa.
     if (i === 0) {
       await submitRefused(decide, formId);
-      // O React repõe o formulário após cada submissão: escolhas indicadas de novo.
+      // Intermitência G3-02: a reposição assíncrona do formulário (React) podia apagar as escolhas
+      // feitas a seguir, e o alerta antigo ficava visível. Recarregar elimina a corrida.
+      await decide.reload();
       await decide.locator(`#${formId}-decision`).selectOption("aprovar");
     }
     await decide.locator(`#${formId}-signatureConfirmed`).selectOption("sim");
+    await expect(decide.locator(`#${formId}-decision`)).toHaveValue("aprovar");
+    await expect(decide.locator(`#${formId}-signatureConfirmed`)).toHaveValue("sim");
+    await expect(decide.locator(`#${formId}-estado`)).toHaveCount(0);
     await submitOk(decide, formId);
     await decide.reload();
   }
@@ -249,6 +286,29 @@ test("G3-02 · PP01/PP02: NDA e contrato como metadados, segregação e aprovaç
   com2 = await staffSignIn(browser, fx.com2);
   state.partnerA = await approvePartner(com1, com2, NAME_A, true);
   state.partnerB = await approvePartner(com1, com2, NAME_B, false);
+
+  // R-G3-05: aprovado mas sem aal2 → sem acesso comercial (interface e API) até verificar TOTP.
+  const aal1 = await passwordToken(fx, partnerA.email, partnerA.password);
+  const blocked = await api(fx, "/rest/v1/rpc/pt_my_prospects", {
+    method: "POST",
+    token: aal1,
+    body: {},
+  });
+  expect(blocked.status).toBeGreaterThanOrEqual(400);
+  const status = await api(fx, "/rest/v1/rpc/pb_mfa_status", {
+    method: "POST",
+    token: aal1,
+    body: {},
+  });
+  expect(status.body).toMatchObject({ entitled: true, aal2: false });
+  mfaSecret.a = await enrolPartnerMfa(pageA);
+  mfaSecret.b = await enrolPartnerMfa(pageB);
+  const allowed = await api(fx, "/rest/v1/rpc/pt_my_prospects", {
+    method: "POST",
+    token: await partnerToken(partnerA, mfaSecret.a),
+    body: {},
+  });
+  expect(allowed.status).toBe(200);
 
   await open(pageA, "/parceiro");
   await expect(pageA.getByTestId("estado-parceiro")).toContainText(/activ/i);
@@ -332,7 +392,7 @@ test("G3-04 · PP03 + isolamento: conflito sem revelar o detentor; parceiro, cli
     await expect(pageB.locator("main")).toContainText(NOT_FOUND);
     await expect(pageB.locator("main")).not.toContainText(TITLE);
   }
-  const tokenB = await passwordToken(fx, partnerB.email, partnerB.password);
+  const tokenB = await partnerToken(partnerB, mfaSecret.b);
   const direct = await api(fx, "/rest/v1/rpc/pt_opportunity", {
     method: "POST",
     token: tokenB,
@@ -393,6 +453,243 @@ test("G3-05 · decisões centrais: conflito mantido com o detentor e proposta ap
   await expect(pageB.getByTestId("pt-pedidos-conflito")).toContainText(/mantid|decidid|recusad/i);
 });
 
+// =============================================================================================
+// KG-B05 (M8): PP05–PP07 e reposição controlada do MFA (R-G3-05)
+// =============================================================================================
+
+test("B05-01 · PP05: comissão demonstrativa por apurar, regras versionadas e segregação", async () => {
+  await open(pageA, "/parceiro/comissoes");
+  await expect(pageA.getByTestId("pb-comissoes-aviso")).toContainText(
+    "não constituem dívida reconhecida",
+  );
+  await expect(pageA.getByTestId("pb-comissao-estado").first()).toContainText(
+    "Por apurar — não constitui dívida reconhecida",
+  );
+  await open(pageB, "/parceiro/comissoes");
+  await expect(pageB.locator("main")).not.toContainText(state.proposal.slice(0, 8));
+  expect(
+    db(`select count(*) from private.pb_commissions where partner_id = '${state.partnerB}';`),
+  ).toBe("0");
+
+  // Regras AOA: com1 prepara, com1 não aprova (sem formulário; recusa na API), com2 aprova.
+  await open(com1, "/interno/parceiros/comissoes");
+  if (
+    db(
+      "select count(*) from private.pb_rule_sets where currency = 'AOA' and status = 'rascunho';",
+    ) === "0"
+  ) {
+    await com1.locator("#pb-regras-novo-currency").selectOption("AOA");
+    await com1.locator("#pb-regras-novo-notes").fill(`Regras fictícias ${run.runId}`);
+    await submitOk(com1, "pb-regras-novo");
+    await com1.reload();
+  }
+  const set = db(
+    "select id from private.pb_rule_sets where currency = 'AOA' and status = 'rascunho';",
+  );
+  await com1.locator(`#pb-regra-nova-${set}-ratePct`).fill("10");
+  await submitOk(com1, `pb-regra-nova-${set}`);
+  await com1.reload();
+  await expect(com1.getByTestId(`pb-regras-aprovar-${set}`)).toHaveCount(0);
+  const self = await api(fx, "/rest/v1/rpc/pb_admin_rule_set_approve", {
+    method: "POST",
+    token: await aal2Token(fx, fx.com1),
+    body: { p_rule_set_id: set, p_reason: "Auto-aprovação" },
+  });
+  expect(JSON.stringify(self.body)).toContain("segregation_required");
+  await open(com2, "/interno/parceiros/comissoes");
+  await com2.locator(`#pb-regras-aprovar-${set}-reason`).fill("Regras fictícias conferidas");
+  await submitOk(com2, `pb-regras-aprovar-${set}`);
+
+  // Apuramento (com1) e aprovação por outra pessoa (com2); o parceiro vê o valor demonstrativo.
+  const commission = db(
+    `select id from private.pb_commissions where proposal_id = '${state.proposal}';`,
+  );
+  await open(com1, "/interno/parceiros/comissoes");
+  await submitOk(com1, `pb-comissao-apurar-${commission}`);
+  await com1.reload();
+  await expect(com1.getByTestId(`pb-comissao-aprovar-${commission}`)).toHaveCount(0);
+  await open(com2, "/interno/parceiros/comissoes");
+  await com2.locator(`#pb-comissao-aprovar-${commission}-reason`).fill("Apuramento conferido");
+  await submitOk(com2, `pb-comissao-aprovar-${commission}`);
+  expect(
+    db(
+      `select status || '|' || amount::text from private.pb_commissions where id = '${commission}';`,
+    ),
+  ).toBe(`aprovada|${(PRICE * 2 * 0.1).toFixed(2)}`);
+  await open(pageA, "/parceiro/comissoes");
+  await expect(pageA.getByTestId("pb-comissao-estado").first()).toContainText(
+    "Aprovada (demonstrativa)",
+  );
+  // Confidencialidade comercial: condições só ao parceiro aprovado, com contrato e MFA; nunca públicas.
+  await expect(pageA.getByTestId("pb-condicoes")).toContainText("Informação comercial reservada");
+  await expect(pageA.getByTestId("pb-condicoes")).toContainText("10 %");
+  const anonTerms = await api(fx, "/rest/v1/rpc/pb_my_commission_terms", {
+    method: "POST",
+    body: {},
+  });
+  expect(anonTerms.status).not.toBe(200);
+  const home = await (await fetch(new URL("/", pageA.url()))).text();
+  expect(home).not.toMatch(/comiss|pb_rule|rate_pct/i);
+  expect(
+    db(
+      "select count(*) from information_schema.tables where table_name ilike '%payment%' or table_name ilike '%pagamento%';",
+    ),
+  ).toBe("0");
+});
+
+test("B05-02 · PP06: biblioteca externa aprovada (sem Storage), curso, avaliação e conclusão", async () => {
+  await open(com1, "/interno/parceiros/biblioteca");
+  await com1.locator("#pb-material-tipo").selectOption("material");
+  await com1.locator("#pb-material-titulo").fill(`Kit Storage ${run.runId}`);
+  await com1.locator("#pb-material-resumo").fill("Tentativa de ficheiro alojado");
+  await com1.locator("#pb-material-url").fill(STORAGE_URL);
+  await com1.getByTestId("pb-material-form").getByRole("button").click();
+  await expect(com1.locator("#pb-material-estado")).toHaveAttribute("role", "alert");
+
+  await com1.reload();
+  await com1.locator("#pb-material-tipo").selectOption("curso");
+  await com1.locator("#pb-material-titulo").fill(COURSE);
+  await com1.locator("#pb-material-resumo").fill("Introdução sintética ao Kilvora HCM");
+  await com1.locator("#pb-material-url").fill("https://formacao.example.org/hcm");
+  await com1.getByLabel("Kilvora HCM").check();
+  await com1.locator("#pb-material-nota").fill("100");
+  await com1.getByTestId("pb-material-form").getByRole("button").click();
+  await expect(com1.locator("#pb-material-estado")).not.toHaveAttribute("role", "alert");
+  const course = db(`select id from private.pb_materials where title = '${COURSE}';`);
+  await com1.reload();
+  await com1.locator(`#pb-pergunta-${course}-prompt`).fill("Qual é o módulo de salários?");
+  await com1.locator(`#pb-pergunta-${course}-options`).fill("Processamento salarial\nInventário");
+  await com1.locator(`#pb-pergunta-${course}-correct`).fill("1");
+  await submitOk(com1, `pb-pergunta-${course}`);
+  await com1.reload();
+  await expect(com1.getByTestId(`pb-material-aprovar-${course}`)).toHaveCount(0);
+  await open(com2, "/interno/parceiros/biblioteca");
+  await submitOk(com2, `pb-material-aprovar-${course}`);
+
+  await open(pageA, "/parceiro/biblioteca?produto=hcm");
+  await expect(pageA.getByTestId("pb-biblioteca")).toContainText(COURSE);
+  await expect(pageA.getByTestId("pb-biblioteca")).not.toContainText(`Kit Storage ${run.runId}`);
+  await pageA.getByRole("link", { name: "Abrir curso" }).first().click();
+  await expect(pageA).toHaveURL(/\/parceiro\/formacao\/[0-9a-f-]{36}$/);
+  await open(pageA, `/parceiro/formacao/${course}`);
+  await pageA.locator("#pb-curso-avaliacao-q1").selectOption("1");
+  await send(pageA, "pb-curso-avaliacao");
+  await expect(pageA.locator("#pb-curso-avaliacao-estado")).toHaveAttribute("role", "alert");
+  await pageA.reload();
+  await pageA.locator("#pb-curso-avaliacao-q1").selectOption("0");
+  await submitOk(pageA, "pb-curso-avaliacao");
+  await pageA.reload();
+  await expect(pageA.getByTestId("pb-curso-progresso")).toContainText("Concluído");
+  expect(
+    db(
+      `select count(*) from private.pb_training where material_id = '${course}' and partner_id = '${state.partnerB}';`,
+    ),
+  ).toBe("0");
+});
+
+test("B05-03 · PP07: demonstração em ambiente sintético autorizado e suporte G2 isolado", async ({
+  browser,
+}) => {
+  const admin = await staffSignIn(browser, fx.admin);
+  await open(admin, "/interno/parceiros/demonstracoes");
+  await admin.locator("#pb-ambiente-code").fill(`hcm-demo-${run.runId}`.toLowerCase().slice(0, 40));
+  await admin.locator("#pb-ambiente-name").fill(`Demo HCM sintética ${run.runId}`);
+  await admin.locator("#pb-ambiente-product").selectOption("hcm");
+  await admin.locator("#pb-ambiente-url").fill("https://demo-hcm.example.org");
+  await submitOk(admin, "pb-ambiente");
+  // O comercial não autoriza ambientes (só admin): recusa na API.
+  const env = await api(fx, "/rest/v1/rpc/pb_admin_demo_env_upsert", {
+    method: "POST",
+    token: await aal2Token(fx, fx.com1),
+    body: {
+      p_code: "nao-autorizado",
+      p_name: "Não autorizado",
+      p_product: "hcm",
+      p_url: "https://x.example.org",
+      p_active: true,
+    },
+  });
+  expect(env.status).toBeGreaterThanOrEqual(400);
+
+  await open(pageA, "/parceiro/demonstracoes");
+  await pageA.locator("#pb-demo-pedido-product").selectOption("hcm");
+  await pageA.locator("#pb-demo-pedido-preferredAt").fill(inDays(10));
+  await submitOk(pageA, "pb-demo-pedido");
+  const demo = db(
+    `select id from private.pb_demos where partner_id = '${state.partnerA}' order by created_at desc limit 1;`,
+  );
+  await open(com1, "/interno/parceiros/demonstracoes");
+  await selectByText(com1, `#pb-demo-agendar-${demo}-envId`, `Demo HCM sintética ${run.runId}`);
+  await com1.locator(`#pb-demo-agendar-${demo}-scheduledAt`).fill(inDays(11));
+  await submitOk(com1, `pb-demo-agendar-${demo}`);
+  await open(pageA, "/parceiro/demonstracoes");
+  await expect(pageA.getByTestId("pb-demo-ambiente")).toContainText(
+    `Demo HCM sintética ${run.runId}`,
+  );
+  await open(pageB, "/parceiro/demonstracoes");
+  await expect(pageB.locator("main")).not.toContainText(`Demo HCM sintética ${run.runId}`);
+
+  await open(pageA, "/parceiro/suporte");
+  await pageA.locator("#pb-suporte-pedido-kind").selectOption("incidente");
+  await pageA.locator("#pb-suporte-pedido-subject").fill(SUBJECT);
+  await pageA
+    .locator("#pb-suporte-pedido-description")
+    .fill("Pedido de suporte sintético do parceiro.");
+  await submitOk(pageA, "pb-suporte-pedido");
+  await pageA.reload();
+  await expect(pageA.getByTestId("pb-suporte")).toContainText(SUBJECT);
+  await open(pageB, "/parceiro/suporte");
+  await expect(pageB.locator("main")).not.toContainText(SUBJECT);
+  const fromB = await api(fx, "/rest/v1/rpc/pb_my_support", {
+    method: "POST",
+    token: await partnerToken(partnerB, mfaSecret.b),
+    body: {},
+  });
+  expect(JSON.stringify(fromB.body)).not.toContain(SUBJECT);
+});
+
+test("B05-04 · R-G3-05: reposição do MFA pedida com aal1 e decidida só pelo admin", async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  contexts.push(context);
+  const lost = await context.newPage();
+  await lost.goto("/cliente/entrar");
+  await lost.locator("#entrar-email").fill(partnerB.email);
+  await lost.locator("#entrar-palavra-passe").fill(partnerB.password);
+  await lost.getByRole("button", { name: "Entrar" }).click();
+  await expect(lost).toHaveURL(/\/cliente$/);
+  await lost.goto("/parceiro/carteira");
+  await expect(lost).toHaveURL(/\/parceiro\/mfa$/);
+  await lost.locator("#pb-mfa-pedido-reason").fill("Telemóvel perdido (E2E)");
+  await submitOk(lost, "pb-mfa-pedido");
+  await lost.reload();
+  await expect(lost.getByTestId("pb-mfa-reposicao-estado")).toContainText("Pedido");
+
+  // O comercial não decide reposições de MFA (só admin): sem página e recusa na API.
+  await open(com1, "/interno/parceiros/mfa");
+  await expect(com1.locator("main")).toContainText(NOT_FOUND);
+  const recovery = db(
+    `select id from private.pb_mfa_recoveries where partner_id = '${state.partnerB}' and status = 'pedido';`,
+  );
+  const fromCom = await api(fx, "/rest/v1/rpc/pb_admin_decide_mfa_recovery", {
+    method: "POST",
+    token: await aal2Token(fx, fx.com1),
+    body: { p_id: recovery, p_approve: true, p_reason: "Sem permissão" },
+  });
+  expect(fromCom.status).toBeGreaterThanOrEqual(400);
+
+  const admin = await staffSignIn(browser, fx.admin);
+  await open(admin, "/interno/parceiros/mfa");
+  await admin.locator(`#pb-mfa-decidir-${recovery}-decision`).selectOption("aprovar");
+  await admin.locator(`#pb-mfa-decidir-${recovery}-reason`).fill("Identidade confirmada (E2E)");
+  await submitOk(admin, `pb-mfa-decidir-${recovery}`);
+  expect(db(`select status from private.pb_mfa_recoveries where id = '${recovery}';`)).toBe(
+    "aprovado",
+  );
+  // Execução (remoção do factor) só pela ferramenta operacional com chave secreta temporária.
+});
+
 test("G3-06 · PP08: cessação revoga o acesso de imediato e preserva o histórico", async () => {
   await open(com1, `/interno/parceiros/${state.partnerA}`);
   await com1.locator("#pt-estado-parceiro-to").selectOption("cessado");
@@ -408,7 +705,7 @@ test("G3-06 · PP08: cessação revoga o acesso de imediato e preserva o histór
   await expect(pageA.getByTestId("pt-sem-acesso")).toBeVisible();
   await open(pageA, `/parceiro/oportunidades/${state.opportunity}`);
   await expect(pageA.locator("main")).not.toContainText(TITLE);
-  const tokenA = await passwordToken(fx, partnerA.email, partnerA.password);
+  const tokenA = await partnerToken(partnerA, mfaSecret.a);
   const after = await api(fx, "/rest/v1/rpc/pt_register_prospect", {
     method: "POST",
     token: tokenA,
@@ -425,6 +722,16 @@ test("G3-06 · PP08: cessação revoga o acesso de imediato e preserva o histór
                  where u.email = '${partnerA.email}' and a.role_code = 'partner' and a.revoked_at is null);`,
     ),
   ).toBe("1|1|true|0");
+  // KG-B05: a comissão demonstrativa e a formação ficam no histórico; o parceiro deixa de as ver.
+  const commissions = await api(fx, "/rest/v1/rpc/pb_my_commissions", {
+    method: "POST",
+    token: tokenA,
+    body: {},
+  });
+  expect(commissions.status).toBeGreaterThanOrEqual(400);
+  expect(
+    db(`select count(*) from private.pb_commissions where partner_id = '${state.partnerA}';`),
+  ).toBe("1");
 });
 
 test("G3-07 · R-G3-01: só o admin (aal2) desactiva/reactiva equipas, com motivo e histórico", async ({

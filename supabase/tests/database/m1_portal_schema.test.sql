@@ -46,6 +46,11 @@ create function pg_temp.m6_applied()
 $fn$;
 
 -- KG-G3 (M7) aplicada? (Partner Portal: tabelas private.pt_* e RPCs pt_*)
+create function pg_temp.m8_applied()
+  returns boolean language sql stable as $fn$
+  select to_regclass('private.pb_commissions') is not null
+$fn$;
+
 create function pg_temp.m7_applied()
   returns boolean language sql stable as $fn$
   select to_regclass('private.pt_partners') is not null
@@ -143,8 +148,12 @@ select tables_are('private',
                then array['pt_partners', 'pt_agreements', 'pt_prospects', 'pt_conflicts', 'pt_opportunities',
                           'pt_price_list', 'pt_proposals', 'pt_proposal_lines', 'pt_events',
                           'team_status_changes']
+               else array[]::text[] end
+       || case when pg_temp.m8_applied()
+               then array['pb_mfa_recoveries', 'pb_rule_sets', 'pb_rule_lines', 'pb_commissions', 'pb_materials',
+                          'pb_quiz_questions', 'pb_training', 'pb_demo_envs', 'pb_demos', 'pb_support_links']
                else array[]::text[] end end,
-  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4; 10 tabelas G1 com a M5; 14 tabelas sd_* com a M6; 9 tabelas pt_* e team_status_changes com a M7)');
+  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4; 10 tabelas G1 com a M5; 14 tabelas sd_* com a M6; 9 tabelas pt_* e team_status_changes com a M7; 10 tabelas pb_* com a M8)');
 
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace

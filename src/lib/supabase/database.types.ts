@@ -671,6 +671,139 @@ export type Database = {
           sector: string;
         }[];
       };
+      pb_admin_commission_approve: {
+        Args: { p_expected_version: number; p_id: string; p_reason: string };
+        Returns: Json;
+      };
+      pb_admin_commission_calculate: {
+        Args: { p_expected_version: number; p_id: string };
+        Returns: Json;
+      };
+      pb_admin_commission_void: {
+        Args: { p_expected_version: number; p_id: string; p_reason: string };
+        Returns: Json;
+      };
+      pb_admin_commissions: { Args: { p_status: string }; Returns: Json };
+      pb_admin_complete_demo: { Args: { p_expected_version: number; p_id: string }; Returns: Json };
+      pb_admin_complete_mfa_recovery: { Args: { p_id: string }; Returns: Json };
+      pb_admin_decide_mfa_recovery: {
+        Args: { p_approve: boolean; p_id: string; p_reason: string };
+        Returns: Json;
+      };
+      pb_admin_demo_env_upsert: {
+        Args: {
+          p_active: boolean;
+          p_code: string;
+          p_name: string;
+          p_product: string;
+          p_url: string;
+        };
+        Returns: Json;
+      };
+      pb_admin_demo_envs: { Args: Record<PropertyKey, never>; Returns: Json };
+      pb_admin_demos: { Args: { p_status: string }; Returns: Json };
+      pb_admin_material_approve: {
+        Args: { p_expected_version: number; p_id: string };
+        Returns: Json;
+      };
+      pb_admin_material_create: {
+        Args: {
+          p_audience: string;
+          p_kind: string;
+          p_pass_pct: number;
+          p_products: string[];
+          p_summary: string;
+          p_title: string;
+          p_url: string;
+        };
+        Returns: Json;
+      };
+      pb_admin_material_retire: {
+        Args: { p_expected_version: number; p_id: string; p_reason: string };
+        Returns: Json;
+      };
+      pb_admin_materials: { Args: Record<PropertyKey, never>; Returns: Json };
+      pb_admin_mfa_recoveries: { Args: { p_only_open: boolean }; Returns: Json };
+      pb_admin_mfa_recovery_ticket: { Args: { p_id: string }; Returns: Json };
+      pb_admin_quiz_add: {
+        Args: {
+          p_correct_index: number;
+          p_material_id: string;
+          p_options: string[];
+          p_prompt: string;
+        };
+        Returns: Json;
+      };
+      pb_admin_refuse_demo: {
+        Args: { p_expected_version: number; p_id: string; p_reason: string };
+        Returns: Json;
+      };
+      pb_admin_revoke_partner_mfa: {
+        Args: { p_partner_id: string; p_reason: string };
+        Returns: Json;
+      };
+      pb_admin_rule_line_add: {
+        Args: {
+          p_product: string;
+          p_rate_pct: number;
+          p_rule_set_id: string;
+          p_service_code: string;
+          p_tier_min: number;
+        };
+        Returns: Json;
+      };
+      pb_admin_rule_line_remove: { Args: { p_line_id: string }; Returns: Json };
+      pb_admin_rule_set_approve: {
+        Args: { p_reason: string; p_rule_set_id: string };
+        Returns: Json;
+      };
+      pb_admin_rule_set_create: { Args: { p_currency: string; p_notes: string }; Returns: Json };
+      pb_admin_rule_sets: { Args: { p_currency: string }; Returns: Json };
+      pb_admin_schedule_demo: {
+        Args: {
+          p_env_id: string;
+          p_expected_version: number;
+          p_id: string;
+          p_scheduled_at: string;
+        };
+        Returns: Json;
+      };
+      pb_cancel_demo: {
+        Args: { p_expected_version: number; p_id: string; p_reason: string };
+        Returns: Json;
+      };
+      pb_mfa_status: { Args: Record<PropertyKey, never>; Returns: Json };
+      pb_my_commission_terms: { Args: Record<PropertyKey, never>; Returns: Json };
+      pb_my_commissions: { Args: Record<PropertyKey, never>; Returns: Json };
+      pb_my_demos: { Args: Record<PropertyKey, never>; Returns: Json };
+      pb_my_library: { Args: { p_product: string }; Returns: Json };
+      pb_my_support: { Args: Record<PropertyKey, never>; Returns: Json };
+      pb_open_support: {
+        Args: {
+          p_category: string;
+          p_description: string;
+          p_idempotency_key: string;
+          p_impact: string;
+          p_kind: string;
+          p_service_code: string;
+          p_subject: string;
+          p_urgency: string;
+        };
+        Returns: Json;
+      };
+      pb_request_demo: {
+        Args: {
+          p_notes: string;
+          p_opportunity_id: string;
+          p_preferred_at: string;
+          p_product: string;
+        };
+        Returns: Json;
+      };
+      pb_request_mfa_recovery: { Args: { p_reason: string }; Returns: Json };
+      pb_training: { Args: { p_material_id: string }; Returns: Json };
+      pb_training_start: { Args: { p_material_id: string }; Returns: Json };
+      pb_training_submit: { Args: { p_answers: number[]; p_material_id: string }; Returns: Json };
       pt_admin_assign_prospect: {
         Args: { p_partner_id: string; p_prospect_id: string; p_reason: string };
         Returns: undefined;
