@@ -17,6 +17,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const API_URL = "https://kxuxsmsqlbjpiccugquq.supabase.co";
 const ACTORS = ["ta", "com", "pa", "pb", "cl"] as const;
+// Prefixo dos actores sintéticos: G3.H `g3h`; KG-B05.H `b5h`.
+const PREFIX = process.env.E2E_HOSTED_PREFIX ?? "g3h";
+if (!/^[a-z0-9]+$/.test(PREFIX)) throw new Error("G3.H admin: prefixo inválido.");
+const TAG = PREFIX.toUpperCase();
 
 type Actor = { email: string; password: string; userId: string; totpSecret?: string };
 type Staff = Record<string, Actor> & { g3?: { assignment: string } };
@@ -110,7 +114,9 @@ async function main() {
   const file = env("E2E_HOSTED_STAFF");
   const staff = JSON.parse(readFileSync(file, "utf8")) as Staff;
   for (const label of ACTORS) {
-    if (!/^e2e-g3h-[a-z0-9]+@e2e\.example\.test$/.test(staff[label]?.email ?? "")) {
+    if (
+      !new RegExp(`^e2e-${PREFIX}-[a-z0-9]+@e2e\\.example\\.test$`).test(staff[label]?.email ?? "")
+    ) {
       fail(`actor ${label} em falta ou fora do padrão sintético.`);
     }
   }
@@ -154,7 +160,7 @@ async function main() {
       display_name: string;
     }[];
     for (const partner of partners.filter(
-      (p) => /G3H/.test(p.display_name) && !["cessado", "recusado"].includes(p.status),
+      (p) => p.display_name.includes(TAG) && !["cessado", "recusado"].includes(p.status),
     )) {
       if (partner.status === "pendente") {
         await rpc(token, "pt_admin_decide_partner", {
