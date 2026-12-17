@@ -339,7 +339,7 @@ Fonte: `Docs/KILVORA_Ecossistema_Plano_Director_v3.docx` (§05 Partner Portal, �
 
 ### 8.1 Requisitos herdados do G2 para G3
 
-- **R-G3-01 — Desactivação controlada de equipas.** Criar uma RPC administrativa (por exemplo `admin_set_team_active`) com aal2, motivo obrigatório, auditoria, recusa enquanto houver membros activos, atribuições activas ou serviços que a usem como equipa por omissão, e reactivação simétrica. Fecha a limitação §5.11 e permite desactivar a equipa sintética `e2e-g2h-*` do G2.H. Necessária antes de equipas comerciais/de parceiros (CC01/CC02).
+- **R-G3-01 — Desactivação controlada de equipas.** Criar uma RPC administrativa (por exemplo `admin_set_team_active`) com aal2, motivo obrigatório, auditoria, recusa enquanto houver membros activos, atribuições activas ou serviços que a usem como equipa por omissão, e reactivação simétrica. Fecha a limitação §5.11 e permite desactivar a equipa sintética `e2e-g2h-*` do G2.H. Necessária antes de equipas comerciais/de parceiros (CC01/CC02). **Implementada localmente no G3** (`admin_set_team_active`, M7; ver [`kg-g3-partner-portal.md`](kg-g3-partner-portal.md)); a equipa sintética do G2.H só será desactivada após a M7 alojada (G3.H).
 - **R-G3-02** — Manter anexos bloqueados também para documentos de parceiro (PP02 fica em metadados) até à decisão própria sobre Storage.
 - **R-G3-03** — Textos originais das DP-G2-01…56 e as decisões próprias do G3 fornecidos antes da implementação; não se reconstituem.
 - **R-G3-04** — Mesma disciplina do G1/G2: migração M7 com reversão local e alojada ensaiada numa cópia restaurada, pgTAP, E2E local isolado, delta GraphQL, e só depois homologação alojada com autorização própria; `"main": false` até decisão de publicação.

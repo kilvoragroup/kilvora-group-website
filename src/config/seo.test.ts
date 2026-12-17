@@ -25,10 +25,10 @@ describe("isIndexableEnv", () => {
 });
 
 describe("robotsMetadata / robotsRules", () => {
-  it("indexável: index, follow e robots.txt exclui apenas /cliente/ e /interno/", () => {
+  it("indexável: index, follow e robots.txt exclui apenas /cliente/, /interno/ e /parceiro/", () => {
     expect(robotsMetadata(true)).toEqual({ index: true, follow: true });
     expect(robotsRules(true, SITE_URL)).toEqual({
-      rules: { userAgent: "*", allow: "/", disallow: ["/cliente/", "/interno/"] },
+      rules: { userAgent: "*", allow: "/", disallow: ["/cliente/", "/interno/", "/parceiro/"] },
       sitemap: `${SITE_URL}/sitemap.xml`,
     });
   });
@@ -65,7 +65,7 @@ describe("módulos reais por ambiente (site, robots, sitemap)", () => {
 
     if (indexable) {
       expect(robots).toEqual({
-        rules: { userAgent: "*", allow: "/", disallow: ["/cliente/", "/interno/"] },
+        rules: { userAgent: "*", allow: "/", disallow: ["/cliente/", "/interno/", "/parceiro/"] },
         sitemap: `${SITE_URL}/sitemap.xml`,
       });
     } else {

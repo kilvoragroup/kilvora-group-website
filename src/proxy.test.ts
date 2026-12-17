@@ -52,8 +52,8 @@ describe("portal desligado (P1)", () => {
 });
 
 describe("config.matcher", () => {
-  it("limita o proxy a /cliente/* e /interno/*", () => {
-    expect(config.matcher).toEqual(["/cliente/:path*", "/interno/:path*"]);
+  it("limita o proxy a /cliente/*, /interno/* e /parceiro/*", () => {
+    expect(config.matcher).toEqual(["/cliente/:path*", "/interno/:path*", "/parceiro/:path*"]);
   });
 });
 

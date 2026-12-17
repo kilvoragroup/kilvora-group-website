@@ -124,7 +124,49 @@ export type PortalErrorReason =
   | "solution_required"
   | "survey_not_eligible"
   | "team_product_mismatch"
-  | "rate_limited";
+  | "rate_limited"
+  // Partner Portal (M7 / KG-G3) e R-G3-01
+  | "invalid_presentation"
+  | "invalid_company"
+  | "invalid_tax_id"
+  | "invalid_value"
+  | "invalid_currency"
+  | "invalid_price"
+  | "invalid_version_label"
+  | "invalid_reference"
+  | "invalid_dates"
+  | "invalid_status"
+  | "already_partner"
+  | "reapply_too_soon"
+  | "nda_required"
+  | "contract_required"
+  | "opportunity_exists"
+  | "opportunity_closed"
+  | "opportunity_not_ready"
+  | "approved_proposal_required"
+  | "proposal_exists"
+  | "proposal_not_editable"
+  | "proposal_empty"
+  | "proposal_closed"
+  | "proposal_not_submitted"
+  | "price_outdated"
+  | "price_unavailable"
+  | "service_product_mismatch"
+  | "too_many_lines"
+  | "partner_not_pending"
+  | "partner_inactive"
+  | "agreement_pending"
+  | "agreement_decided"
+  | "agreement_expired"
+  | "agreement_not_approved"
+  | "signature_not_confirmed"
+  | "conflict_decided"
+  | "prospect_released"
+  | "prospect_taken"
+  | "team_has_members"
+  | "team_has_assignments"
+  | "team_in_use"
+  | "team_has_open_tickets";
 
 export type PortalError = {
   readonly kind: PortalErrorKind;
@@ -747,6 +789,261 @@ const REASONS: Readonly<
     message: v(
       "Abriu demasiados pedidos na última hora. Tente mais tarde.",
       "Você abriu pedidos demais na última hora. Tente mais tarde.",
+    ),
+  },
+  // Partner Portal (M7 / KG-G3) e R-G3-01
+  invalid_presentation: {
+    code: "22023",
+    message: v(
+      "A apresentação deve ter entre 10 e 1000 caracteres.",
+      "A apresentação deve ter entre 10 e 1000 caracteres.",
+    ),
+  },
+  invalid_company: {
+    code: "22023",
+    message: v(
+      "O nome da empresa deve ter entre 2 e 160 caracteres.",
+      "O nome da empresa deve ter entre 2 e 160 caracteres.",
+    ),
+  },
+  invalid_tax_id: {
+    code: "22023",
+    message: v(
+      "O NIF deve ter entre 5 e 20 letras ou algarismos.",
+      "O CNPJ/NIF deve ter entre 5 e 20 letras ou dígitos.",
+    ),
+  },
+  invalid_value: {
+    code: "22023",
+    message: v(
+      "Indique um valor estimado válido (positivo, até 2 casas decimais).",
+      "Informe um valor estimado válido (positivo, até 2 casas decimais).",
+    ),
+  },
+  invalid_currency: {
+    code: "22023",
+    message: v("Escolha uma moeda suportada.", "Escolha uma moeda suportada."),
+  },
+  invalid_price: {
+    code: "22023",
+    message: v(
+      "Indique um preço positivo com até 2 casas decimais.",
+      "Informe um preço positivo com até 2 casas decimais.",
+    ),
+  },
+  invalid_version_label: {
+    code: "22023",
+    message: v(
+      "A versão do documento tem um formato inválido.",
+      "A versão do documento tem um formato inválido.",
+    ),
+  },
+  invalid_reference: {
+    code: "22023",
+    message: v(
+      "A referência do documento deve ter entre 3 e 80 caracteres.",
+      "A referência do documento deve ter entre 3 e 80 caracteres.",
+    ),
+  },
+  invalid_dates: {
+    code: "22023",
+    message: v(
+      "A data de fim da vigência tem de ser posterior à de início.",
+      "A data de fim da vigência deve ser posterior à de início.",
+    ),
+  },
+  invalid_status: {
+    code: "22023",
+    message: v("Escolha um estado válido.", "Escolha um status válido."),
+  },
+  already_partner: {
+    code: "PT409",
+    message: v(
+      "Já existe um registo de parceiro para esta conta.",
+      "Já existe um cadastro de parceiro para esta conta.",
+    ),
+  },
+  reapply_too_soon: {
+    code: "PT429",
+    message: v(
+      "Só pode voltar a candidatar-se 24 horas depois da recusa.",
+      "Você só pode se candidatar novamente 24 horas após a recusa.",
+    ),
+  },
+  nda_required: {
+    code: "PT422",
+    message: v(
+      "É necessário um NDA aprovado e vigente.",
+      "É necessário um NDA aprovado e vigente.",
+    ),
+  },
+  contract_required: {
+    code: "PT422",
+    message: v(
+      "É necessário um contrato de parceria aprovado e vigente.",
+      "É necessário um contrato de parceria aprovado e vigente.",
+    ),
+  },
+  opportunity_exists: {
+    code: "PT409",
+    message: v(
+      "Já existe uma oportunidade aberta para este prospecto e produto.",
+      "Já existe uma oportunidade aberta para este prospect e produto.",
+    ),
+  },
+  opportunity_closed: {
+    code: "PT422",
+    message: v("A oportunidade já está encerrada.", "A oportunidade já está encerrada."),
+  },
+  opportunity_not_ready: {
+    code: "PT422",
+    message: v(
+      "A oportunidade ainda não permite esta operação.",
+      "A oportunidade ainda não permite esta operação.",
+    ),
+  },
+  approved_proposal_required: {
+    code: "PT422",
+    message: v(
+      "Só pode marcar como ganha com uma proposta aprovada.",
+      "Só é possível marcar como ganha com uma proposta aprovada.",
+    ),
+  },
+  proposal_exists: {
+    code: "PT409",
+    message: v(
+      "Já existe uma proposta activa para esta oportunidade.",
+      "Já existe uma proposta ativa para esta oportunidade.",
+    ),
+  },
+  proposal_not_editable: {
+    code: "PT422",
+    message: v(
+      "A proposta só pode ser alterada em rascunho.",
+      "A proposta só pode ser alterada em rascunho.",
+    ),
+  },
+  proposal_empty: {
+    code: "PT422",
+    message: v(
+      "Acrescente pelo menos uma linha à proposta.",
+      "Adicione pelo menos uma linha à proposta.",
+    ),
+  },
+  proposal_closed: {
+    code: "PT422",
+    message: v(
+      "A proposta já foi decidida ou cancelada.",
+      "A proposta já foi decidida ou cancelada.",
+    ),
+  },
+  proposal_not_submitted: {
+    code: "PT422",
+    message: v("Só se decidem propostas submetidas.", "Só são decididas propostas submetidas."),
+  },
+  price_outdated: {
+    code: "PT422",
+    message: v(
+      "O preçário oficial mudou. Actualize as linhas da proposta.",
+      "A tabela de preços oficial mudou. Atualize as linhas da proposta.",
+    ),
+  },
+  price_unavailable: {
+    code: "PT422",
+    message: v(
+      "Este serviço ainda não tem preço oficial publicado nesta moeda.",
+      "Este serviço ainda não tem preço oficial publicado nesta moeda.",
+    ),
+  },
+  service_product_mismatch: {
+    code: "PT422",
+    message: v(
+      "O serviço tem de ser do produto da oportunidade.",
+      "O serviço deve ser do produto da oportunidade.",
+    ),
+  },
+  too_many_lines: {
+    code: "PT422",
+    message: v(
+      "A proposta atingiu o número máximo de linhas.",
+      "A proposta atingiu o número máximo de linhas.",
+    ),
+  },
+  partner_not_pending: {
+    code: "PT422",
+    message: v("Só se decidem candidaturas pendentes.", "Só são decididas candidaturas pendentes."),
+  },
+  partner_inactive: {
+    code: "PT422",
+    message: v("O parceiro não está activo.", "O parceiro não está ativo."),
+  },
+  agreement_pending: {
+    code: "PT409",
+    message: v(
+      "Já existe um documento deste tipo a aguardar decisão.",
+      "Já existe um documento deste tipo aguardando decisão.",
+    ),
+  },
+  agreement_decided: {
+    code: "PT422",
+    message: v("O documento já foi decidido.", "O documento já foi decidido."),
+  },
+  agreement_expired: {
+    code: "PT422",
+    message: v("A vigência do documento já terminou.", "A vigência do documento já terminou."),
+  },
+  agreement_not_approved: {
+    code: "PT422",
+    message: v("Só se revogam documentos aprovados.", "Só são revogados documentos aprovados."),
+  },
+  signature_not_confirmed: {
+    code: "PT422",
+    message: v(
+      "Confirme a assinatura antes de aprovar: nunca é presumida.",
+      "Confirme a assinatura antes de aprovar: ela nunca é presumida.",
+    ),
+  },
+  conflict_decided: {
+    code: "PT422",
+    message: v("O conflito já foi decidido.", "O conflito já foi decidido."),
+  },
+  prospect_released: {
+    code: "PT422",
+    message: v("O prospecto foi libertado da carteira.", "O prospect foi liberado da carteira."),
+  },
+  prospect_taken: {
+    code: "PT409",
+    message: v(
+      "O prospecto já pertence a uma carteira activa.",
+      "O prospect já pertence a uma carteira ativa.",
+    ),
+  },
+  team_has_members: {
+    code: "PT422",
+    message: v(
+      "Retire primeiro os membros activos da equipa.",
+      "Remova primeiro os membros ativos da equipe.",
+    ),
+  },
+  team_has_assignments: {
+    code: "PT422",
+    message: v(
+      "A equipa ainda tem papéis atribuídos activos.",
+      "A equipe ainda tem funções atribuídas ativas.",
+    ),
+  },
+  team_in_use: {
+    code: "PT422",
+    message: v(
+      "A equipa é a fila por omissão de um serviço de suporte.",
+      "A equipe é a fila padrão de um serviço de suporte.",
+    ),
+  },
+  team_has_open_tickets: {
+    code: "PT422",
+    message: v(
+      "A equipa ainda tem pedidos de suporte em aberto.",
+      "A equipe ainda tem chamados de suporte em aberto.",
     ),
   },
 };

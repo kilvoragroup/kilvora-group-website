@@ -137,8 +137,10 @@ select ok(pg_get_userbyid((select proowner from pg_proc where oid = 'private.rec
 select set_eq($$
   select table_schema || '.' || table_name from information_schema.table_privileges
   where grantee = 'portal_definer' and privilege_type = 'DELETE'
-$$, array['public.profiles', 'public.accounts', 'public.account_members'],
-  'P1: portal_definer só tem DELETE em profiles, accounts e account_members');
+$$, array['public.profiles', 'public.accounts', 'public.account_members']
+  || case when to_regclass('private.pt_partners') is not null
+          then array['private.pt_proposal_lines'] else array[]::text[] end,
+  'P1: portal_definer só tem DELETE em profiles, accounts e account_members (+ linhas de proposta em rascunho com a M7)');
 select is_empty($$
   select table_schema || '.' || table_name || ':' || grantee from information_schema.table_privileges
   where privilege_type in ('DELETE', 'TRUNCATE') and table_schema in ('public', 'private')
@@ -146,8 +148,10 @@ select is_empty($$
 $$, 'P2: nenhum outro papel tem DELETE/TRUNCATE nas tabelas do portal');
 select set_eq($$
   select tablename::text || ':' || policyname::text from pg_policies where cmd = 'DELETE'
-$$, array['profiles:portal_definer_delete', 'accounts:portal_definer_delete', 'account_members:portal_definer_delete'],
-  'P3: só existem as 3 políticas DELETE de portal_definer');
+$$, array['profiles:portal_definer_delete', 'accounts:portal_definer_delete', 'account_members:portal_definer_delete']
+  || case when to_regclass('private.pt_partners') is not null
+          then array['pt_proposal_lines:portal_definer_delete'] else array[]::text[] end,
+  'P3: só existem as 3 políticas DELETE de portal_definer (+ linhas de proposta em rascunho com a M7)');
 select ok(has_function_privilege('authenticated', 'public.admin_remove_misclassified_registration(uuid,bigint)', 'EXECUTE')
           and not has_function_privilege('anon', 'public.admin_remove_misclassified_registration(uuid,bigint)', 'EXECUTE')
           and not has_function_privilege('service_role', 'public.admin_remove_misclassified_registration(uuid,bigint)', 'EXECUTE')

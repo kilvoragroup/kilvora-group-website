@@ -87,6 +87,25 @@ create function pg_temp.m6_rpcs()
                'sd_admin_remove_holiday', 'sd_admin_account_support', 'sd_admin_set_account_support']
 $fn$;
 
+-- KG-G3 (M7) aplicada? (Partner Portal: tabelas private.pt_* e RPCs pt_*)
+create function pg_temp.m7_applied()
+  returns boolean language sql stable as $fn$
+  select to_regclass('private.pt_partners') is not null
+$fn$;
+
+create function pg_temp.m7_rpcs()
+  returns text[] language sql immutable as $fn$
+  select array['pt_my_partner', 'pt_apply', 'pt_my_agreements', 'pt_price_list', 'pt_my_prospects',
+               'pt_register_prospect', 'pt_my_opportunities', 'pt_create_opportunity', 'pt_opportunity',
+               'pt_set_opportunity_stage', 'pt_create_proposal', 'pt_set_proposal_line', 'pt_submit_proposal',
+               'pt_cancel_proposal', 'pt_proposal', 'pt_admin_partners', 'pt_admin_partner',
+               'pt_admin_decide_partner', 'pt_admin_set_partner_status', 'pt_admin_register_agreement',
+               'pt_admin_decide_agreement', 'pt_admin_revoke_agreement', 'pt_admin_conflicts',
+               'pt_admin_resolve_conflict', 'pt_admin_prospects', 'pt_admin_assign_prospect',
+               'pt_admin_proposals', 'pt_admin_decide_proposal', 'pt_admin_publish_price',
+               'admin_set_team_active']
+$fn$;
+
 -- -----------------------------------------------------------------------------
 -- Utilitários de teste (temporários; revertidos com a transacção)
 -- -----------------------------------------------------------------------------
@@ -157,8 +176,12 @@ select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.p
   || case when pg_temp.m6_applied()
           then array['sd_is_agent', 'sd_is_manager', 'sd_is_config_admin', 'sd_has_level', 'sd_in_team',
                      'sd_can_view', 'sd_can_work', 'sd_is_eligible']
+          else array[]::text[] end
+  || case when pg_temp.m7_applied()
+          then array['pt_is_commercial', 'pt_owns_partner', 'pt_is_active_partner', 'pt_is_partner',
+                     'pt_can_view', 'pt_prospect_taken']
           else array[]::text[] end,
-  'C5/G2: portal_guard é dono exactamente das 6 funções auxiliares (+ has_role e can_view_account_ticket com a M5; + 8 auxiliares sd_* com a M6)');
+  'C5/G2: portal_guard é dono exactamente das 6 funções auxiliares (+ has_role e can_view_account_ticket com a M5; + 8 auxiliares sd_* com a M6; + 6 auxiliares pt_* com a M7)');
 
 select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.proowner) = 'portal_definer' $$,
   array['require_user', 'write_audit', 'next_ticket_reference', 'create_ticket', 'add_ticket_message',
@@ -173,8 +196,13 @@ select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.p
           then pg_temp.m6_rpcs() || array['sd_require_agent', 'sd_lock_ticket', 'sd_add_event', 'sd_reason',
                                           'sd_notify', 'sd_notify_managers', 'sd_notify_staff', 'sd_resumed_due',
                                           'sd_record_first_response', 'sd_do_reopen']
+          else array[]::text[] end
+  || case when pg_temp.m7_applied()
+          then pg_temp.m7_rpcs() || array['pt_require_partner', 'pt_require_commercial', 'pt_add_event',
+                                          'pt_agreement_valid', 'pt_cancel_open_work', 'pt_conflict_target',
+                                          'pt_recalc_proposal', 'pt_prices_current']
           else array[]::text[] end,
-  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4; + 32 RPCs G1 e require_client com a M5; + 48 RPCs sd_* e 10 funções internas com a M6)');
+  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4; + 32 RPCs G1 e require_client com a M5; + 48 RPCs sd_* e 10 funções internas com a M6; + 30 RPCs e 8 funções internas com a M7)');
 
 select is_empty($$
   select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -207,8 +235,9 @@ $$, array['jwt_claims', 'jwt_sub', 'jwt_aal', 'jwt_role',
           then array['admin_remove_misclassified_registration', 'admin_staff_provisioning_status']
           else array[]::text[] end
   || case when pg_temp.m5_applied() then pg_temp.m5_rpcs() || array['jwt_email', 'has_role', 'can_view_account_ticket'] else array[]::text[] end
-  || case when pg_temp.m6_applied() then pg_temp.m6_rpcs() else array[]::text[] end,
-  'C10: authenticated executa exactamente as funções aprovadas (+ RPCs G1, jwt_email, has_role e can_view_account_ticket com a M5; + 48 RPCs sd_* com a M6)');
+  || case when pg_temp.m6_applied() then pg_temp.m6_rpcs() else array[]::text[] end
+  || case when pg_temp.m7_applied() then pg_temp.m7_rpcs() else array[]::text[] end,
+  'C10: authenticated executa exactamente as funções aprovadas (+ RPCs G1, jwt_email, has_role e can_view_account_ticket com a M5; + 48 RPCs sd_* com a M6; + 30 RPCs com a M7)');
 
 select is_empty($$
   select p.proname::text from pg_proc p

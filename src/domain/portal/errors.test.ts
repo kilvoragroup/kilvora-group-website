@@ -142,3 +142,44 @@ describe("mapPortalError — outros erros", () => {
     expect(mapPortalError(pg("42501")).retryable).toBe(false);
   });
 });
+
+describe("mapPortalError — Partner Portal (M7 / KG-G3)", () => {
+  const M7 = readFileSync(
+    join(process.cwd(), "supabase/migrations/20261219120000_kg_g3_partner_portal.sql"),
+    "utf8",
+  );
+  const raised = [...M7.matchAll(/errcode = '([A-Z0-9]{5})', message = '([a-z_]+)'/g)].map(
+    (m) => [m[1], m[2]] as const,
+  );
+
+  it("traduz todos os motivos das RPCs pt_* e admin_set_team_active com o SQLSTATE certo", () => {
+    const pairs = new Map(raised.map(([code, reason]) => [reason, code]));
+    // Neutros ou defesas de integridade fora das RPCs: nunca têm motivo específico.
+    for (const neutral of [
+      "not_found_or_forbidden",
+      "pt_immutable_column",
+      "pt_terminal_status",
+      "pt_proposal_locked",
+    ]) {
+      pairs.delete(neutral);
+    }
+    expect(pairs.size).toBeGreaterThan(40);
+    for (const [reason, code] of pairs) {
+      expect(mapPortalError(pg(code, reason)).reason, `${code}:${reason}`).toBe(reason);
+    }
+  });
+
+  it("cada motivo usa um único SQLSTATE", () => {
+    const byReason = new Map<string, Set<string>>();
+    for (const [code, reason] of raised) {
+      byReason.set(reason, (byReason.get(reason) ?? new Set()).add(code));
+    }
+    for (const [reason, codes] of byReason) expect(codes.size, reason).toBe(1);
+  });
+
+  it("conflito de carteira e defesa de integridade não revelam detalhes", () => {
+    const err = mapPortalError(pg("42501", "pt_immutable_column"));
+    expect(err.kind).toBe("forbidden");
+    expect(err.reason).toBeNull();
+  });
+});

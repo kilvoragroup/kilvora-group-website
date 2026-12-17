@@ -20,7 +20,7 @@ export function robotsMetadata(indexable: boolean): NonNullable<Metadata["robots
 }
 
 /**
- * Regras do robots.txt: indexação pública com as zonas do portal (`/cliente/` e `/interno/`,
+ * Regras do robots.txt: indexação pública com as zonas do portal (`/cliente/`, `/interno/` e `/parceiro/`,
  * D02) excluídas, ou bloqueio total.
  */
 export function robotsRules(indexable: boolean, siteUrl: string): MetadataRoute.Robots {
@@ -28,7 +28,7 @@ export function robotsRules(indexable: boolean, siteUrl: string): MetadataRoute.
     return { rules: { userAgent: "*", disallow: "/" } };
   }
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/cliente/", "/interno/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/cliente/", "/interno/", "/parceiro/"] },
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

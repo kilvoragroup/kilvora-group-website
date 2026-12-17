@@ -1,7 +1,7 @@
 import { clientRoutes } from "@/config/navigation";
 
 /**
- * Redireccionamento OPTIMISTA para as zonas do portal (`/cliente/*`, `/interno/*`).
+ * Redireccionamento OPTIMISTA para as zonas do portal (`/cliente/*`, `/interno/*`, `/parceiro/*`).
  *
  * NÃO é um mecanismo de autorização. Só evita mostrar uma página protegida a quem claramente
  * não tem sessão. A autorização real é feita pela DAL em cada página e acção (A1-B3), e pela
@@ -20,7 +20,7 @@ export const publicPortalRoutes: readonly string[] = [
   "/cliente/auth/confirmar",
 ];
 
-const PROTECTED_PREFIXES = ["/cliente", "/interno"] as const;
+const PROTECTED_PREFIXES = ["/cliente", "/interno", "/parceiro"] as const;
 
 export type OptimisticSession = { readonly userId: string } | null;
 
