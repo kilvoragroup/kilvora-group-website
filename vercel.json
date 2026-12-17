@@ -9,6 +9,7 @@
       "feat/g3-partner-portal": false,
       "feat/kgb05-partner-advanced": false,
       "chore/g3h-int": false,
+      "chore/b05h-int": false,
       "main": false
     }
   }

@@ -84,3 +84,38 @@ A regra de comissão dos revendedores é **informação comercial reservada**. O
 - **Backup pré-M8** (fora do repositório): `C:\Users\FSCS\Kilvora_Backups\website-homologacao\20261217-pre-M8\` (`roles.sql`, `schema.sql`, `data.sql`, `SHA256SUMS` verificados); 0 objectos `pb_` no alojado.
 - **Restauro isolado** (`kilvora_b05h_restore`, depois parada; restaurado como `supabase_admin` local, com `postgres` membro dos papéis `portal_*` com `SET`): impressão digital idêntica à do alojado pós-M7 (125/72 funções `public`/`private`, 154 políticas, 15 utilizadores, 2 parceiros). Diferenças de versão do Auth local: 3 blocos `auth.*` sem colunas locais omitidos (1 linha de `one_time_tokens`; 0 nas restantes); Storage vazio (0 linhas).
 - **Ensaio** como `postgres` (não superutilizador): M8 (163/79 funções, 182 políticas) → reversão alojada → estado pré-M8 exacto (incluindo o corpo de `pt_is_active_partner`) → segunda reversão recusada pela guarda → M8 reaplicada (impressão igual). **Não executada no alojado.**
+
+### 6.2 Integração e migração (blocos B e C) — PASS
+
+- **KG-B05.INT:** PR #26 (`feat/kgb05-partner-advanced`, deploy automático bloqueado), CI «Verify» e «Database» verdes (o workflow passou a exigir M1→M8 e pgTAP 880); squash merge em `main` `7f27cf3`, sem deployment.
+- **M8 no alojado:** `supabase db push --remote` (dry-run prévio: só `20261221120000` pendente; destino `kxuxsmsqlbjpiccugquq`). Impressão digital só de leitura igual à do ensaio: 163/79 funções, 182 políticas, 38 RPCs `pb_*`, 10 tabelas `pb_*` com RLS, 0 `EXECUTE` anónimos, `pg_graphql` ausente.
+- **Preview:** `homologacao` `3001b16` → `7f27cf3` (fast-forward, sem force); protegida (302 sem bypass). Production: 404 em `/cliente`, `/parceiro`, `/parceiro/comissoes`, `/interno/parceiros`.
+- **Nota operacional:** na CLI v3, `supabase db push`/`db query` sem `--remote` visa a instância local principal; usar sempre `--remote` (e `--read-only` nas consultas).
+
+### 6.3 E2E alojado (bloco D) — 9/9 PASS
+
+Spec `e2e-portal-hosted/g3-partner-portal.spec.ts` (prefixo `E2E_HOSTED_PREFIX=b5h`): H3-01…07 com MFA obrigatório dos parceiros (inscrição TOTP na interface; bloqueio `aal1` na API) + HB5-01 (comissão demonstrativa, segregação, condições só ao parceiro com contrato e `aal2`; parceiro sem contrato, `aal1`, cliente e anónimo recusados; página inicial sem termos comerciais) + HB5-02 (reposição do MFA pedida com `aal1`, decidida só pelo admin). Regras de teste com valores **fictícios** (10 %), nunca a regra comercial reservada.
+
+- **Resultado:** 9/9 à primeira (3,7 min) na Preview `homologacao` em `7f27cf3`, sem correcções. Actores sintéticos `b5h`: `ta` (admin por atribuição do admin institucional, TOTP), `com` (operador + `commercial_admin`, provisionado pelo `ta`, TOTP), parceiros `pa`/`pb` (TOTP inscrito no teste) e cliente `cl`.
+
+### 6.4 Limpeza e revogações (blocos E e F) — PASS
+
+- **Automática** (`g3-admin.ts cleanup`): parceiros `B5H` cessados; papéis revogados; `com`, `pa`, `pb`, `cl` suspensos; 0 provisionamentos `b5h` pendentes; M8 intacta (38 RPCs).
+- **Humana (Sessão 3):** admin institucional revogou `admin` e suspendeu `e2e-b5h-ta`; proprietário eliminou a chave `b5h_e2e` e revogou o bypass Vercel. Confirmado: API Auth 401 com a chave antiga; Preview 302 com o bypass antigo; 0 papéis `b5h` activos; **1 único admin activo** (institucional); Production 404 em `/parceiro`.
+- **Local:** chaves temporárias esvaziadas em `.env.local`; fixtures e scripts temporários apagados.
+
+### 6.5 Resíduo sintético inerte (homologação)
+
+Sem RPC de eliminação, por desenho (histórico e auditoria imutáveis):
+
+- 1 conjunto de regras de comissão **sintético** aprovado (AOA, taxa **fictícia** de 10 %, criado por `com`, aprovado por `ta`) — não é a regra comercial reservada e **não pode ser promovido para produção**;
+- 1 comissão demonstrativa aprovada; 1 pedido de reposição de MFA recusado;
+- 2 parceiros `B5H` cessados, com acordos, prospecto, oportunidade, proposta, histórico e auditoria;
+- factores TOTP de utilizadores suspensos;
+- herdado do G3.H: 1 preço sintético `hcm_starter`/AOA.
+
+Antes de qualquer piloto: o preçário real e a regra comercial real são carregados por versão nova aprovada no Control Center; num Supabase de produção distinto, nenhum destes resíduos existe.
+
+### 6.6 Encerramento
+
+KG-B05.H **encerrado (GO)**. DP-G3-121…126 aprovadas, textos por fornecer (não inventados). Piloto do Partner Portal continua dependente de preçário real, regra comercial real carregada pela administração e textos DP.

@@ -7,10 +7,13 @@ import { freshTotp } from "../e2e-portal-a4/support";
 import { type HostedFixtures, api, previewContext } from "./support";
 
 /**
- * E2E ALOJADO do Partner Portal (G3.H) — Preview `homologacao` + Supabase de homologação com M7.
- * Reutiliza as evidências locais (pgTAP 794, E2E G3 7/7, GraphQL M7 24/24): aqui só se prova que o
- * ambiente alojado se comporta igual, com dados sintéticos mínimos, mais regressão dirigida G1/G2.
- * Actores (fixtures fora do repositório, `e2e-g3h-*@e2e.example.test`): ta (admin de teste),
+ * E2E ALOJADO do Partner Portal (G3.H; KG-B05.H com a M8) — Preview `homologacao` + Supabase de
+ * homologação. Reutiliza as evidências locais (pgTAP 880, E2E 11/11, GraphQL M8 22/22): aqui só se
+ * prova que o ambiente alojado se comporta igual, com dados sintéticos mínimos, mais regressão
+ * dirigida G1/G2. Com a M8: MFA obrigatório dos parceiros (R-G3-05), comissões demonstrativas,
+ * confidencialidade comercial das condições e reposição de MFA decidida só pelo admin.
+ * Prefixo dos actores: `E2E_HOSTED_PREFIX` (por omissão `g3h`; KG-B05.H usa `b5h`).
+ * Actores (fixtures fora do repositório, `e2e-<prefixo>-*@e2e.example.test`): ta (admin de teste),
  * com (commercial_admin), pa e pb (candidatos a parceiro) e cl (cliente). Preparação:
  * `prepare-staff.ts` e `g3-admin.ts setup`. Executar só este ficheiro:
  *   npx playwright test -c playwright.portal-hosted.config.ts e2e-portal-hosted/g3-partner-portal.spec.ts
@@ -37,12 +40,13 @@ function load() {
 }
 
 const { fx, ta, com, pa, pb, cl } = load();
+const TAG = (process.env.E2E_HOSTED_PREFIX ?? "g3h").toUpperCase();
 const RUN = Date.now().toString(36);
-const NAME_A = `Parceira A G3H ${RUN}`;
-const NAME_B = `Parceiro B G3H ${RUN}`;
-const COMPANY = `Empresa Alfa G3H ${RUN}, Lda.`;
-const COMPANY_VARIANT = `EMPRESA  ALFA G3H ${RUN.toUpperCase()} LDA`;
-const TITLE = `Implementação HCM G3H ${RUN}`;
+const NAME_A = `Parceira A ${TAG} ${RUN}`;
+const NAME_B = `Parceiro B ${TAG} ${RUN}`;
+const COMPANY = `Empresa Alfa ${TAG} ${RUN}, Lda.`;
+const COMPANY_VARIANT = `EMPRESA  ALFA ${TAG} ${RUN.toUpperCase()} LDA`;
+const TITLE = `Implementação HCM ${TAG} ${RUN}`;
 const PRICE = 1000 + (Date.now() % 900);
 const NOT_FOUND = "Página não encontrada";
 const PRODUCTION = "https://kilvora-group-website.vercel.app";
@@ -201,9 +205,9 @@ async function approvePartner(
   const id = register.url().split("/").pop() ?? "";
   await expect(register.getByTestId("anexos-bloqueados")).toBeVisible();
   await expect(register.locator('input[type="file"]')).toHaveCount(0);
-  await registerAgreement(register, "nda", `NDA-G3H-${RUN}-${id.slice(0, 4)}`);
+  await registerAgreement(register, "nda", `NDA-${TAG}-${RUN}-${id.slice(0, 4)}`);
   if (withContract)
-    await registerAgreement(register, "contrato", `CT-G3H-${RUN}-${id.slice(0, 4)}`);
+    await registerAgreement(register, "contrato", `CT-${TAG}-${RUN}-${id.slice(0, 4)}`);
 
   // Quem registou não aprova: sem formulário na interface e recusa na API.
   await expect(register.locator('[data-testid^="pt-decidir-documento-"]')).toHaveCount(0);
@@ -229,9 +233,13 @@ async function approvePartner(
     // A assinatura nunca é presumida: sem confirmação, recusa.
     if (i === 0) {
       await submitRefused(decide, formId);
+      // A reposição assíncrona do formulário podia apagar as escolhas seguintes: recarregar.
+      await decide.reload();
       await decide.locator(`#${formId}-decision`).selectOption("aprovar");
     }
     await decide.locator(`#${formId}-signatureConfirmed`).selectOption("sim");
+    await expect(decide.locator(`#${formId}-decision`)).toHaveValue("aprovar");
+    await expect(decide.locator(`#${formId}-signatureConfirmed`)).toHaveValue("sim");
     await submitOk(decide, formId);
     await decide.reload();
   }
@@ -240,6 +248,18 @@ async function approvePartner(
   await decide.reload();
   await expect(decide.getByTestId("estado-parceiro").first()).toContainText(/activ/i);
   return id;
+}
+
+/** R-G3-05: o parceiro aprovado é levado à inscrição TOTP; devolve o segredo sintético. */
+async function enrolPartnerMfa(page: Page): Promise<string> {
+  await page.goto("/parceiro");
+  await expect(page).toHaveURL(/\/parceiro\/mfa$/);
+  await page.getByRole("button", { name: "Gerar código QR" }).click();
+  const secret = (await page.locator("#mfa-segredo").innerText()).replace(/\s+/g, "");
+  await page.locator("#mfa-codigo").fill(await freshTotp(secret));
+  await page.getByRole("button", { name: "Verificar" }).click();
+  await expect(page).toHaveURL(/\/parceiro$/);
+  return secret;
 }
 
 let pageA: Page;
@@ -279,10 +299,21 @@ test("H3-02 · PP01/PP02: NDA e contrato como metadados, segregação e aprovaç
   state.partnerA = await approvePartner(comPage, taPage, NAME_A, true);
   state.partnerB = await approvePartner(comPage, taPage, NAME_B, false);
 
+  // R-G3-05: aprovado mas sem aal2 → sem acesso comercial (API) e só o estado do MFA.
+  const paAal1 = await token(pa);
+  expect((await rpc(paAal1, "pt_my_prospects", {})).status).toBeGreaterThanOrEqual(400);
+  expect((await rpc(paAal1, "pb_mfa_status", {})).body).toMatchObject({
+    entitled: true,
+    aal2: false,
+  });
+  pa.totpSecret = await enrolPartnerMfa(pageA);
+  pb.totpSecret = await enrolPartnerMfa(pageB);
+  expect((await rpc(await aal2(pa), "pt_my_prospects", {})).status).toBe(200);
+
   await open(pageA, "/parceiro");
   await expect(pageA.getByTestId("estado-parceiro")).toContainText(/activ/i);
   await open(pageA, "/parceiro/documentos");
-  await expect(pageA.getByTestId("pt-documentos-lista")).toContainText(`NDA-G3H-${RUN}`);
+  await expect(pageA.getByTestId("pt-documentos-lista")).toContainText(`NDA-${TAG}-${RUN}`);
 });
 
 test("H3-03 · PP03/PP04: carteira, oportunidade e proposta ao preço oficial (só leitura)", async () => {
@@ -326,7 +357,7 @@ test("H3-03 · PP03/PP04: carteira, oportunidade e proposta ao preço oficial (s
   await pageA.locator("#pt-linha-quantity").fill("2");
   await submitOk(pageA, "pt-linha");
   await pageA.reload();
-  const proposal = await rpc(await token(pa), "pt_proposal", { p_id: state.proposal });
+  const proposal = await rpc(await aal2(pa), "pt_proposal", { p_id: state.proposal });
   const lines = (proposal.body as { lines: { unit_price: number }[] }).lines;
   expect(Number(lines[0]?.unit_price)).toBe(PRICE);
   await submitOk(pageA, "pt-submeter");
@@ -353,7 +384,7 @@ test("H3-04 · PP03 + isolamento: conflito sem revelar o detentor; parceiro/parc
     await expect(pageB.locator("main")).toContainText(NOT_FOUND);
     await expect(pageB.locator("main")).not.toContainText(TITLE);
   }
-  const direct = await rpc(await token(pb), "pt_opportunity", { p_id: state.opportunity });
+  const direct = await rpc(await aal2(pb), "pt_opportunity", { p_id: state.opportunity });
   expect(direct.status).toBeGreaterThanOrEqual(400);
   expect(JSON.stringify(direct.body)).not.toContain(TITLE);
 
@@ -388,6 +419,146 @@ test("H3-05 · decisões centrais: conflito mantido com o detentor e proposta ap
   await expect(pageB.getByTestId("pt-pedidos-conflito")).toContainText(/mantid|decidid|recusad/i);
 });
 
+test("HB5-01 · PP05: comissão demonstrativa, segregação e confidencialidade das condições", async () => {
+  await open(pageA, "/parceiro/comissoes");
+  await expect(pageA.getByTestId("pb-comissoes-aviso")).toContainText(
+    "não constituem dívida reconhecida",
+  );
+  await expect(pageA.getByTestId("pb-comissao-estado").first()).toContainText(
+    "Por apurar — não constitui dívida reconhecida",
+  );
+
+  // Regras (valores FICTÍCIOS de teste): com prepara, com não aprova, o admin aprova.
+  const comToken = await aal2(com);
+  const set = (
+    await rpc(comToken, "pb_admin_rule_set_create", {
+      p_currency: "AOA",
+      p_notes: `Regras fictícias ${TAG} ${RUN}`,
+    })
+  ).body as { id: string };
+  expect(
+    (
+      await rpc(comToken, "pb_admin_rule_line_add", {
+        p_rule_set_id: set.id,
+        p_product: null,
+        p_service_code: null,
+        p_tier_min: 0,
+        p_rate_pct: 10,
+      })
+    ).status,
+  ).toBe(200);
+  const self = await rpc(comToken, "pb_admin_rule_set_approve", {
+    p_rule_set_id: set.id,
+    p_reason: "Auto-aprovação",
+  });
+  expect(JSON.stringify(self.body)).toContain("segregation_required");
+  const taToken = await aal2(ta);
+  expect(
+    (
+      await rpc(taToken, "pb_admin_rule_set_approve", {
+        p_rule_set_id: set.id,
+        p_reason: "Regras fictícias conferidas (E2E)",
+      })
+    ).status,
+  ).toBe(200);
+
+  // Apuramento demonstrativo (com) e aprovação por outra pessoa (admin).
+  const list = (await rpc(comToken, "pb_admin_commissions", { p_status: "por_apurar" })).body as {
+    id: string;
+    partner_id: string;
+    version: number;
+  }[];
+  const commission = list.find((c) => c.partner_id === state.partnerA);
+  expect(commission).toBeTruthy();
+  expect(
+    (
+      await rpc(comToken, "pb_admin_commission_calculate", {
+        p_id: commission?.id,
+        p_expected_version: commission?.version,
+      })
+    ).status,
+  ).toBe(200);
+  const selfApprove = await rpc(comToken, "pb_admin_commission_approve", {
+    p_id: commission?.id,
+    p_reason: "Auto",
+    p_expected_version: (commission?.version ?? 0) + 1,
+  });
+  expect(JSON.stringify(selfApprove.body)).toContain("segregation_required");
+  expect(
+    (
+      await rpc(taToken, "pb_admin_commission_approve", {
+        p_id: commission?.id,
+        p_reason: "Apuramento conferido (E2E)",
+        p_expected_version: (commission?.version ?? 0) + 1,
+      })
+    ).status,
+  ).toBe(200);
+  await open(pageA, "/parceiro/comissoes");
+  await expect(pageA.getByTestId("pb-comissao-estado").first()).toContainText(
+    "Aprovada (demonstrativa)",
+  );
+
+  // Confidencialidade comercial: só o parceiro com contrato válido e aal2 vê as condições.
+  await expect(pageA.getByTestId("pb-condicoes")).toContainText("Informação comercial reservada");
+  await expect(pageA.getByTestId("pb-condicoes")).toContainText("10 %");
+  await open(pageB, "/parceiro/comissoes");
+  await expect(pageB.getByTestId("pb-condicoes-bloqueadas")).toBeVisible();
+  await expect(pageB.locator("main")).not.toContainText("10 %");
+  expect((await rpc(await aal2(pb), "pb_my_commission_terms", {})).status).toBeGreaterThanOrEqual(
+    400,
+  );
+  expect((await rpc(await token(pa), "pb_my_commission_terms", {})).status).toBeGreaterThanOrEqual(
+    400,
+  );
+  expect((await rpc(await token(cl), "pb_my_commission_terms", {})).status).toBeGreaterThanOrEqual(
+    400,
+  );
+  const anon = await api(fx, "/rest/v1/rpc/pb_my_commission_terms", { method: "POST", body: {} });
+  expect(anon.status).toBeGreaterThanOrEqual(400);
+  const home = await pageClient.request.get("/");
+  expect(await home.text()).not.toMatch(/comiss|pb_rule|rate_pct/i);
+});
+
+test("HB5-02 · R-G3-05: reposição do MFA pedida com aal1 e decidida só pelo admin", async () => {
+  const lost = await token(pb);
+  expect((await rpc(lost, "pt_my_prospects", {})).status).toBeGreaterThanOrEqual(400);
+  expect(
+    (
+      await rpc(lost, "pb_request_mfa_recovery", {
+        p_reason: "Telemóvel perdido (E2E)",
+      })
+    ).status,
+  ).toBe(200);
+  const comToken = await aal2(com);
+  expect(
+    (await rpc(comToken, "pb_admin_mfa_recoveries", { p_only_open: true })).status,
+  ).toBeGreaterThanOrEqual(400);
+  const taToken = await aal2(ta);
+  const pending = (await rpc(taToken, "pb_admin_mfa_recoveries", { p_only_open: true })).body as {
+    id: string;
+    partner_id: string;
+  }[];
+  const recovery = pending.find((r) => r.partner_id === state.partnerB);
+  expect(recovery).toBeTruthy();
+  const fromCom = await rpc(comToken, "pb_admin_decide_mfa_recovery", {
+    p_id: recovery?.id,
+    p_approve: true,
+    p_reason: "Sem papel admin",
+  });
+  expect(fromCom.status).toBeGreaterThanOrEqual(400);
+  // Recusa pelo admin: o factor mantém-se (a execução da reposição está validada localmente).
+  expect(
+    (
+      await rpc(taToken, "pb_admin_decide_mfa_recovery", {
+        p_id: recovery?.id,
+        p_approve: false,
+        p_reason: "Pedido sintético recusado (E2E)",
+      })
+    ).status,
+  ).toBe(200);
+  expect((await rpc(await aal2(pb), "pt_my_prospects", {})).status).toBe(200);
+});
+
 test("H3-06 · PP08: cessação revoga o acesso de imediato e preserva o histórico", async () => {
   await open(comPage, `/interno/parceiros/${state.partnerA}`);
   await comPage.locator("#pt-estado-parceiro-to").selectOption("cessado");
@@ -402,7 +573,7 @@ test("H3-06 · PP08: cessação revoga o acesso de imediato e preserva o histór
   await open(pageA, "/parceiro/carteira");
   await expect(pageA.getByTestId("pt-sem-acesso")).toBeVisible();
   const after = await rpc(await token(pa), "pt_register_prospect", {
-    p_company_name: `Após cessação G3H ${RUN}`,
+    p_company_name: `Após cessação ${TAG} ${RUN}`,
     p_country: "AO",
     p_tax_id: null,
   });
@@ -417,6 +588,10 @@ test("H3-06 · PP08: cessação revoga o acesso de imediato e preserva o histór
   expect(detail.partner_role_active).toBe(false);
   const kept = await rpc(comToken, "pt_proposal", { p_id: state.proposal });
   expect(kept.status).toBe(200);
+  const history = (await rpc(comToken, "pb_admin_commissions", { p_status: null })).body as {
+    partner_id: string;
+  }[];
+  expect(history.some((c) => c.partner_id === state.partnerA)).toBe(true);
 });
 
 test("H3-07 · R-G3-01 e regressão G1/G2: equipas só pelo admin; portal e suporte; Production isolada", async () => {
@@ -447,6 +622,7 @@ test("H3-07 · R-G3-01 e regressão G1/G2: equipas só pelo admin; portal e supo
     "/cliente/suporte",
     "/interno",
     "/parceiro",
+    "/parceiro/comissoes",
     "/interno/parceiros",
   ]) {
     const prod = await fetch(`${PRODUCTION}${path}`, { redirect: "manual" });
