@@ -166,7 +166,39 @@ export type PortalErrorReason =
   | "team_has_members"
   | "team_has_assignments"
   | "team_in_use"
-  | "team_has_open_tickets";
+  | "team_has_open_tickets"
+  // Partner Portal avançado (M8 / KG-B05) e R-G3-05
+  | "reason_length"
+  | "invalid_answers"
+  | "invalid_audience"
+  | "invalid_correct_index"
+  | "invalid_date"
+  | "invalid_notes"
+  | "invalid_options"
+  | "invalid_pass_pct"
+  | "invalid_prompt"
+  | "invalid_rate"
+  | "invalid_scope"
+  | "invalid_summary"
+  | "invalid_url"
+  | "invalid_material_kind"
+  | "invalid_env_code"
+  | "invalid_env_name"
+  | "invalid_tier_min"
+  | "segregation_required"
+  | "already_open"
+  | "draft_exists"
+  | "duplicate_rule"
+  | "course_without_questions"
+  | "environment_not_eligible"
+  | "invalid_transition"
+  | "material_locked"
+  | "no_account"
+  | "no_rule_set"
+  | "opportunity_not_eligible"
+  | "rule_set_empty"
+  | "rule_set_locked"
+  | "too_many_open_demos";
 
 export type PortalError = {
   readonly kind: PortalErrorKind;
@@ -1044,6 +1076,199 @@ const REASONS: Readonly<
     message: v(
       "A equipa ainda tem pedidos de suporte em aberto.",
       "A equipe ainda tem chamados de suporte em aberto.",
+    ),
+  },
+  reason_length: {
+    code: "22023",
+    message: v(
+      "O motivo deve ter entre 3 e 500 caracteres.",
+      "O motivo deve ter entre 3 e 500 caracteres.",
+    ),
+  },
+  invalid_answers: {
+    code: "22023",
+    message: v("Responda a todas as perguntas.", "Responda a todas as perguntas."),
+  },
+  invalid_audience: {
+    code: "22023",
+    message: v("Escolha o perfil de parceiro.", "Escolha o perfil de parceiro."),
+  },
+  invalid_correct_index: {
+    code: "22023",
+    message: v("Indique qual das opções é a correcta.", "Indique qual das opções é a correta."),
+  },
+  invalid_date: {
+    code: "22023",
+    message: v("Indique uma data futura (até um ano).", "Informe uma data futura (até um ano)."),
+  },
+  invalid_notes: {
+    code: "22023",
+    message: v(
+      "As notas devem ter entre 3 e 500 caracteres.",
+      "As notas devem ter entre 3 e 500 caracteres.",
+    ),
+  },
+  invalid_options: {
+    code: "22023",
+    message: v(
+      "Indique entre 2 e 6 opções, cada uma com 1 a 200 caracteres.",
+      "Informe entre 2 e 6 opções, cada uma com 1 a 200 caracteres.",
+    ),
+  },
+  invalid_pass_pct: {
+    code: "22023",
+    message: v(
+      "Nos cursos, indique a nota mínima (1–100 %); nos materiais, deixe em branco.",
+      "Nos cursos, informe a nota mínima (1–100 %); nos materiais, deixe em branco.",
+    ),
+  },
+  invalid_prompt: {
+    code: "22023",
+    message: v(
+      "A pergunta deve ter entre 3 e 500 caracteres.",
+      "A pergunta deve ter entre 3 e 500 caracteres.",
+    ),
+  },
+  invalid_rate: {
+    code: "22023",
+    message: v(
+      "A taxa deve ser superior a 0 e no máximo 100 %.",
+      "A taxa deve ser maior que 0 e no máximo 100 %.",
+    ),
+  },
+  invalid_scope: {
+    code: "22023",
+    message: v(
+      "Indique o produto ou o serviço, não ambos.",
+      "Informe o produto ou o serviço, não ambos.",
+    ),
+  },
+  invalid_summary: {
+    code: "22023",
+    message: v(
+      "O resumo deve ter entre 3 e 1000 caracteres.",
+      "O resumo deve ter entre 3 e 1000 caracteres.",
+    ),
+  },
+  invalid_url: {
+    code: "22023",
+    message: v(
+      "Use uma ligação https externa (sem ficheiros do portal), até 500 caracteres.",
+      "Use um link https externo (sem arquivos do portal), até 500 caracteres.",
+    ),
+  },
+  invalid_material_kind: {
+    code: "22023",
+    message: v("Escolha material ou curso.", "Escolha material ou curso."),
+  },
+  invalid_env_code: {
+    code: "22023",
+    message: v(
+      "O código deve começar por uma letra e usar só minúsculas, números, - ou _ (3–40).",
+      "O código deve começar com uma letra e usar só minúsculas, números, - ou _ (3–40).",
+    ),
+  },
+  invalid_env_name: {
+    code: "22023",
+    message: v(
+      "O nome deve ter entre 3 e 120 caracteres.",
+      "O nome deve ter entre 3 e 120 caracteres.",
+    ),
+  },
+  invalid_tier_min: {
+    code: "22023",
+    message: v(
+      "O escalão mínimo deve ser um valor igual ou superior a 0.",
+      "A faixa mínima deve ser um valor igual ou maior que 0.",
+    ),
+  },
+  segregation_required: {
+    code: "PT422",
+    message: v(
+      "Quem preparou não pode aprovar: é necessária outra pessoa.",
+      "Quem preparou não pode aprovar: é necessária outra pessoa.",
+    ),
+  },
+  already_open: {
+    code: "PT409",
+    message: v("Já existe um pedido em aberto.", "Já existe uma solicitação em aberto."),
+  },
+  draft_exists: {
+    code: "PT409",
+    message: v("Já existe um rascunho para esta moeda.", "Já existe um rascunho para esta moeda."),
+  },
+  duplicate_rule: {
+    code: "PT409",
+    message: v(
+      "Já existe uma regra com este âmbito e escalão.",
+      "Já existe uma regra com este escopo e faixa.",
+    ),
+  },
+  course_without_questions: {
+    code: "PT422",
+    message: v(
+      "Acrescente pelo menos uma pergunta antes de aprovar o curso.",
+      "Adicione pelo menos uma pergunta antes de aprovar o curso.",
+    ),
+  },
+  environment_not_eligible: {
+    code: "PT422",
+    message: v(
+      "O ambiente não está activo, não é sintético ou não corresponde ao produto.",
+      "O ambiente não está ativo, não é sintético ou não corresponde ao produto.",
+    ),
+  },
+  invalid_transition: {
+    code: "PT422",
+    message: v(
+      "Esta mudança de estado não é permitida.",
+      "Esta mudança de status não é permitida.",
+    ),
+  },
+  material_locked: {
+    code: "PT422",
+    message: v(
+      "O material já foi aprovado ou retirado e não pode ser alterado.",
+      "O material já foi aprovado ou retirado e não pode ser alterado.",
+    ),
+  },
+  no_account: {
+    code: "PT422",
+    message: v(
+      "Não tem uma organização de que seja titular para abrir pedidos de suporte.",
+      "Você não tem uma organização da qual seja titular para abrir chamados.",
+    ),
+  },
+  no_rule_set: {
+    code: "PT422",
+    message: v(
+      "Não há regras de comissão aprovadas para esta moeda.",
+      "Não há regras de comissão aprovadas para esta moeda.",
+    ),
+  },
+  opportunity_not_eligible: {
+    code: "PT422",
+    message: v(
+      "A oportunidade não está aberta ou é de outro produto.",
+      "A oportunidade não está aberta ou é de outro produto.",
+    ),
+  },
+  rule_set_empty: {
+    code: "PT422",
+    message: v(
+      "Acrescente pelo menos uma regra antes de aprovar.",
+      "Adicione pelo menos uma regra antes de aprovar.",
+    ),
+  },
+  rule_set_locked: {
+    code: "PT422",
+    message: v("Só os rascunhos podem ser alterados.", "Só os rascunhos podem ser alterados."),
+  },
+  too_many_open_demos: {
+    code: "PT429",
+    message: v(
+      "Atingiu o limite de demonstrações em aberto.",
+      "Você atingiu o limite de demonstrações em aberto.",
     ),
   },
 };

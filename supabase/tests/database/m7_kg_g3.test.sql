@@ -18,9 +18,9 @@ set local search_path = extensions, public, pg_catalog;
 \set c_c1a1  '{"sub":"70000000-0000-4000-8000-0000000000c1","role":"authenticated","aal":"aal1","email":"g3-c1@example.test"}'
 \set c_c2    '{"sub":"70000000-0000-4000-8000-0000000000c2","role":"authenticated","aal":"aal2","email":"g3-c2@example.test"}'
 \set c_op    '{"sub":"70000000-0000-4000-8000-0000000000e1","role":"authenticated","aal":"aal2","email":"g3-op@example.test"}'
-\set c_pa    '{"sub":"70000000-0000-4000-8000-0000000000a1","role":"authenticated","aal":"aal1","email":"g3-pa@example.test"}'
-\set c_pb    '{"sub":"70000000-0000-4000-8000-0000000000b1","role":"authenticated","aal":"aal1","email":"g3-pb@example.test"}'
-\set c_pc    '{"sub":"70000000-0000-4000-8000-0000000000d1","role":"authenticated","aal":"aal1","email":"g3-pc@example.test"}'
+\set c_pa    '{"sub":"70000000-0000-4000-8000-0000000000a1","role":"authenticated","aal":"aal2","email":"g3-pa@example.test"}'
+\set c_pb    '{"sub":"70000000-0000-4000-8000-0000000000b1","role":"authenticated","aal":"aal2","email":"g3-pb@example.test"}'
+\set c_pc    '{"sub":"70000000-0000-4000-8000-0000000000d1","role":"authenticated","aal":"aal2","email":"g3-pc@example.test"}'
 \set c_cl    '{"sub":"70000000-0000-4000-8000-0000000000f1","role":"authenticated","aal":"aal1","email":"g3-cl@example.test"}'
 
 select plan(139);

@@ -9,7 +9,6 @@ import { sdProductLabels } from "@/content/support";
 import { partner } from "@/content/partner";
 import { portalAuth } from "@/content/portal-auth";
 import { PT_PRODUCTS } from "@/domain/portal/partner";
-import { requireClient } from "@/lib/portal/dal";
 import { listMyOpportunities, listMyProspects } from "@/services/portal/partner";
 
 import { ActionForm } from "../../cliente/_components/action-form";
@@ -26,6 +25,7 @@ import {
   when,
 } from "../_components/partner-parts";
 import { opportunityPath } from "../_lib/paths";
+import { requirePartnerSession } from "../_lib/partner-gate";
 
 export const metadata: Metadata = { title: t(partner.opportunities.title) };
 
@@ -46,7 +46,7 @@ export default function OpportunitiesPage() {
 
 async function Opportunities() {
   if (!isPortalEnabled()) notFound();
-  await requireClient();
+  await requirePartnerSession();
   const [opportunities, prospects] = await Promise.all([listMyOpportunities(), listMyProspects()]);
   const o = partner.opportunities;
   const c = partner.common;

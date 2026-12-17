@@ -8,7 +8,6 @@ import { isPortalEnabled } from "@/config/portal";
 import { partner, ptCountryLabels, ptStageLabels } from "@/content/partner";
 import { portalAuth } from "@/content/portal-auth";
 import { sdProductLabels } from "@/content/support";
-import { requireClient } from "@/lib/portal/dal";
 import { getOpportunity } from "@/services/portal/partner";
 
 import { ActionForm } from "../../../cliente/_components/action-form";
@@ -26,6 +25,7 @@ import {
   when,
 } from "../../_components/partner-parts";
 import { partnerPaths, proposalPath } from "../../_lib/paths";
+import { requirePartnerSession } from "../../_lib/partner-gate";
 
 export const metadata: Metadata = { title: t(partner.opportunities.detailTitle) };
 
@@ -55,7 +55,7 @@ export default function OpportunityPage({ params }: { params: Params }) {
 
 async function Opportunity({ params }: { params: Params }) {
   if (!isPortalEnabled()) notFound();
-  await requireClient();
+  await requirePartnerSession();
   const { id } = await params;
   const result = await getOpportunity(id);
   const o = partner.opportunities;

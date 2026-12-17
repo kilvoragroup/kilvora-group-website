@@ -23,7 +23,7 @@ import {
   transitionAction,
   verifyTotpAction,
 } from "../actions";
-import { MFA_IDLE } from "../_lib/mfa-state";
+import { MFA_IDLE, type MfaState } from "../_lib/mfa-state";
 
 /**
  * Formulários da consola interna (A4). Validação e autorização no servidor (Server Actions →
@@ -167,8 +167,14 @@ export function TransitionForm({
 export function MfaPanel({
   verifiedFactorId,
   text,
+  actions,
 }: {
   verifiedFactorId: string | null;
+  /** Acções próprias (p. ex. parceiro, R-G3-05); por omissão, as da consola (A4). */
+  actions?: {
+    start: () => Promise<MfaState>;
+    verify: (previous: MfaState, formData: FormData) => Promise<MfaState>;
+  };
   text: {
     enrollTitle: string;
     enrollIntro: string;
@@ -181,8 +187,14 @@ export function MfaPanel({
     sending: string;
   };
 }) {
-  const [enrollState, startAction, starting] = useActionState(startEnrollmentAction, MFA_IDLE);
-  const [verifyState, verifyAction, verifying] = useActionState(verifyTotpAction, MFA_IDLE);
+  const [enrollState, startAction, starting] = useActionState(
+    actions?.start ?? startEnrollmentAction,
+    MFA_IDLE,
+  );
+  const [verifyState, verifyAction, verifying] = useActionState(
+    actions?.verify ?? verifyTotpAction,
+    MFA_IDLE,
+  );
   // A inscrição (QR e chave) mantém-se enquanto o código não for aceite.
   const enrolling = enrollState.status === "enrolling" ? enrollState : null;
   const factorId = verifiedFactorId ?? enrolling?.factorId ?? null;

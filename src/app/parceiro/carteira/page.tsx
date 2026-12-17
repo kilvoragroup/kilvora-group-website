@@ -8,7 +8,6 @@ import { isPortalEnabled } from "@/config/portal";
 import { partner, ptCountryLabels } from "@/content/partner";
 import { portalAuth } from "@/content/portal-auth";
 import { PT_COUNTRIES } from "@/domain/portal/partner";
-import { requireClient } from "@/lib/portal/dal";
 import { listMyProspects } from "@/services/portal/partner";
 
 import { ActionForm } from "../../cliente/_components/action-form";
@@ -17,6 +16,7 @@ import { t } from "../../cliente/_lib/text";
 import { registerProspectAction } from "../actions";
 import { InactiveNotice, PartnerShell, card, label, when } from "../_components/partner-parts";
 import { partnerPaths } from "../_lib/paths";
+import { requirePartnerSession } from "../_lib/partner-gate";
 
 export const metadata: Metadata = { title: t(partner.portfolio.title) };
 
@@ -38,7 +38,7 @@ export default function PortfolioPage() {
 
 async function Portfolio() {
   if (!isPortalEnabled()) notFound();
-  await requireClient();
+  await requirePartnerSession();
   const result = await listMyProspects();
   const p = partner.portfolio;
   const c = partner.common;

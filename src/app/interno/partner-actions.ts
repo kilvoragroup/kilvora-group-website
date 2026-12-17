@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { clientRoutes } from "@/config/navigation";
 import { site } from "@/config/site";
 import { partner } from "@/content/partner";
+import { partnerB05 } from "@/content/partner-b05";
 import { portalClient } from "@/content/portal-client";
 import { type LocalizedText, resolve } from "@/content/types";
 import { mapPortalError } from "@/domain/portal/errors";
@@ -25,6 +26,25 @@ import {
   setPartnerStatus,
   setTeamActive,
 } from "@/services/portal/partner-admin";
+import {
+  addQuizQuestion,
+  addRuleLine,
+  approveCommission,
+  approveMaterial,
+  approveRuleSet,
+  calculateCommission,
+  completeDemo,
+  createMaterial,
+  createRuleSet,
+  decideMfaRecovery,
+  refuseDemo,
+  removeRuleLine,
+  retireMaterial,
+  revokePartnerMfa,
+  scheduleDemo,
+  upsertDemoEnv,
+  voidCommission,
+} from "@/services/portal/partner-b05";
 
 import type { PortalFormState } from "../cliente/_lib/portal-form-state";
 
@@ -152,4 +172,109 @@ export async function setTeamActiveAction(_p: PortalFormState, formData: FormDat
   return run(formData, ["teamId", "active", "reason"], setTeamActive, partner.teams.saved, [
     "admin",
   ]);
+}
+
+// ---------------------------------------------------------------------------------------------
+// KG-B05 (PP05–PP07) e R-G3-05. A base exige o papel comercial (ou admin) com aal2, aplica a
+// segregação preparação/aprovação e audita. MFA de parceiros e ambientes de demonstração: só ADMIN.
+// ---------------------------------------------------------------------------------------------
+
+const b5 = partnerB05.admin;
+
+export async function decideMfaRecoveryAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id", "decision", "reason"], decideMfaRecovery, b5.mfa.decided, ["admin"]);
+}
+
+export async function revokePartnerMfaAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["partnerId", "reason"], revokePartnerMfa, b5.mfa.revoked, ["admin"]);
+}
+
+export async function createRuleSetAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["currency", "notes"], createRuleSet, b5.commissions.created);
+}
+
+export async function addRuleLineAction(_p: PortalFormState, formData: FormData) {
+  return run(
+    formData,
+    ["id", "product", "serviceCode", "tierMin", "ratePct"],
+    addRuleLine,
+    b5.commissions.lineAdded,
+  );
+}
+
+export async function removeRuleLineAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id"], removeRuleLine, b5.commissions.lineRemoved);
+}
+
+export async function approveRuleSetAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id", "reason"], approveRuleSet, b5.commissions.approved);
+}
+
+export async function calculateCommissionAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id", "version"], calculateCommission, b5.commissions.calculated);
+}
+
+export async function approveCommissionAction(_p: PortalFormState, formData: FormData) {
+  return run(
+    formData,
+    ["id", "reason", "version"],
+    approveCommission,
+    b5.commissions.commissionApproved,
+  );
+}
+
+export async function voidCommissionAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id", "reason", "version"], voidCommission, b5.commissions.voided);
+}
+
+export async function createMaterialAction(
+  _p: PortalFormState,
+  formData: FormData,
+): Promise<PortalFormState> {
+  const products = formData.getAll("products").filter((x): x is string => typeof x === "string");
+  return run(
+    formData,
+    ["kind", "title", "summary", "url", "audience", "passPct"],
+    (sent) => createMaterial(sent, products),
+    b5.library.created,
+  );
+}
+
+export async function addQuizQuestionAction(_p: PortalFormState, formData: FormData) {
+  return run(
+    formData,
+    ["id", "prompt", "options", "correct"],
+    addQuizQuestion,
+    b5.library.questionAdded,
+  );
+}
+
+export async function approveMaterialAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id", "version"], approveMaterial, b5.library.approved);
+}
+
+export async function retireMaterialAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id", "reason", "version"], retireMaterial, b5.library.retired);
+}
+
+export async function upsertDemoEnvAction(_p: PortalFormState, formData: FormData) {
+  return run(
+    formData,
+    ["code", "name", "product", "url", "active"],
+    upsertDemoEnv,
+    b5.demos.envSaved,
+    ["admin"],
+  );
+}
+
+export async function scheduleDemoAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id", "envId", "scheduledAt", "version"], scheduleDemo, b5.demos.scheduled);
+}
+
+export async function refuseDemoAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id", "reason", "version"], refuseDemo, b5.demos.refused);
+}
+
+export async function completeDemoAction(_p: PortalFormState, formData: FormData) {
+  return run(formData, ["id", "version"], completeDemo, b5.demos.completed);
 }

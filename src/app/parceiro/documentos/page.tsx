@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { FormMessage } from "@/components/form-message";
 import { isPortalEnabled } from "@/config/portal";
 import { partner, ptAgreementKindLabels } from "@/content/partner";
-import { requireClient } from "@/lib/portal/dal";
 import { listMyAgreements } from "@/services/portal/partner";
 
 import { Loading } from "../../cliente/_components/auth-shell";
@@ -18,6 +17,7 @@ import {
   card,
   when,
 } from "../_components/partner-parts";
+import { requirePartnerSession } from "../_lib/partner-gate";
 
 export const metadata: Metadata = { title: t(partner.agreements.title) };
 
@@ -38,7 +38,7 @@ export default function AgreementsPage() {
 
 async function Agreements() {
   if (!isPortalEnabled()) notFound();
-  await requireClient();
+  await requirePartnerSession();
   const result = await listMyAgreements();
   const a = partner.agreements;
   const c = partner.common;
