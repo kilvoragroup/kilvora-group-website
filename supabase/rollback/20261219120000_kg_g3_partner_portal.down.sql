@@ -14,8 +14,8 @@
 --   Ficam como registo inerte (dados de tabelas da M5, nunca apagados): atribuições do papel
 --   `partner` em private.role_assignments e o estado `active` das equipas alterado pela RPC.
 --
--- Execução (SÓ instâncias locais isoladas; o alojado exige variante própria …hosted.down.sql,
--- a preparar e ensaiar no portão de homologação G3.H):
+-- Execução (SÓ instâncias locais isoladas; no alojado usar a variante …hosted.down.sql,
+-- ensaiada no G3.H numa cópia restaurada do alojado):
 --   docker exec -i <contentor_db> psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 -q < este_ficheiro
 -- Transacção única, sem CASCADE nem IF EXISTS: qualquer divergência aborta sem efeitos.
 -- =============================================================================

@@ -1,6 +1,6 @@
 # KILVORA PARTNER PORTAL — G3 (KG-B04: PP01–PP04 e PP08) e R-G3-01
 
-**Estado:** G3.INT — implementado e validado **localmente** em instâncias Supabase descartáveis e isoladas (pgTAP `kilvora_e2e_m4` sem arranque D13; E2E `kilvora_e2e_m4h`; GraphQL `kilvora_e2e_gql` em ROLLBACK), só com dados sintéticos, e integrado em `main` por PR squash com deploy automático bloqueado (`vercel.json`: `"main": false`). **Sem deploy nem migração alojada da M7.** A homologação alojada (G3.H) exige autorização própria.
+**Estado:** G3.H encerrado (2026-12-17) — validado localmente (G3/G3.INT) e homologado no Supabase de homologação `kxuxsmsqlbjpiccugquq` com a M7 e na Preview `homologacao` (`3001b16`), só com dados sintéticos; integração documental pelo G3.H.INT (`chore/g3h-int`, deploy automático bloqueado). Production intocada (`"main": false`). **Partner Portal sem piloto nem publicação** até R-G3-05 (MFA de parceiro) e preçário real (§7).
 **Base:** `main` em `a97c033` (G1, G2 e G2.H encerrados).
 **Fontes:** `Docs/KILVORA_Ecossistema_Plano_Director_v3.docx` (KG-B04 — Partner Portal núcleo: PP01–PP04 e PP08; rota reservada `/parceiro`; testes de conflito de carteira, transições, acesso cruzado e revogação) e §8 de [`kg-g2-service-desk.md`](kg-g2-service-desk.md) (R-G3-01…04).
 **Fontes de verdade técnicas:** [`supabase/migrations/20261219120000_kg_g3_partner_portal.sql`](../../supabase/migrations/20261219120000_kg_g3_partner_portal.sql) (M7), [`supabase/rollback/20261219120000_kg_g3_partner_portal.down.sql`](../../supabase/rollback/20261219120000_kg_g3_partner_portal.down.sql) e [`supabase/tests/database/m7_kg_g3.test.sql`](../../supabase/tests/database/m7_kg_g3.test.sql). Se este documento divergir delas, prevalecem a migração e os testes.
@@ -9,10 +9,12 @@
 
 ### 1.1 DP-G3-01…39
 
-| ID                  | Estado                                                       |
-| ------------------- | ------------------------------------------------------------ |
-| DP-G3-01 … DP-G3-25 | Aprovadas pelo titular (G3); texto original por fornecer     |
-| DP-G3-26 … DP-G3-39 | Aprovadas pelo titular (G3.INT); texto original por fornecer |
+| ID                  | Estado                                                                      |
+| ------------------- | --------------------------------------------------------------------------- |
+| DP-G3-01 … DP-G3-25 | Aprovadas pelo titular (G3); texto original por fornecer                    |
+| DP-G3-26 … DP-G3-39 | Aprovadas pelo titular (G3.INT); texto original por fornecer                |
+| DP-G3-40 … DP-G3-58 | Aprovadas pelo titular (G3.H); texto original por fornecer                  |
+| DP-G3-59 … DP-G3-70 | Aprovadas pelo titular (G3.H.FINAL e G3.H.INT); texto original por fornecer |
 
 Os textos individuais **não foram fornecidos** e não existem no repositório nem em `Docs/`. Não lhes é atribuído conteúdo nem correspondência com as escolhas da §1.2. **Pendência documental:** juntar os textos originais a este documento; se algum divergir da implementação, prevalece o texto original e a implementação é revista no G3.INT.
 
@@ -105,14 +107,14 @@ Nota GraphQL: o `pg_graphql` exige todos os argumentos sem valor por omissão (p
 
 ## 5. Limitações declaradas
 
-1. **DP-G3-01…39 sem texto:** registadas como aprovadas; a correspondência com a implementação fica por confirmar (§1.1).
+1. **DP-G3-01…70 sem texto:** registadas como aprovadas; a correspondência com a implementação fica por confirmar (§1.1).
 2. **MFA de parceiro (R-G3-05, obrigatório antes do piloto):** hoje os parceiros usam `aal1` (como clientes). Nenhum piloto nem publicação do Partner Portal sem exigir TOTP (`aal2`) a parceiros activos nas RPCs `pt_*` de parceiro e na interface `/parceiro/*`, com testes pgTAP, E2E e GraphQL correspondentes.
 3. **Anexos bloqueados:** NDA e contratos só como metadados; sem Storage nem upload (R-G3-02).
 4. **Sem notificações de parceiro:** estados e decisões vêem-se no portal; sem e-mail, push ou WhatsApp.
-5. **Preçário sem fonte homologada:** valores publicados pelo pessoal comercial; nenhum preço real foi carregado. Sem descontos, impostos nem condições comerciais (fora do âmbito).
+5. **Preçário sem fonte homologada:** valores publicados pelo pessoal comercial; nenhum preço real foi carregado. Na homologação existe **1 preço sintético** (`hcm_starter`, AOA, publicado pelo E2E do G3.H), sem RPC de retirada: tem de ser substituído por uma versão real antes de qualquer piloto. Sem descontos, impostos nem condições comerciais (fora do âmbito).
 6. **Partilha da conta:** um parceiro é uma conta individual; equipas de parceiro (vários utilizadores por parceiro) não estão no âmbito.
-7. **Reversão:** o `down` local remove todos os objectos M7; atribuições `partner` e estados de equipas alterados ficam como dados inertes. A variante alojada (`…hosted.down.sql`) fica para o G3.H, ensaiada numa cópia restaurada.
-8. **Sem homologação alojada:** E2E local (7/7) e delta GraphQL (24/24) executados no G3.INT; a M7 não foi aplicada no alojado.
+7. **Reversão:** o `down` local remove todos os objectos M7; atribuições `partner` e estados de equipas alterados ficam como dados inertes. A variante alojada (`…hosted.down.sql`) foi ensaiada no G3.H numa cópia restaurada do alojado (não executada no alojado).
+8. **Homologação alojada concluída (G3.H, §7):** M7 aplicada só na homologação; E2E alojado 7/7.
 9. **PP05–PP07** (comissões, biblioteca/formação, demonstração) não implementados (KG-B05).
 
 ## 6. Integração (G3.INT) e caminho para a homologação (G3.H)
@@ -126,3 +128,58 @@ G3.H (autorização própria):
 3. M7 só no Supabase de homologação; Preview `homologacao`; E2E G3 alojado sintético; revogação de actores, chaves e bypass.
 4. Desactivar a equipa sintética do G2.H com `admin_set_team_active` (R-G3-01), já disponível após a M7 alojada.
 5. R-G3-05 (MFA de parceiro) implementado antes de qualquer piloto.
+
+## 7. Homologação alojada (G3.H, 2026-12-17)
+
+Projecto de homologação `kxuxsmsqlbjpiccugquq`. DP-G3-40…58 (G3.H) e DP-G3-59…70 (G3.H.FINAL/G3.H.INT) aprovadas pelo titular; textos por fornecer. Evidências reutilizadas sem repetição: Vitest 856/856, pgTAP 794/794, E2E local 7/7, GraphQL M7 24/24, CI do PR #24, homologações G1/G2 e D13.
+
+### 7.1 Backup, restauro e reversão (bloco A) — PASS
+
+- **Backup pré-M7** (fora do repositório): `C:\Users\FSCS\Kilvora_Backups\website-homologacao\20261217-pre-M7\` (`roles.sql`, `schema.sql`, `data.sql`, `SHA256SUMS` verificados).
+- **Restauro isolado** (`kilvora_g3h_restore`, depois parada): impressão digital idêntica à do alojado (M1–M6; 95/53 funções `public`/`private`, 120 políticas, 10 utilizadores, 1 admin activo).
+- **Ensaio**: M7 → `supabase/rollback/20261219120000_kg_g3_partner_portal.hosted.down.sql` (estado pré-M7 exacto, dados G1/G2 intactos) → M7; segunda execução da reversão recusada pela guarda. **Não executada no alojado.**
+
+### 7.2 Migração e Preview (blocos B e C) — PASS
+
+- `db push`: só `20261219120000` pendente; aplicada. Impressão digital igual à do ensaio (125/72 funções, 154 políticas; dados G1/G2 inalterados).
+- Catálogo só de leitura: 29 RPCs `pt_*`; 10 tabelas com RLS e sem grants de API; 0 definer fora dos `portal_*`, 0 sem `search_path`, 0 `EXECUTE` indevidos; `pg_graphql` ausente.
+- `homologacao`: `56ac7ad` → `3001b16` (fast-forward, sem force). Preview protegida (SSO sem bypass). Production 404 em `/cliente`, `/parceiro`, `/interno/parceiros`.
+
+### 7.3 E2E alojado (bloco D) — 7/7 PASS
+
+Actores `e2e-g3h-*@e2e.example.test`: `ta` (admin de teste, provisionado e promovido pelo admin institucional), `com` (operador + `commercial_admin`, provisionado pelo `ta`), `pa`/`pb` (candidatos a parceiro), `cl` (cliente). Preparação: `e2e-portal-hosted/prepare-staff.ts` (`E2E_HOSTED_PREFIX=g3h`) e `e2e-portal-hosted/g3-admin.ts setup`. Spec `e2e-portal-hosted/g3-partner-portal.spec.ts` (2,2 min):
+
+| Teste | Cobertura                                                                                                                     |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------- |
+| H3-01 | Candidaturas pendentes sem acesso comercial; anexos bloqueados; cliente sem carteira                                          |
+| H3-02 | NDA/contrato como metadados; quem regista não aprova (interface + `self_review_forbidden`); assinatura nunca presumida        |
+| H3-03 | Preço oficial só de leitura; carteira, oportunidade e proposta com a linha ao preço oficial                                   |
+| H3-04 | Conflito sem revelar o detentor; isolamento parceiro/parceiro e parceiro/cliente (interface e API); comercial `aal1` recusado |
+| H3-05 | Conflito mantido com o detentor; proposta aprovada centralmente                                                               |
+| H3-06 | Cessação: acesso retirado de imediato, papel `partner` revogado, histórico e proposta preservados                             |
+| H3-07 | R-G3-01 só pelo admin; regressão G1/G2 (portal, organização, Service Desk); Production 404                                    |
+
+### 7.4 Equipa sintética do G2.H (bloco E) — PASS
+
+`e2e-g2h-mxqf2fye`: dependências confirmadas só em leitura (0 membros, 0 atribuições, 0 serviços, 0 pedidos abertos); desactivada com `admin_set_team_active` pelo `ta` (aal2) com motivo; 1 registo em `team_status_changes` e 1 na auditoria. Encerra a limitação §5.11 do G2.
+
+### 7.5 Limpeza e revogações (bloco F) — PASS
+
+- `g3-admin.ts cleanup`: parceiros sintéticos cessados; `commercial_admin` e `operador` do `com` revogados; `com`, `pa`, `pb`, `cl` suspensos.
+- Sessão 3 (humana): admin do `ta` revogado e `ta` suspenso; chave secreta `g3h_e2e` eliminada; bypass de automação da Vercel revogado.
+- Verificação: chave antiga → 401; Preview com o bypass antigo → 302; único admin activo é o institucional; 5 actores `g3h` suspensos, sem papéis nem atribuições activos; nenhum provisionamento `g3h` pendente. Variáveis temporárias de `.env.local` esvaziadas; fixtures e scripts locais eliminados.
+
+**Resíduo sintético inerte** (sem RPC de eliminação; donos suspensos): 5 utilizadores/perfis `e2e-g3h-*` e as organizações de `pa`, `pb`, `cl`; 2 parceiros cessados com acordos, prospectos, conflito, oportunidade, proposta e histórico; **1 preço sintético** `hcm_starter`/AOA (§5.5); a equipa `e2e-g2h-*` desactivada; registos de auditoria.
+
+### 7.6 Condições permanentes antes de qualquer piloto
+
+1. **R-G3-05 — MFA de parceiro obrigatório** (§5.2).
+2. **Anexos bloqueados** (R-G3-02): NDA e contratos só como metadados.
+3. **Preçário real** publicado, substituindo o preço sintético.
+4. Textos DP-G3-01…70 fornecidos e confrontados com a implementação.
+
+### 7.7 Ficheiros do G3.H (G3.H.INT, branch `chore/g3h-int`, deploy automático bloqueado)
+
+- `supabase/rollback/20261219120000_kg_g3_partner_portal.hosted.down.sql` e nota no cabeçalho do `.down.sql`;
+- `e2e-portal-hosted/g3-admin.ts` e `e2e-portal-hosted/g3-partner-portal.spec.ts`;
+- esta secção, `vercel.json` e a linha de estado em `CLAUDE.md`.
