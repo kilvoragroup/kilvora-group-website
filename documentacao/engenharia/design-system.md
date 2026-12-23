@@ -37,3 +37,7 @@
 
 - **Quando a identidade for aprovada:** alterar apenas os valores `--ds-*` (claro e escuro), a fonte em `layout.tsx`, a marca nominativa e o `icon.svg`. Os componentes não mudam.
 - **Novo token de cor:** declará-lo nos três blocos (claro, escuro do sistema e escuro forçado) e no `@theme inline`. O teste `src/styles/tokens.test.ts` verifica a paridade e o contraste AA.
+
+## UX-PREMIUM (2026-12-23)
+
+Ver `documentacao/engenharia/ux-premium.md`. Acréscimos aos tokens: `--ds-elevated` (superfície elevada, com utilitário `bg-elevated`), sombras `--elevation-sm|md|lg` (`shadow-card`, `shadow-raised`, `shadow-float`, variam com o tema), `--hero-overlay` (véu navy do hero, único para os dois temas) e larguras da barra lateral (`--spacing-sidebar`, `--spacing-sidebar-collapsed`). Tokens que não são cores não usam o prefixo `--ds-` (o teste de tokens exige utilitário de cor para cada `--ds-*`).

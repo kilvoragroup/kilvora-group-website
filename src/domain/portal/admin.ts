@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 import { charLength, pgBtrim, uuidSchema } from "./schemas";
 import type { FieldIssues, Parsed } from "./tickets";

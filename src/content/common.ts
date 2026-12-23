@@ -39,4 +39,47 @@ export const common = {
     ),
     back: "Voltar ao início",
   },
+  theme: {
+    label: "Tema",
+    light: "Claro",
+    dark: "Escuro",
+    system: v("Automático (dispositivo)", "Automático (dispositivo)"),
+  },
+  media: {
+    illustrative: "Imagem ilustrativa",
+    illustrativeHint: v(
+      "Imagem ilustrativa com dados fictícios; não representa funcionalidades homologadas nem disponibilidade comercial.",
+      "Imagem ilustrativa com dados fictícios; não representa funcionalidades homologadas nem disponibilidade comercial.",
+    ),
+  },
+  ecosystem: {
+    eyebrow: "Ecossistema KILVORA",
+    title: v(
+      "Produtos autónomos, uma identidade comum",
+      "Produtos autônomos, uma identidade comum",
+    ),
+    intro: v(
+      "Conheça os produtos e serviços digitais da KILVORA GROUP. As imagens apresentadas são ilustrativas.",
+      "Conheça os produtos e serviços digitais da KILVORA GROUP. As imagens apresentadas são ilustrativas.",
+    ),
+    posName: "Kilvora POS",
+    posNote: v(
+      "Produto do ecossistema KILVORA. Funcionalidades e disponibilidade comercial em validação.",
+      "Produto do ecossistema KILVORA. Funcionalidades e disponibilidade comercial em validação.",
+    ),
+    hcmCaption: "Kilvora HCM — painel executivo",
+    hcmSecondCaption: v(
+      "Kilvora HCM — recrutamento e simulação de cenários",
+      "Kilvora HCM — recrutamento e simulação de cenários",
+    ),
+    posCaption: "Kilvora POS — painel de gestão",
+    posSaleCaption: "Kilvora POS — ponto de venda",
+    discover: "Conhecer o produto",
+    hcmIllustrationsTitle: "O Kilvora HCM em imagens",
+  },
+  workspace: {
+    collapse: "Recolher menu lateral",
+    expand: "Expandir menu lateral",
+    sections: v("Secções", "Seções"),
+  },
 } satisfies Record<string, Text | Record<string, Text>>;

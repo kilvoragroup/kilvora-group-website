@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 import { Constants } from "@/lib/supabase/database.types";
 

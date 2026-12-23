@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * Contrato `integracao-demo-1` — Website KILVORA GROUP → ambiente DEMO do Kilvora HCM.

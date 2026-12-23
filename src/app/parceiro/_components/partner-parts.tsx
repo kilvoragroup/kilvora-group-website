@@ -2,9 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { buttonClasses } from "@/components/button";
-import { Container } from "@/components/container";
+import { WorkspaceShell } from "@/components/workspace-shell";
 import { site } from "@/config/site";
-import { getContent } from "@/content";
 import {
   partner,
   partnerBrand,
@@ -229,7 +228,6 @@ export function PartnerShell({
   intro?: string;
   children: ReactNode;
 }) {
-  const { common } = getContent();
   const nav = partner.nav;
   const links = [
     { href: partnerPaths.home, label: t(nav.home) },
@@ -245,41 +243,23 @@ export function PartnerShell({
     { href: portalPaths.home, label: t(nav.clientArea) },
   ];
   return (
-    <section aria-labelledby="parceiro-titulo" className="py-section">
-      <Container>
-        <nav
-          aria-label={t(nav.label)}
-          className="border-border mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-b pb-4"
-        >
-          <p className="text-primary text-sm font-bold tracking-wide">{partnerBrand}</p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-            {links.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="text-primary underline-offset-4 hover:underline">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <form action={signOutAction} className="ml-auto">
-            <button type="submit" className={buttonClasses("outline", "sm")}>
-              {t(portalClient.nav.signOut)}
-            </button>
-          </form>
-        </nav>
-        <header className="mb-8 max-w-3xl">
-          <h1 id="parceiro-titulo" className="text-heading font-semibold text-balance">
-            {title}
-          </h1>
-          {intro && <p className="text-muted-foreground mt-3 text-pretty">{intro}</p>}
-          {partnerStatus === "provisorio" && (
-            <p className="border-warning bg-warning/15 mt-4 inline-flex rounded-full border px-3 py-1 text-xs font-semibold">
-              {common.inValidation}
-            </p>
-          )}
-        </header>
-        {children}
-      </Container>
-    </section>
+    <WorkspaceShell
+      headingId="parceiro-titulo"
+      brand={partnerBrand}
+      navLabel={t(nav.label)}
+      links={links}
+      title={title}
+      intro={intro}
+      provisional={partnerStatus === "provisorio"}
+      signOut={
+        <form action={signOutAction}>
+          <button type="submit" className={buttonClasses("outline", "sm")}>
+            {t(portalClient.nav.signOut)}
+          </button>
+        </form>
+      }
+    >
+      {children}
+    </WorkspaceShell>
   );
 }

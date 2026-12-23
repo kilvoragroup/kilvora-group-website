@@ -75,11 +75,26 @@ export function Notice({ value }: { value: string | undefined }) {
   );
 }
 
-/** Marcador simples enquanto a parte dependente do pedido carrega. */
+/**
+ * Estado de carregamento (UX-PREMIUM): esqueleto discreto com o mesmo ritmo dos cartões,
+ * anunciado aos leitores de ecrã; sem animação quando o sistema pede movimento reduzido.
+ */
 export function Loading() {
   return (
-    <p role="status" className="text-muted-foreground text-sm">
-      {t(portalAuth.loading)}
-    </p>
+    <div role="status" className="grid gap-4" aria-live="polite">
+      <span className="sr-only">{t(portalAuth.loading)}</span>
+      <div aria-hidden="true" className="grid gap-4 sm:grid-cols-3">
+        {[0, 1, 2].map((key) => (
+          <div
+            key={key}
+            className="border-border bg-elevated h-24 animate-pulse rounded-xl border motion-reduce:animate-none"
+          />
+        ))}
+      </div>
+      <div
+        aria-hidden="true"
+        className="border-border bg-elevated h-40 animate-pulse rounded-xl border motion-reduce:animate-none"
+      />
+    </div>
   );
 }

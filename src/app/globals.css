@@ -42,3 +42,51 @@
     }
   }
 }
+
+@layer components {
+  /* Barra lateral das áreas de trabalho: recolhível em ecrãs largos (estado em <html data-sidebar>). */
+  .ws-collapsed-only {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .ws-sidebar {
+      width: var(--spacing-sidebar);
+      transition: width 150ms ease;
+    }
+    html[data-sidebar="collapsed"] .ws-sidebar {
+      width: var(--spacing-sidebar-collapsed);
+    }
+    html[data-sidebar="collapsed"] .ws-sidebar .ws-label {
+      display: none;
+    }
+    html[data-sidebar="collapsed"] .ws-sidebar .ws-collapsed-only {
+      display: inline-flex;
+    }
+    html[data-sidebar="collapsed"] .ws-sidebar a {
+      justify-content: center;
+      padding-inline: 0;
+    }
+  }
+
+  /* Véu navy sobre imagens de fundo do hero: garante contraste AA do texto (UX-PREMIUM). */
+  .hero-overlay {
+    background-image: var(--hero-overlay);
+  }
+}
+
+/* Áreas de trabalho (portais e consola) têm navegação própria: escondem a navegação pública,
+   o rodapé e o WhatsApp do website (UX-PREMIUM). Fora de camadas para prevalecer sobre os
+   utilitários de visualização (`contents`, `flex`). */
+body:has([data-workspace]) [data-public-only] {
+  display: none;
+}
+
+/* O fundo da área de trabalho estende-se até ao fim da página. */
+html:has([data-workspace]) {
+  background-color: var(--color-surface);
+}
+
+/* Nas áreas de trabalho o selector de tema fica sempre no cabeçalho (não há menu móvel público). */
+body:has([data-workspace]) [data-workspace-visible] {
+  display: inline-flex;
+}

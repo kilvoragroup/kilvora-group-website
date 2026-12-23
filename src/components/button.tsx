@@ -10,10 +10,10 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-  accent: "bg-accent text-accent-foreground hover:bg-accent/90",
+  primary: "bg-primary text-primary-foreground shadow-card hover:bg-primary/90",
+  accent: "bg-accent text-accent-foreground shadow-card hover:bg-accent/90",
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-  outline: "border border-input bg-background text-foreground hover:bg-muted",
+  outline: "border border-input bg-elevated text-foreground hover:bg-muted",
   inverse:
     "border border-inverse-foreground/50 text-inverse-foreground hover:bg-inverse-foreground/10",
   ghost: "text-foreground hover:bg-muted",
