@@ -13,6 +13,7 @@
       "chore/wch-int": false,
       "feat/wc-comercial": false,
       "feat/ux-premium": false,
+      "fix/ux-premium-r1": false,
       "main": false
     }
   }

@@ -5,9 +5,8 @@
  * Nunca acrescentar contactos sem confirmação documental do proprietário.
  *
  * - Email: aprovado em materiais comerciais anteriores (Plano Director §8).
- * - WhatsApp: ainda não aprovado como contacto oficial (Plano Director §8 exige confirmar
- *   titularidade e formatação). O número não é guardado no repositório até à confirmação.
- *   Para activar: preencher `value` com o número confirmado e mudar `status` para "aprovado".
+ * - WhatsApp comercial: aprovado expressamente pelo proprietário em UX-PREMIUM.R1 (2026-12-23).
+ *   Ligação directa `wa.me`, sem API oficial, rastreadores nem mensagens automáticas.
  * - Morada: não confirmada para publicação → não incluída.
  */
 import type { ContentStatus } from "@/content/types";
@@ -25,9 +24,9 @@ export const contacts = {
     source: "Plano Director v1.0 §8; Proposta comercial (p. 17)",
   },
   whatsapp: {
-    value: "",
-    status: "provisorio",
-    source: "Por confirmar pelo proprietário (Plano Director §8)",
+    value: "+55 47 98457-5883",
+    status: "aprovado",
+    source: "Aprovação expressa do proprietário (UX-PREMIUM.R1, 2026-12-23)",
   },
 } as const satisfies Record<string, Contact>;
 

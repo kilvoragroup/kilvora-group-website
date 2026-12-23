@@ -25,7 +25,7 @@ Hero com imagem sob véu navy (contraste AA), secção «Ecossistema KILVORA» (
 
 ## 5. WhatsApp
 
-Botão flutuante modernizado (ligação directa `wa.me`, sem rastreadores). **Pendência:** o número comercial continua `provisorio` em `src/config/contacts.ts`; o botão não aparece até ser confirmado.
+Botão flutuante modernizado (ligação directa `wa.me`, sem rastreadores). Número comercial `+55 47 98457-5883` aprovado expressamente pelo proprietário em UX-PREMIUM.R1 (`src/config/contacts.ts`, `status: "aprovado"`): botão nas páginas públicas, contactos e rodapé; oculto nas áreas de trabalho. Sem API oficial nem mensagens automáticas.
 
 ## 6. Avaliação visual
 
@@ -40,3 +40,10 @@ DP-UXW-26…35 aprovadas (textos por fornecer).
 - **Verificação automática** (135 combinações: 15 páginas públicas e autenticadas × 3 dispositivos × 3 temas): tema efectivo, ausência de deslocamento horizontal, menu visível, ligação activa nas áreas de trabalho, cabeçalho CSP e zero violações — **135/135**.
 - **WhatsApp:** nenhum número configurado (`contacts.ts`: `value` vazio, `provisorio`). Candidato encontrado nos documentos para decisão do proprietário: slide 30 de `Docs/Kilvora_HCM_v31.pptx`. Botão oculto até aprovação.
 - Selecção antes/depois: `e2e-portal-results/visual/comparacao/` (fora do repositório).
+
+## 8. UX-PREMIUM.R1 (2026-12-23) — 404 nas entradas dos portais
+
+- **Causa comprovada (NC-UXW-01/02):** consulta só de leitura às sessões da homologação — a única sessão activa recente era a da conta institucional (`interno`, admin, `aal2`). MY KILVORA e o Partner Portal exigem `kind = 'cliente'` (o parceiro é uma conta individual de cliente aprovada centralmente); `decideClientAccess` devolve `wrong_kind` e a DAL responde com o 404 neutro **por desenho**. Não era ausência de sessão (o `proxy.ts` redirecciona para a entrada), nem configuração da Preview (a consola funcionava), nem regressão de navegação. A orientação do relatório anterior («os portais usam a sua conta institucional») estava errada.
+- **Correcção (só orientação):** `isStaffAtClientEntry` (`src/domain/portal/access.ts`) + `requireClientEntry` (`src/lib/portal/dal.ts`) + `requirePartnerEntry` (`src/app/parceiro/_lib/partner-gate.ts`). Apenas as páginas de entrada `/cliente` e `/parceiro` mostram a uma conta interna **activa** o aviso `StaffAccountNotice` (ligação para a consola, que volta a exigir papel e `aal2`, e «Terminar sessão»). Sem leitura de dados protegidos. Todas as outras páginas e recursos de `/cliente/*` e `/parceiro/*`, contas inactivas e restantes recusas mantêm o 404; RLS, RPCs, MFA e isolamento inalterados.
+- **Evidências locais (`kilvora_e2e_m4h`, actores sintéticos `ux-*`):** percursos 15/15 — visitante (entrada com `next`, `/parceiros` sem condições reservadas, WhatsApp visível), cliente (`/cliente`), candidato (formulário de candidatura em `/parceiro`), parceiro aprovado com TOTP (`/parceiro`, `/parceiro/carteira`, `/cliente`) e administrador interno (`/interno`; aviso em `/cliente` e `/parceiro`; 404 mantido em `/cliente/conta` e `/parceiro/carteira`). Testes unitários de `isStaffAtClientEntry` e do contacto WhatsApp.
+- **Reteste na Preview:** MY KILVORA com uma conta de cliente (`/cliente/criar-conta`); Partner Portal com uma conta de cliente (candidatura) ou de parceiro aprovado com TOTP; a conta institucional usa `/interno`.

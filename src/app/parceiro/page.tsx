@@ -12,6 +12,7 @@ import { getMyPartner } from "@/services/portal/partner";
 
 import { ActionForm } from "../cliente/_components/action-form";
 import { Loading } from "../cliente/_components/auth-shell";
+import { StaffAccountNotice } from "../cliente/_components/staff-account-notice";
 import { t } from "../cliente/_lib/text";
 import { applyPartnerAction } from "./actions";
 import {
@@ -23,7 +24,7 @@ import {
   when,
 } from "./_components/partner-parts";
 import { partnerPaths } from "./_lib/paths";
-import { requirePartnerSession } from "./_lib/partner-gate";
+import { requirePartnerEntry } from "./_lib/partner-gate";
 
 export const metadata: Metadata = { title: t(partner.home.title) };
 
@@ -45,7 +46,7 @@ export default function PartnerHomePage() {
 
 async function PartnerHome() {
   if (!isPortalEnabled()) notFound();
-  await requirePartnerSession();
+  if ((await requirePartnerEntry()) === "staff_account") return <StaffAccountNotice />;
   const result = await getMyPartner();
   const h = partner.home;
   const sending = t(portalAuth.common.sending);

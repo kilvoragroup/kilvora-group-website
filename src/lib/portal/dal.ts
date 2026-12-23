@@ -8,6 +8,7 @@ import {
   type AccessDecision,
   ALL_STAFF_ROLES,
   decideClientAccess,
+  isStaffAtClientEntry,
   decideStaffAccess,
 } from "@/domain/portal/access";
 import {
@@ -138,6 +139,17 @@ function enforce(
  */
 export async function requireClient(returnTo?: string): Promise<Viewer> {
   return enforce(await checkClientAccess(), returnTo);
+}
+
+/**
+ * UX-PREMIUM.R1 — Variante de `requireClient` exclusiva das páginas de ENTRADA (`/cliente`,
+ * `/parceiro`): devolve `"staff_account"` a uma conta interna activa, para a página mostrar a
+ * orientação para a consola. Nenhum dado protegido é lido nesse caso.
+ */
+export async function requireClientEntry(returnTo?: string): Promise<Viewer | "staff_account"> {
+  const result = await checkClientAccess();
+  if (isStaffAtClientEntry(result.viewer, result.decision)) return "staff_account";
+  return enforce(result, returnTo);
 }
 
 /** Caminhos da consola interna (A4). */
