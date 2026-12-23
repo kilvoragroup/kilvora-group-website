@@ -183,3 +183,22 @@ describe("mapPortalError — Partner Portal (M7 / KG-G3)", () => {
     expect(err.reason).toBeNull();
   });
 });
+
+describe("mapPortalError — integração comercial HCM (M9 / WC.INT-HCM)", () => {
+  const M9 = readFileSync(
+    join(process.cwd(), "supabase/migrations/20261223120000_wc_int_hcm_demo.sql"),
+    "utf8",
+  );
+  const raised = [...M9.matchAll(/errcode = '([A-Z0-9]{5})', message = '([a-z_]+)'/g)].map(
+    (m) => [m[1], m[2]] as const,
+  );
+
+  it("traduz todos os motivos das RPCs wc_* com o SQLSTATE certo", () => {
+    const pairs = new Map(raised.map(([code, reason]) => [reason, code]));
+    pairs.delete("not_found_or_forbidden");
+    expect(pairs.size).toBeGreaterThan(15);
+    for (const [reason, code] of pairs) {
+      expect(mapPortalError(pg(code, reason)).reason, `${code}:${reason}`).toBe(reason);
+    }
+  });
+});

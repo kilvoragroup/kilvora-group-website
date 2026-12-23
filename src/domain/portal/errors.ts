@@ -198,7 +198,15 @@ export type PortalErrorReason =
   | "opportunity_not_eligible"
   | "rule_set_empty"
   | "rule_set_locked"
-  | "too_many_open_demos";
+  | "too_many_open_demos"
+  // Integração comercial HCM (M9 / WC.INT-HCM)
+  | "invalid_employees"
+  | "invalid_period"
+  | "invalid_preferred_date"
+  | "invalid_simulation"
+  | "invalid_schedule"
+  | "feedback_not_eligible"
+  | "not_yet_held";
 
 export type PortalError = {
   readonly kind: PortalErrorKind;
@@ -1269,6 +1277,53 @@ const REASONS: Readonly<
     message: v(
       "Atingiu o limite de demonstrações em aberto.",
       "Você atingiu o limite de demonstrações em aberto.",
+    ),
+  },
+  // Integração comercial HCM (M9 / WC.INT-HCM)
+  invalid_employees: {
+    code: "22023",
+    message: v(
+      "Indique o número de colaboradores (1 a 100 000).",
+      "Informe o número de colaboradores (1 a 100 000).",
+    ),
+  },
+  invalid_period: {
+    code: "22023",
+    message: v("Escolha um período preferido.", "Escolha um período preferido."),
+  },
+  invalid_preferred_date: {
+    code: "22023",
+    message: v(
+      "Indique uma data a partir de hoje (até 180 dias).",
+      "Informe uma data a partir de hoje (até 180 dias).",
+    ),
+  },
+  invalid_simulation: {
+    code: "22023",
+    message: v(
+      "A simulação não é válida. Refaça-a e tente novamente.",
+      "A simulação não é válida. Refaça-a e tente novamente.",
+    ),
+  },
+  invalid_schedule: {
+    code: "22023",
+    message: v(
+      "Indique uma data e hora futuras (até 180 dias).",
+      "Informe uma data e hora futuras (até 180 dias).",
+    ),
+  },
+  feedback_not_eligible: {
+    code: "PT422",
+    message: v(
+      "A avaliação só fica disponível depois da demonstração ou do envio da proposta.",
+      "A avaliação só fica disponível depois da demonstração ou do envio da proposta.",
+    ),
+  },
+  not_yet_held: {
+    code: "PT422",
+    message: v(
+      "A demonstração só pode ser marcada como realizada depois da data agendada.",
+      "A demonstração só pode ser marcada como realizada depois da data agendada.",
     ),
   },
 };

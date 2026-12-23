@@ -93,6 +93,18 @@ create function pg_temp.m8_applied()
   select to_regclass('private.pb_commissions') is not null
 $fn$;
 
+-- WC.INT-HCM (M9) aplicada? (DEMO, proposta simulada e avaliação: private.wc_* e RPCs wc_*)
+create function pg_temp.m9_applied()
+  returns boolean language sql stable as $fn$
+  select to_regclass('private.wc_demos') is not null
+$fn$;
+
+create function pg_temp.m9_rpcs()
+  returns text[] language sql immutable as $fn$
+  select array['wc_request_demo', 'wc_request_proposal', 'wc_my_commercial', 'wc_submit_feedback',
+               'wc_admin_demos', 'wc_admin_commercial', 'wc_admin_set_demo', 'wc_admin_feedback_summary']
+$fn$;
+
 create function pg_temp.m8_rpcs()
   returns text[] language sql immutable as $fn$
   select array['pb_mfa_status', 'pb_request_mfa_recovery', 'pb_my_commissions', 'pb_my_commission_terms', 'pb_my_library', 'pb_training',
@@ -224,8 +236,9 @@ select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.p
           else array[]::text[] end
   || case when pg_temp.m8_applied()
           then pg_temp.m8_rpcs() || array['pb_require_admin', 'pb_reason', 'pb_commission_compute', 'pb_visible_course']
-          else array[]::text[] end,
-  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4; + 32 RPCs G1 e require_client com a M5; + 48 RPCs sd_* e 10 funções internas com a M6; + 30 RPCs e 8 funções internas com a M7; + 37 RPCs pb_* e 4 funções internas com a M8)');
+          else array[]::text[] end
+  || case when pg_temp.m9_applied() then pg_temp.m9_rpcs() || array['wc_add_event', 'wc_reason'] else array[]::text[] end,
+  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4; + 32 RPCs G1 e require_client com a M5; + 48 RPCs sd_* e 10 funções internas com a M6; + 30 RPCs e 8 funções internas com a M7; + 37 RPCs pb_* e 4 funções internas com a M8; + 8 RPCs wc_* e 2 funções internas com a M9)');
 
 select is_empty($$
   select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -260,8 +273,9 @@ $$, array['jwt_claims', 'jwt_sub', 'jwt_aal', 'jwt_role',
   || case when pg_temp.m5_applied() then pg_temp.m5_rpcs() || array['jwt_email', 'has_role', 'can_view_account_ticket'] else array[]::text[] end
   || case when pg_temp.m6_applied() then pg_temp.m6_rpcs() else array[]::text[] end
   || case when pg_temp.m7_applied() then pg_temp.m7_rpcs() else array[]::text[] end
-  || case when pg_temp.m8_applied() then pg_temp.m8_rpcs() else array[]::text[] end,
-  'C10: authenticated executa exactamente as funções aprovadas (+ RPCs G1, jwt_email, has_role e can_view_account_ticket com a M5; + 48 RPCs sd_* com a M6; + 30 RPCs com a M7; + 37 RPCs pb_* com a M8)');
+  || case when pg_temp.m8_applied() then pg_temp.m8_rpcs() else array[]::text[] end
+  || case when pg_temp.m9_applied() then pg_temp.m9_rpcs() else array[]::text[] end,
+  'C10: authenticated executa exactamente as funções aprovadas (+ RPCs G1, jwt_email, has_role e can_view_account_ticket com a M5; + 48 RPCs sd_* com a M6; + 30 RPCs com a M7; + 37 RPCs pb_* com a M8; + 8 RPCs wc_* com a M9)');
 
 select is_empty($$
   select p.proname::text from pg_proc p

@@ -64,3 +64,6 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Imagens comerciais pendentes de autorização de uso (nunca publicar sem autorização)
+/assets-pendentes/

@@ -35,10 +35,14 @@ export function isPublic(contact: Contact): boolean {
   return contact.status === "aprovado";
 }
 
-/** Link `mailto:` com assunto opcional. */
-export function mailtoHref(subject?: string): string {
+/** Link `mailto:` com assunto e corpo opcionais. */
+export function mailtoHref(subject?: string, body?: string): string {
   const base = `mailto:${contacts.email.value}`;
-  return subject ? `${base}?subject=${encodeURIComponent(subject)}` : base;
+  const params = [
+    subject ? `subject=${encodeURIComponent(subject)}` : null,
+    body ? `body=${encodeURIComponent(body)}` : null,
+  ].filter(Boolean);
+  return params.length > 0 ? `${base}?${params.join("&")}` : base;
 }
 
 /** Link directo `wa.me` (sem API, sem mensagens automáticas). */

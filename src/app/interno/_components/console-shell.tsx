@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { buttonClasses } from "@/components/button";
 import { Container } from "@/components/container";
 import { getContent } from "@/content";
+import { commercialHcm } from "@/content/commercial-hcm";
 import { partner } from "@/content/partner";
 import { portalStaff, portalStaffStatus } from "@/content/portal-staff";
 import { support } from "@/content/support";
@@ -12,7 +13,7 @@ import { consolePaths } from "@/lib/portal/dal";
 import { signOutAction } from "../../cliente/actions";
 import { t } from "../../cliente/_lib/text";
 import { partnerAdminPaths } from "../../parceiro/_lib/paths";
-import { supportPaths } from "../_lib/paths";
+import { commercialPaths, supportPaths } from "../_lib/paths";
 
 /**
  * Enquadramento da consola interna (A4). Componente de servidor SEM leitura de sessão: cada
@@ -61,6 +62,14 @@ export function ConsoleShell({
               className="text-primary text-sm font-semibold underline-offset-4 hover:underline"
             >
               {t(partner.admin.nav)}
+            </Link>
+          )}
+          {nav && (
+            <Link
+              href={commercialPaths.home}
+              className="text-primary text-sm font-semibold underline-offset-4 hover:underline"
+            >
+              {t(commercialHcm.console.nav)}
             </Link>
           )}
           {/* Saída só por POST (Server Action da A2). */}

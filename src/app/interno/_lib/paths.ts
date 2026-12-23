@@ -13,3 +13,10 @@ export const supportPaths = {
 export function staffSupportPath(id: string): string {
   return `/interno/suporte/${encodeURIComponent(id)}`;
 }
+
+/** Consola comercial Kilvora HCM (WC.INT-HCM): DEMO, propostas com simulação e avaliações. */
+export const commercialPaths = { home: "/interno/comercial" } as const;
+
+export function commercialDetailPath(ticketId: string): string {
+  return `/interno/comercial/${encodeURIComponent(ticketId)}`;
+}

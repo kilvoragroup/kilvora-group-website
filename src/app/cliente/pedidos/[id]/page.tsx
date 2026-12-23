@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { FormMessage } from "@/components/form-message";
 import { isPortalEnabled } from "@/config/portal";
 import { site } from "@/config/site";
+import { commercialHcm } from "@/content/commercial-hcm";
 import { portalAuth } from "@/content/portal-auth";
 import {
   portalClient,
@@ -16,8 +17,10 @@ import {
 import { canClientCancel, formatDateTime, isClosedStatus } from "@/domain/portal/tickets";
 import { requireClient } from "@/lib/portal/dal";
 import { type TicketEventView, getClientTicket } from "@/services/portal/client-portal";
+import { getMyCommercial } from "@/services/portal/commercial-hcm";
 
 import { Loading } from "../../_components/auth-shell";
+import { CommercialPanel } from "../../_components/commercial-panel";
 import { CancelForm, MessageForm } from "../../_components/portal-forms";
 import { PortalShell, StatusBadge } from "../../_components/portal-shell";
 import { portalPaths } from "../../_lib/paths";
@@ -89,6 +92,12 @@ async function Ticket({ params, searchParams }: { params: Params; searchParams: 
   const ticket = result.value;
   if (!ticket) notFound();
 
+  // Acompanhamento comercial HCM (WC.INT-HCM): só para pedidos de DEMO e informações HCM.
+  const commercial =
+    ticket.type === "acesso_demo" || ticket.type === "informacoes_hcm"
+      ? await getMyCommercial(ticket.id)
+      : null;
+
   const closed = isClosedStatus(ticket.status);
   const sending = t(portalAuth.common.sending);
 
@@ -97,6 +106,12 @@ async function Ticket({ params, searchParams }: { params: Params; searchParams: 
       <div className="grid max-w-3xl gap-10">
         {firstParam(query.aviso) === "criado" && (
           <FormMessage tone="success" message={t(portalClient.newTicket.created)} />
+        )}
+        {firstParam(query.aviso) === "demo" && (
+          <FormMessage tone="success" message={t(commercialHcm.demo.created)} />
+        )}
+        {firstParam(query.aviso) === "proposta" && (
+          <FormMessage tone="success" message={t(commercialHcm.proposal.created)} />
         )}
 
         <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
@@ -125,6 +140,10 @@ async function Ticket({ params, searchParams }: { params: Params; searchParams: 
             </div>
           )}
         </dl>
+
+        {commercial?.ok && commercial.value && (
+          <CommercialPanel ticketId={ticket.id} view={commercial.value} />
+        )}
 
         <section aria-labelledby="pedido-descricao-titulo" className="grid gap-3">
           <h2 id="pedido-descricao-titulo" className="text-lg font-semibold">

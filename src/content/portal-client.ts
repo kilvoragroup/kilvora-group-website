@@ -461,6 +461,34 @@ export const portalClient = {
       "Indique um preço positivo com até 2 casas decimais.",
       "Informe um preço positivo com até 2 casas decimais.",
     ),
+    // Integração comercial HCM (WC.INT-HCM)
+    demoCountry: v("Escolha Angola ou Brasil.", "Escolha Angola ou Brasil."),
+    employees: v(
+      "Indique o número de colaboradores activos (1 a 100 000).",
+      "Informe o número de colaboradores ativos (1 a 100 000).",
+    ),
+    demoPeriod: v("Escolha um período preferido.", "Escolha um período preferido."),
+    preferredDate: v(
+      "Indique uma data a partir de hoje (até 180 dias), ou deixe em branco.",
+      "Informe uma data a partir de hoje (até 180 dias), ou deixe em branco.",
+    ),
+    commercialMessage: v(
+      "A mensagem deve ter entre 10 e 2000 caracteres.",
+      "A mensagem deve ter entre 10 e 2000 caracteres.",
+    ),
+    simulation: v(
+      "A simulação não é válida para pedido de proposta. Refaça-a no simulador.",
+      "A simulação não é válida para pedido de proposta. Refaça-a no simulador.",
+    ),
+    demoTarget: v("Escolha uma acção permitida.", "Escolha uma ação permitida."),
+    scheduledAt: v(
+      "Indique a data e hora (futuras, até 180 dias).",
+      "Informe a data e hora (futuras, até 180 dias).",
+    ),
+    demoNote: v(
+      "A nota deve ter entre 3 e 500 caracteres.",
+      "A nota deve ter entre 3 e 500 caracteres.",
+    ),
   },
 } as const;
 
