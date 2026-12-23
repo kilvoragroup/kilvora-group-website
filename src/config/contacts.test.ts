@@ -14,16 +14,18 @@ describe("contactos", () => {
     );
   });
 
-  it("o WhatsApp não é publicado nem guardado enquanto não estiver confirmado", () => {
-    expect(contacts.whatsapp.status).toBe("provisorio");
-    expect(contacts.whatsapp.value).toBe("");
-    expect(publicWhatsapp()).toBeNull();
+  it("o WhatsApp comercial aprovado (UX-PREMIUM.R1) é publicado só por ligação directa wa.me", () => {
+    expect(contacts.whatsapp.status).toBe("aprovado");
+    expect(publicWhatsapp()).toEqual({
+      label: "+55 47 98457-5883",
+      href: "https://wa.me/5547984575883",
+    });
   });
 
   // Número FICTÍCIO, apenas para testar a lógica de activação futura.
   const fictitious = { value: "+000 00 00000-0000", status: "aprovado", source: "teste" } as const;
 
-  it("activação futura: só publica quando aprovado e com número preenchido", () => {
+  it("activação: só publica quando aprovado e com número preenchido", () => {
     expect(publicWhatsapp(fictitious)).toEqual({
       label: "+000 00 00000-0000",
       href: "https://wa.me/00000000000000",

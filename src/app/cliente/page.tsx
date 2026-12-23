@@ -11,12 +11,13 @@ import { portalAuth } from "@/content/portal-auth";
 import { portalClient, ticketTypeLabels } from "@/content/portal-client";
 import { myKilvora } from "@/content/my-kilvora";
 import { formatDateTime } from "@/domain/portal/tickets";
-import { requireClient } from "@/lib/portal/dal";
+import { requireClientEntry } from "@/lib/portal/dal";
 import { getActiveOrganization } from "@/services/portal/active-organization";
 import { listClientTickets } from "@/services/portal/client-portal";
 import { listMyInvitations, listNotifications } from "@/services/portal/my-kilvora";
 
 import { Loading } from "./_components/auth-shell";
+import { StaffAccountNotice } from "./_components/staff-account-notice";
 import { OrganizationBar } from "./_components/organization-bar";
 import { PortalShell, StatusBadge } from "./_components/portal-shell";
 import { portalPaths, ticketPath } from "./_lib/paths";
@@ -26,8 +27,9 @@ export const metadata: Metadata = { title: t(portalClient.home.title) };
 
 /**
  * Início MY KILVORA (A3 + KG-G1): organização activa, resumo e pedidos da organização activa.
- * A sessão é lida atrás de `<Suspense>` e verificada na DAL (`requireClient`): sem sessão →
- * entrada; perfil não cliente ou inactivo → «não encontrado» neutro. A lista vem da RLS.
+ * A sessão é lida atrás de `<Suspense>` e verificada na DAL (`requireClientEntry`): sem sessão →
+ * entrada; conta interna activa → orientação para a consola (R1); outro perfil não cliente ou
+ * inactivo → «não encontrado» neutro. A lista vem da RLS.
  */
 export default function ClientHomePage() {
   const s = portalClient.home;
@@ -43,7 +45,8 @@ export default function ClientHomePage() {
 async function ClientTickets() {
   // Layout e página são renderizados em paralelo: a barreira repete-se antes da sessão.
   if (!isPortalEnabled()) notFound();
-  const viewer = await requireClient();
+  const viewer = await requireClientEntry();
+  if (viewer === "staff_account") return <StaffAccountNotice />;
   const context = await getActiveOrganization();
   if (!context.ok) return <FormMessage tone="error" message={t(context.error.message)} />;
   const active = context.value.active;

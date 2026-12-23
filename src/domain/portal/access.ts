@@ -29,6 +29,21 @@ export function decideClientAccess(viewer: Viewer | null): AccessDecision {
 }
 
 /**
+ * UX-PREMIUM.R1 — Orientação nas ENTRADAS dos portais de cliente e parceiro (`/cliente`,
+ * `/parceiro`): uma conta interna activa e autenticada recebe orientação para a consola em vez de
+ * um 404 neutro. Só se aplica a `wrong_kind` de staff ACTIVO; qualquer outra recusa (inactivo,
+ * sem sessão) mantém o comportamento anterior, e todas as restantes páginas mantêm o 404.
+ */
+export function isStaffAtClientEntry(viewer: Viewer | null, decision: AccessDecision): boolean {
+  return (
+    !decision.allowed &&
+    decision.reason === "wrong_kind" &&
+    viewer?.profile.kind === "interno" &&
+    viewer.profile.status === "activo"
+  );
+}
+
+/**
  * Acesso de staff. `allowedRoles` define os papéis aceites (por omissão, operador ou admin).
  * `mfa_required` só é devolvido a quem cumpre todas as outras condições, para não revelar
  * mais do que o necessário a quem não é staff.

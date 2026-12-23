@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { decideClientAccess, decideStaffAccess } from "./access";
+import { decideClientAccess, decideStaffAccess, isStaffAtClientEntry } from "./access";
 import { type Viewer, toAal, toPortalLocale } from "./types";
 
 function viewer(overrides: {
@@ -119,5 +119,21 @@ describe("conversões", () => {
     expect(toPortalLocale("pt-BR")).toBe("pt-BR");
     expect(toPortalLocale("pt-AO")).toBe("pt-AO");
     expect(toPortalLocale("en")).toBe("pt-AO");
+  });
+});
+
+describe("isStaffAtClientEntry (UX-PREMIUM.R1)", () => {
+  const at = (v: Viewer | null) => isStaffAtClientEntry(v, decideClientAccess(v));
+
+  it("orienta só staff interno activo nas entradas dos portais", () => {
+    expect(at(viewer({ kind: "interno", roles: ["admin"], aal: "aal2" }))).toBe(true);
+    expect(at(viewer({ kind: "interno", roles: [] }))).toBe(true);
+  });
+
+  it("mantém as restantes recusas (404 ou entrada) e o acesso do cliente", () => {
+    expect(at(null)).toBe(false);
+    expect(at(viewer({}))).toBe(false);
+    expect(at(viewer({ status: "suspenso" }))).toBe(false);
+    expect(at(viewer({ kind: "interno", status: "suspenso" }))).toBe(false);
   });
 });

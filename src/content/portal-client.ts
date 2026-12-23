@@ -62,6 +62,22 @@ export const portalClient = {
     support: v("Suporte", "Suporte"),
     signOut: v("Terminar sessão", "Sair"),
   },
+  /** UX-PREMIUM.R1 — conta interna nas entradas de MY KILVORA e do Partner Portal. */
+  staffAccount: {
+    title: v(
+      "Esta área destina-se a clientes e parceiros",
+      "Esta área é para clientes e parceiros",
+    ),
+    body: v(
+      "Tem sessão iniciada com uma conta interna da KILVORA GROUP. O MY KILVORA e o Partner Portal só estão disponíveis para contas de cliente e para parceiros aprovados com verificação em dois passos.",
+      "Você entrou com uma conta interna da KILVORA GROUP. O MY KILVORA e o Partner Portal só estão disponíveis para contas de cliente e para parceiros aprovados com verificação em duas etapas.",
+    ),
+    hint: v(
+      "Para usar esta área, termine a sessão e entre com uma conta de cliente ou de parceiro.",
+      "Para usar esta área, saia e entre com uma conta de cliente ou de parceiro.",
+    ),
+    console: v("Ir para a consola interna", "Ir para o console interno"),
+  },
   home: {
     title: v("Os meus pedidos", "Meus pedidos"),
     intro: v(
