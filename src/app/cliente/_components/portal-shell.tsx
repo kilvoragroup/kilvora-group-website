@@ -1,9 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { buttonClasses } from "@/components/button";
-import { Container } from "@/components/container";
-import { getContent } from "@/content";
+import { WorkspaceShell } from "@/components/workspace-shell";
 import { myKilvora } from "@/content/my-kilvora";
 import { portalClient, portalClientStatus, ticketStatusLabels } from "@/content/portal-client";
 import type { TicketStatus } from "@/domain/portal/types";
@@ -27,7 +25,6 @@ export function PortalShell({
   intro?: string;
   children: ReactNode;
 }) {
-  const { common } = getContent();
   const nav = portalClient.nav;
   const links = [
     { href: portalPaths.home, label: t(nav.tickets) },
@@ -40,43 +37,25 @@ export function PortalShell({
     { href: portalPaths.account, label: t(nav.account) },
   ];
   return (
-    <section aria-labelledby="portal-titulo" className="py-section">
-      <Container>
-        <nav
-          aria-label={t(nav.label)}
-          className="border-border mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-b pb-4"
-        >
-          <p className="text-primary text-sm font-bold tracking-wide">{myKilvora.brand}</p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-            {links.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="text-primary underline-offset-4 hover:underline">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {/* Saída só por POST (Server Action da A2). */}
-          <form action={signOutAction} className="ml-auto">
-            <button type="submit" className={buttonClasses("outline", "sm")}>
-              {t(nav.signOut)}
-            </button>
-          </form>
-        </nav>
-        <header className="mb-8 max-w-3xl">
-          <h1 id="portal-titulo" className="text-heading font-semibold text-balance">
-            {title}
-          </h1>
-          {intro && <p className="text-muted-foreground mt-3 text-pretty">{intro}</p>}
-          {portalClientStatus === "provisorio" && (
-            <p className="border-warning bg-warning/15 mt-4 inline-flex rounded-full border px-3 py-1 text-xs font-semibold">
-              {common.inValidation}
-            </p>
-          )}
-        </header>
-        {children}
-      </Container>
-    </section>
+    <WorkspaceShell
+      headingId="portal-titulo"
+      brand={myKilvora.brand}
+      navLabel={t(nav.label)}
+      links={links}
+      title={title}
+      intro={intro}
+      provisional={portalClientStatus === "provisorio"}
+      signOut={
+        // Saída só por POST (Server Action da A2).
+        <form action={signOutAction}>
+          <button type="submit" className={buttonClasses("outline", "sm")}>
+            {t(nav.signOut)}
+          </button>
+        </form>
+      }
+    >
+      {children}
+    </WorkspaceShell>
   );
 }
 

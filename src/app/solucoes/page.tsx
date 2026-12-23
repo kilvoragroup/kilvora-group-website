@@ -3,7 +3,10 @@ import Link from "next/link";
 import { LinkButton } from "@/components/button";
 import { Card } from "@/components/card";
 import { Hero } from "@/components/hero";
+import { GlobeIcon, LayersIcon, StoreIcon, UsersIcon } from "@/components/icons";
+import { MediaFigure } from "@/components/media-figure";
 import { Section } from "@/components/section";
+import { media } from "@/config/media";
 import { navActions } from "@/config/navigation";
 import { areaHref, formatKz, getContent, productHref } from "@/content";
 import { pageMetadata } from "@/lib/metadata";
@@ -34,6 +37,7 @@ export default function SolutionsPage() {
             <Card
               className="w-full"
               eyebrow={`Angola · a partir de ${formatKz(lowestPrice)}`}
+              icon={<GlobeIcon />}
               title={pages.websites.title}
               description={websites.intro}
               href="/websites"
@@ -43,6 +47,7 @@ export default function SolutionsPage() {
             <li key={product.slug} className="flex">
               <Card
                 className="w-full"
+                icon={product.slug === "kilvora-hcm" ? <UsersIcon /> : <LayersIcon />}
                 eyebrow={product.category}
                 title={product.name}
                 description={product.description.text}
@@ -53,9 +58,23 @@ export default function SolutionsPage() {
         </ul>
       </Section>
 
+      <Section id="kilvora-pos" tone="muted" eyebrow={common.ecosystem.eyebrow}>
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <h2 className="text-heading flex items-center gap-3 font-semibold">
+              <StoreIcon className="text-highlight size-8" />
+              {common.ecosystem.posName}
+            </h2>
+            <p className="text-muted-foreground text-lead mt-4 text-pretty">
+              {common.ecosystem.posNote}
+            </p>
+          </div>
+          <MediaFigure asset={media.posPontoDeVenda} caption={common.ecosystem.posSaleCaption} />
+        </div>
+      </Section>
+
       <Section
         id="servicos-por-area"
-        tone="muted"
         title={pages.solutions.servicesTitle}
         intro={servicesScopeNote}
         status="provisorio"

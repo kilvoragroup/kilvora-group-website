@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { activeState, type ResolvedNavItem } from "@/config/navigation";
 import { cx } from "@/lib/cx";
@@ -23,6 +23,8 @@ type MobileNavProps = {
     proposal: string;
   };
   proposalHref: string;
+  /** Selector de tema dentro do painel (em ecrãs estreitos não cabe no cabeçalho). */
+  themeToggle?: ReactNode;
   /** Só definido com o portal activo (P1); ausente → «Em breve», sem ligação. */
   signInHref?: string;
 };
@@ -30,7 +32,13 @@ type MobileNavProps = {
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Menu móvel expansível e acessível (abaixo de `lg`). */
-export function MobileNav({ items, labels, proposalHref, signInHref }: MobileNavProps) {
+export function MobileNav({
+  items,
+  labels,
+  proposalHref,
+  signInHref,
+  themeToggle,
+}: MobileNavProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -189,6 +197,7 @@ export function MobileNav({ items, labels, proposalHref, signInHref }: MobileNav
           </ul>
 
           <div className="border-border mt-6 grid gap-3 border-t pt-6">
+            {themeToggle && <div className="flex justify-center sm:hidden">{themeToggle}</div>}
             {signInHref ? (
               <Link
                 href={signInHref}

@@ -11,7 +11,8 @@
  * - Verde de marca (`highlight`) só em elementos gráficos ou com texto navy.
  * - Superfícies navy (`inverse`) usam anel de foco laranja (data-tone="inverse").
  *
- * Tema: segue o sistema; pode ser forçado com <html data-theme="light|dark">.
+ * Tema: segue o sistema; pode ser forçado com <html data-theme="light|dark"> (selector de
+ * tema e script sem flash em src/lib/theme.ts).
  */
 
 /* ---------- Tema claro (por omissão) ---------- */
@@ -52,6 +53,19 @@
   --ds-danger-foreground: #ffffff;
   --ds-info: #1d4ed8;
   --ds-info-foreground: #ffffff;
+
+  /* Elevação (UX-PREMIUM): superfícies elevadas e sombras suaves */
+  --ds-elevated: #ffffff;
+  --elevation-sm: 0 1px 2px rgb(11 31 58 / 0.06), 0 1px 3px rgb(11 31 58 / 0.08);
+  --elevation-md: 0 4px 12px -2px rgb(11 31 58 / 0.1), 0 2px 6px -2px rgb(11 31 58 / 0.06);
+  --elevation-lg: 0 18px 40px -12px rgb(11 31 58 / 0.22);
+  /* Véu do hero (superfície navy em ambos os temas) */
+  --hero-overlay: linear-gradient(
+    100deg,
+    rgb(7 20 38 / 0.96) 0%,
+    rgb(11 31 58 / 0.9) 45%,
+    rgb(11 31 58 / 0.55) 100%
+  );
 
   /* Foco (sempre visível, contraste ≥ 3:1) */
   --ds-ring: #1d4ed8;
@@ -96,11 +110,21 @@
     --ds-info-foreground: #071426;
 
     --ds-ring: #f28c28;
+
+    --ds-elevated: #0e2545;
+    --elevation-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+    --elevation-md: 0 6px 16px -4px rgb(0 0 0 / 0.5);
+    --elevation-lg: 0 22px 44px -12px rgb(0 0 0 / 0.65);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+
+  --ds-elevated: #0e2545;
+  --elevation-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --elevation-md: 0 6px 16px -4px rgb(0 0 0 / 0.5);
+  --elevation-lg: 0 22px 44px -12px rgb(0 0 0 / 0.65);
 
   --ds-background: #071426;
   --ds-foreground: #f1f5f9;
@@ -177,6 +201,12 @@
   --color-info: var(--ds-info);
   --color-info-foreground: var(--ds-info-foreground);
   --color-ring: var(--ds-ring);
+  --color-elevated: var(--ds-elevated);
+
+  /* Sombras (variam com o tema) */
+  --shadow-card: var(--elevation-sm);
+  --shadow-raised: var(--elevation-md);
+  --shadow-float: var(--elevation-lg);
 
   /* Tipografia (Geist provisória até aprovação da tipografia oficial) */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -211,6 +241,8 @@
   --spacing-section: clamp(3.5rem, 2rem + 5vw, 6.5rem);
   --spacing-anchor: 8.5rem;
   --container-content: 76rem;
+  --spacing-sidebar: 15rem;
+  --spacing-sidebar-collapsed: 4.5rem;
   --container-prose: 42rem;
 
   /* Raios */

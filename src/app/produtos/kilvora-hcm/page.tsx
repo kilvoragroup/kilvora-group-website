@@ -3,9 +3,11 @@ import Image from "next/image";
 import { LinkButton } from "@/components/button";
 import { Hero } from "@/components/hero";
 import { CheckIcon } from "@/components/icons";
+import { MediaFigure } from "@/components/media-figure";
 import { ProcessSteps } from "@/components/process-steps";
 import { Section } from "@/components/section";
 import { isHcmPricingPublic } from "@/config/commercial";
+import { media } from "@/config/media";
 import { isPublic, contacts, mailtoHref } from "@/config/contacts";
 import { isPortalEnabled } from "@/config/portal";
 import { getContent } from "@/content";
@@ -119,6 +121,18 @@ export default function KilvoraHcmPage() {
           ))}
         </ul>
         <p className="text-muted-foreground mt-8 max-w-prose text-sm">{page.devices}</p>
+      </Section>
+
+      {/* Ilustrações (dados fictícios), separadas da galeria de capturas reais homologadas. */}
+      <Section
+        id="ilustracoes"
+        eyebrow={common.media.illustrative}
+        title={common.ecosystem.hcmIllustrationsTitle}
+      >
+        <div className="grid gap-8 lg:grid-cols-2">
+          <MediaFigure asset={media.hcmDashboard} caption={common.ecosystem.hcmCaption} />
+          <MediaFigure asset={media.hcmRecrutamento} caption={common.ecosystem.hcmSecondCaption} />
+        </div>
       </Section>
 
       <Section id="capturas" tone="muted" title={page.gallery.title}>

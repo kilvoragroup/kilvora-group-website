@@ -8,6 +8,7 @@ import { WhatsAppButton } from "@/components/whatsapp-button";
 import { robotsMetadata } from "@/config/seo";
 import { site } from "@/config/site";
 import { getContent } from "@/content";
+import { themeInitScript } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -46,15 +47,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={site.locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // O script de tema define `data-theme` antes da hidratação (preferência do utilizador).
+      suppressHydrationWarning
     >
+      <head>
+        {/* Tema sem flash: corre antes da primeira pintura (src/lib/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <SkipLink label={common.skipToContent} />
         <SiteHeader />
         <main id="conteudo" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>
-        <SiteFooter />
-        <WhatsAppButton />
+        <div data-public-only>
+          <SiteFooter />
+          <WhatsAppButton />
+        </div>
       </body>
     </html>
   );

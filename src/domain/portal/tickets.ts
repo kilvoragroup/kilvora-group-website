@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 import { portalClient, type PortalFieldKey } from "@/content/portal-client";
 import { resolve, type PtLocale } from "@/content/types";
