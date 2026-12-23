@@ -117,17 +117,27 @@ export async function checkStaffAccess(
  * zona ou o recurso existe. Quem precisar de distinguir `mfa_required` (consola, A4) usa
  * `checkStaffAccess`.
  */
-function enforce(result: { viewer: Viewer | null; decision: AccessDecision }): Viewer {
+function enforce(
+  result: { viewer: Viewer | null; decision: AccessDecision },
+  returnTo?: string,
+): Viewer {
   if (result.decision.allowed && result.viewer) return result.viewer;
   if (!result.decision.allowed && result.decision.reason === "unauthenticated") {
-    redirect(clientRoutes.signIn);
+    redirect(
+      returnTo
+        ? `${clientRoutes.signIn}?next=${encodeURIComponent(returnTo)}`
+        : clientRoutes.signIn,
+    );
   }
   notFound();
 }
 
-/** Exige um cliente activo. */
-export async function requireClient(): Promise<Viewer> {
-  return enforce(await checkClientAccess());
+/**
+ * Exige um cliente activo. `returnTo` (caminho interno) devolve o visitante ao mesmo ecrã após
+ * entrar; a página de entrada volta a sanear o destino com `safeNext()`.
+ */
+export async function requireClient(returnTo?: string): Promise<Viewer> {
+  return enforce(await checkClientAccess(), returnTo);
 }
 
 /** Caminhos da consola interna (A4). */

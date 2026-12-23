@@ -36,6 +36,7 @@ export const mainNav: NavItem[] = [
   },
   { id: "solucoes", label: "Soluções", href: "/solucoes" },
   { id: "websites", label: "Websites", href: "/websites" },
+  { id: "parceiros", label: "Parceiros", href: "/parceiros" },
   { id: "sobre", label: "Sobre", href: "/sobre" },
   { id: "contactos", label: v("Contactos", "Contato"), href: "/contactos" },
 ];

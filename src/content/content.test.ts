@@ -106,6 +106,7 @@ describe("planos de websites (Angola)", () => {
     expect(websites.pricingDisclaimer).toMatch(/Angola/);
     expect(websites.pricingDisclaimer).toMatch(/sujeitos a confirmação comercial/);
     expect(websites.meta.market).toBe("Angola");
-    expect(JSON.stringify(rawContent)).not.toMatch(/R\$|BRL|reais/);
+    // Websites: só Angola. O Kilvora HCM tem preçário Brasil próprio (catálogo v3.1).
+    expect(JSON.stringify(rawContent.websites)).not.toMatch(/R\$|BRL|reais/);
   });
 });

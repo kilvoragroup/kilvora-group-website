@@ -1412,6 +1412,46 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      wc_admin_commercial: { Args: { p_ticket_id: string }; Returns: Json };
+      wc_admin_demos: { Args: { p_status?: string }; Returns: Json };
+      wc_admin_feedback_summary: { Args: Record<PropertyKey, never>; Returns: Json };
+      wc_admin_set_demo: {
+        Args: {
+          p_expected_version: number;
+          p_note: string;
+          p_reason: string;
+          p_scheduled_at: string;
+          p_ticket_id: string;
+          p_to: string;
+        };
+        Returns: Json;
+      };
+      wc_my_commercial: { Args: { p_ticket_id: string }; Returns: Json };
+      wc_request_demo: {
+        Args: {
+          p_account_id: string;
+          p_country: string;
+          p_employees: number;
+          p_message: string;
+          p_preferred_from: string;
+          p_preferred_period: string;
+        };
+        Returns: Json;
+      };
+      wc_request_proposal: {
+        Args: { p_account_id: string; p_message: string; p_simulation: Json };
+        Returns: Json;
+      };
+      wc_submit_feedback: {
+        Args: {
+          p_comment: string;
+          p_demo: number;
+          p_product: number;
+          p_service: number;
+          p_ticket_id: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       account_status: "activa" | "arquivada";

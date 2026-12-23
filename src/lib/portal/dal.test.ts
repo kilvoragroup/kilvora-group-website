@@ -180,6 +180,13 @@ describe("requireClient", () => {
     await expect(requireClient()).rejects.toThrow("REDIRECT:/cliente/entrar");
   });
 
+  it("sem sessão com regresso → entrada com `next` codificado", async () => {
+    state.claims = null;
+    await expect(requireClient("/cliente/demonstracao?mercado=BR")).rejects.toThrow(
+      "REDIRECT:/cliente/entrar?next=%2Fcliente%2Fdemonstracao%3Fmercado%3DBR",
+    );
+  });
+
   it.each([
     ["interno", { kind: "interno" }],
     ["suspenso", { status: "suspenso" }],

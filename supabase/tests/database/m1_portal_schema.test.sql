@@ -152,8 +152,11 @@ select tables_are('private',
        || case when pg_temp.m8_applied()
                then array['pb_mfa_recoveries', 'pb_rule_sets', 'pb_rule_lines', 'pb_commissions', 'pb_materials',
                           'pb_quiz_questions', 'pb_training', 'pb_demo_envs', 'pb_demos', 'pb_support_links']
+               else array[]::text[] end
+       || case when to_regclass('private.wc_demos') is not null
+               then array['wc_demos', 'wc_simulations', 'wc_feedback', 'wc_events']
                else array[]::text[] end end,
-  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4; 10 tabelas G1 com a M5; 14 tabelas sd_* com a M6; 9 tabelas pt_* e team_status_changes com a M7; 10 tabelas pb_* com a M8)');
+  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4; 10 tabelas G1 com a M5; 14 tabelas sd_* com a M6; 9 tabelas pt_* e team_status_changes com a M7; 10 tabelas pb_* com a M8; 4 tabelas wc_* com a M9)');
 
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace

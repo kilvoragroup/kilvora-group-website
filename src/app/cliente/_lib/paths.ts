@@ -11,6 +11,9 @@ export const portalPaths = {
   support: "/cliente/suporte",
   // Service Desk (KG-G2)
   newSupportTicket: "/cliente/suporte/novo",
+  // Integração comercial HCM (WC.INT-HCM)
+  demo: "/cliente/demonstracao",
+  proposal: "/cliente/proposta",
 } as const;
 
 export function ticketPath(id: string): string {

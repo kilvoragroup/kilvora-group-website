@@ -24,6 +24,7 @@
     "test:e2e:portal:g1": "playwright test -c playwright.portal-g1.config.ts",
     "test:e2e:portal:g2": "playwright test -c playwright.portal-g2.config.ts",
     "test:e2e:portal:g3": "playwright test -c playwright.portal-g3.config.ts",
+    "test:e2e:portal:wc": "playwright test -c playwright.portal-wc.config.ts",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build"
   },
   "dependencies": {

@@ -25,6 +25,7 @@ describe("navegação principal", () => {
       "Produtos",
       "Soluções",
       "Websites",
+      "Parceiros",
       "Sobre",
       "Contactos",
     ]);

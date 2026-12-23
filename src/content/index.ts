@@ -6,8 +6,13 @@ import { site } from "@/config/site";
 
 import { about } from "./about";
 import { areas, areaSlugs, servicesScopeNote } from "./areas";
+import { hcmCatalog } from "./catalog/hcm";
 import { common } from "./common";
+import { hcmPage } from "./hcm";
+import { validCaptures } from "./hcm-gallery";
 import { pages, proposalRequest } from "./pages";
+import { partnerProgram } from "./partner-program";
+import { portfolioPage, publishedProjects } from "./portfolio";
 import { products, productSlugs, productsIntro } from "./products";
 import { resolve, type PtLocale } from "./types";
 import * as websites from "./websites";
@@ -17,6 +22,9 @@ export const rawContent = {
   areas: areaSlugs.map((slug) => areas[slug]),
   servicesScopeNote,
   common,
+  hcm: { page: hcmPage, catalog: hcmCatalog, captures: validCaptures() },
+  partnerProgram,
+  portfolio: { page: portfolioPage, projects: publishedProjects() },
   pages,
   proposalRequest,
   products: productSlugs.map((slug) => products[slug]),
