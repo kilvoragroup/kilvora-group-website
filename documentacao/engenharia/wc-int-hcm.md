@@ -46,3 +46,48 @@ Estado: WC.FINAL — consolidado na branch `feat/wc-comercial` com o bloco WC-CO
 - Textos de DP-INT-01…15 por fornecer.
 - Visitantes anónimos não usam o formulário (sem RPC anónima): são encaminhados para entrar/criar conta (com regresso ao formulário), ou para o email aprovado se o portal estiver desligado.
 - Capturas reais do HCM por fornecer (ambiente homologado com dados fictícios).
+
+## 5. WC.FINAL — integração e homologação (WC.H, Supabase `kxuxsmsqlbjpiccugquq`)
+
+### 5.1 Integração — PASS
+
+PR #28 (`feat/wc-comercial`, deploy automático bloqueado em `vercel.json`), CI «Verify» e «Database» verdes; squash merge em `main` `a9a12f2`, sem deployment de Production (`/parceiros` e `/portfolio` continuam 404 em Production).
+
+### 5.2 Backup, restauro e reversão alojada — PASS
+
+- **Backup pré-M9** (fora do repositório): `C:\Users\FSCS\Kilvora_Backups\website-homologacao\20261223-pre-M9\` (`roles.sql`, `schema.sql`, `data.sql`, `SHA256SUMS` verificados); 0 objectos `wc_` no alojado. Uma primeira tentativa do dump de dados falhou por recusa de ligação IPv6 (transitória); repetida com sucesso.
+- **Restauro isolado** (`kilvora_m9h_restore`, descartável, depois parada; restaurado como `supabase_admin`, com `postgres` membro dos papéis `portal_*` com `SET`): impressão digital idêntica à do alojado pré-M9 (163/79 funções `public`/`private`, 182 políticas, 20 utilizadores, 4 pedidos, 4 parceiros, 203 registos de auditoria). Blocos omitidos por diferença de versão local: `auth.custom_oauth_providers` (0 linhas), `auth.one_time_tokens` (1 linha), `auth.saml_providers` (0) e `storage.*` (0 linhas; anexos bloqueados).
+- **Reversão alojada** `supabase/rollback/20261223120000_wc_int_hcm_demo.hosted.down.sql` (para `supabase db query --remote`; `SET LOCAL ROLE portal_definer` para as funções desse dono; verificação estrutural e dos dados fora do âmbito antes do `COMMIT`).
+- **Ensaio** como `postgres` (não superutilizador): M9 (171/82 funções, 191 políticas) → reversão alojada → estado pré-M9 exacto → segunda reversão recusada pela guarda → M9 reaplicada (impressão igual). **Não executada no alojado.**
+
+### 5.3 Migração e Preview — PASS
+
+- **M9 no alojado:** `supabase db push --remote` (dry-run prévio: só `20261223120000` pendente). Impressão digital só de leitura igual à do ensaio (171/82 funções, 191 políticas); 8 RPCs `wc_*`, 0 `EXECUTE` anónimos, 12 políticas da API, RLS nas 4 tabelas `wc_*`, `pg_graphql` ausente, 9 migrações no histórico.
+- **Preview:** `homologacao` `7f27cf3` → `a9a12f2` (fast-forward, sem force); protegida (302 sem bypass). Production: 404 em `/cliente/demonstracao`, `/interno/comercial`, `/parceiros`, `/portfolio`.
+
+### 5.4 E2E alojado — PASS 6/6 (2026-12-23)
+
+Spec `e2e-portal-hosted/wc-int-hcm.spec.ts` (prefixo `wch`, actores `ta`, `com`, `ca`, `cb`; `g3-admin.ts` com `E2E_HOSTED_ACTORS=ta,com,ca,cb`): WCH-01 Production sem portal, anónimo sem RPC, percurso com regresso após entrar; WCH-02 isolamento cliente/cliente e consola sem `aal2`; WCH-03 aprovar e agendar na hora de Brasília; WCH-04 acompanhamento e UTC pela RPC do cliente; WCH-05 realizada e avaliação única; WCH-06 simulador → proposta (catálogo 3.1).
+
+**Resultado:** 6/6 numa única passagem (3,2 min), sem correcções, na Preview `a9a12f2` + Supabase de homologação. Execução: `prepare-staff.ts` (`ta` provisionado na consola, registo n.º 14; `com` provisionado pelo `ta`; clientes `ca`/`cb`), `g3-admin.ts setup`, spec, `g3-admin.ts cleanup`.
+
+### 5.5 Limpeza, revogações e resíduo — PASS
+
+- **Limpeza automática:** `com`, `ca`, `cb` suspensos e sem papéis activos (atribuição `commercial_admin` e `operador` revogados, auditados); 0 provisionamentos `wch` pendentes; M9 intacta (8 RPCs).
+- **Sessão 3 (humana), confirmada tecnicamente:** papel admin do `ta` revogado e perfil suspenso; chave temporária `wch_e2e` eliminada (a chave antiga devolve 401; restam só as chaves `default`); bypass da Vercel revogado (Preview 302 com o segredo antigo); 1 único admin activo (institucional, 1 TOTP verificado); `system_bootstrap` (D13) intacto. Chaves esvaziadas em `.env.local`; fixtures e scripts temporários apagados.
+- **Resíduo sintético inerte** (imutável por desenho, sem RPC de eliminação): 1 DEMO realizada, 1 simulação, 1 avaliação, os pedidos G1 envelope associados, eventos `wc_events` e auditoria; perfis sintéticos suspensos e os seus factores TOTP.
+
+### 5.6 Recuperação controlada do MFA institucional (2026-12-23)
+
+O proprietário perdeu o registo TOTP da conta de administrador institucional. Procedimento autorizado, só na homologação:
+
+1. Verificação só de leitura: conta única, `interno`, activa, papel `admin`, administrador do `system_bootstrap`, 1 factor TOTP verificado.
+2. Remoção **só desse factor** pela API Admin oficial do Auth (`DELETE /auth/v1/admin/users/{id}/factors/{factor}`, chave secreta temporária), com verificação prévia de e-mail, número de factores e identificador; ensaio sem alterações antes da execução. O Auth baixou as sessões dependentes para `aal1`.
+3. Invalidação das sessões da conta (4, incluindo as 3 `aal2` do factor perdido) por `delete from auth.sessions` dirigido ao utilizador (os tokens de renovação caem em cascata), com confirmação explícita.
+4. Novo TOTP inscrito pelo próprio na consola (`/interno/mfa`, que aceita admin sem MFA); confirmado em leitura.
+
+Preservados: conta, papel admin, D13, auditoria e obrigatoriedade do MFA (sem factor, a consola recusa). Para uma recuperação futura: repetir os passos 1–4 com chave temporária criada e eliminada para o efeito; sem um segundo admin activo, este é o único caminho (requisito PC-02: dois admins institucionais com MFA).
+
+### 5.7 Encerramento WC.H
+
+GO técnico: integração, salvaguardas, M9 na homologação, Preview e E2E alojado 6/6 PASS; revogações confirmadas. A integração remota HCM continua desligada (O-6, RS-2, RI-8). Disponibilização comercial: NO-GO até ao PC-02.

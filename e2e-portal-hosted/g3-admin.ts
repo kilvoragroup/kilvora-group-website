@@ -16,7 +16,15 @@ import { createHmac } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const API_URL = "https://kxuxsmsqlbjpiccugquq.supabase.co";
-const ACTORS = ["ta", "com", "pa", "pb", "cl"] as const;
+// Actores sintéticos: por omissão os do G3.H/KG-B05.H; o WC.H usa `E2E_HOSTED_ACTORS=ta,com,ca,cb`.
+const ACTORS = (process.env.E2E_HOSTED_ACTORS ?? "ta,com,pa,pb,cl").split(",");
+if (
+  !ACTORS.includes("ta") ||
+  !ACTORS.includes("com") ||
+  ACTORS.some((a) => !/^[a-z0-9]+$/.test(a))
+) {
+  throw new Error("G3.H admin: lista de actores inválida.");
+}
 // Prefixo dos actores sintéticos: G3.H `g3h`; KG-B05.H `b5h`.
 const PREFIX = process.env.E2E_HOSTED_PREFIX ?? "g3h";
 if (!/^[a-z0-9]+$/.test(PREFIX)) throw new Error("G3.H admin: prefixo inválido.");
@@ -189,7 +197,7 @@ async function main() {
     await rpc(token, "revoke_role", { p_user_id: staff.com.userId, p_role: "operador" }, [
       "not_found",
     ]);
-    for (const label of ["com", "pa", "pb", "cl"]) {
+    for (const label of ACTORS.filter((actor) => actor !== "ta")) {
       await rpc(
         token,
         "admin_set_profile_status",
