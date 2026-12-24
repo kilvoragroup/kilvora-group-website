@@ -11,8 +11,7 @@ import { PT_COUNTRIES } from "@/domain/portal/partner";
 import { getMyPartner } from "@/services/portal/partner";
 
 import { ActionForm } from "../cliente/_components/action-form";
-import { Loading } from "../cliente/_components/auth-shell";
-import { StaffAccountNotice } from "../cliente/_components/staff-account-notice";
+import { EntryLoading, StaffAccountNotice } from "../cliente/_components/staff-account-notice";
 import { t } from "../cliente/_lib/text";
 import { applyPartnerAction } from "./actions";
 import {
@@ -34,19 +33,26 @@ export const metadata: Metadata = { title: t(partner.home.title) };
  * existe com o parceiro ACTIVO e o papel `partner` (decidido pela base).
  */
 export default function PartnerHomePage() {
+  return (
+    <Suspense fallback={<EntryLoading />}>
+      <PartnerEntry />
+    </Suspense>
+  );
+}
+
+/** R2: o enquadramento do Partner Portal só é desenhado depois de o perfil ser conhecido. */
+async function PartnerEntry() {
+  if (!isPortalEnabled()) notFound();
+  if ((await requirePartnerEntry()) === "staff_account") return <StaffAccountNotice />;
   const h = partner.home;
   return (
     <PartnerShell title={t(h.title)} intro={t(h.intro)}>
-      <Suspense fallback={<Loading />}>
-        <PartnerHome />
-      </Suspense>
+      <PartnerHome />
     </PartnerShell>
   );
 }
 
 async function PartnerHome() {
-  if (!isPortalEnabled()) notFound();
-  if ((await requirePartnerEntry()) === "staff_account") return <StaffAccountNotice />;
   const result = await getMyPartner();
   const h = partner.home;
   const sending = t(portalAuth.common.sending);

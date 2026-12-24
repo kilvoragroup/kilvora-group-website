@@ -64,6 +64,7 @@ export const portalClient = {
   },
   /** UX-PREMIUM.R1 — conta interna nas entradas de MY KILVORA e do Partner Portal. */
   staffAccount: {
+    eyebrow: v("Conta interna", "Conta interna"),
     title: v(
       "Esta área destina-se a clientes e parceiros",
       "Esta área é para clientes e parceiros",
