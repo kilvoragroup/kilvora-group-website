@@ -31,8 +31,11 @@ export const portalAuth = {
     backToSite: v("Voltar ao website", "Voltar ao site"),
   },
   signIn: {
-    title: v("Entrar na área de cliente", "Entrar na área do cliente"),
-    intro: v("Aceda aos seus pedidos e à sua conta.", "Acesse seus pedidos e sua conta."),
+    title: v("Entrar na KILVORA", "Entrar na KILVORA"),
+    intro: v(
+      "Utilize as credenciais da sua conta KILVORA.",
+      "Use as credenciais da sua conta KILVORA.",
+    ),
     submit: v("Entrar", "Entrar"),
     forgot: v("Esqueceu-se da palavra-passe?", "Esqueceu a senha?"),
     noAccount: v("Ainda não tem conta? Criar conta", "Ainda não tem conta? Criar conta"),
