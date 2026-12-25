@@ -41,3 +41,14 @@
 ## UX-PREMIUM (2026-12-23)
 
 Ver `documentacao/engenharia/ux-premium.md`. Acréscimos aos tokens: `--ds-elevated` (superfície elevada, com utilitário `bg-elevated`), sombras `--elevation-sm|md|lg` (`shadow-card`, `shadow-raised`, `shadow-float`, variam com o tema), `--hero-overlay` (véu navy do hero, único para os dois temas) e larguras da barra lateral (`--spacing-sidebar`, `--spacing-sidebar-collapsed`). Tokens que não são cores não usam o prefixo `--ds-` (o teste de tokens exige utilitário de cor para cada `--ds-*`).
+
+## WEB-PREMIUM-02 (2026-12-25)
+
+- Novo token semântico `--ds-gold` (utilitários `text-gold`, `bg-gold`, `border-gold`, com
+  `--color-gold-foreground`): claro `#956214` (bronze, contraste AA sobre branco) e escuro/automático
+  `#f4ce7e` (dourado da proposta premium aprovada). Usado na iconografia SVG de destaque, réguas de
+  resolução/resposta e cartões de campanha. Teste `tokens.test.ts` cobre os três temas.
+- Componentes partilhados novos: `Stars`, `ReviewsBlock`, `CampaignSlot`/`CampaignCard`,
+  `FaqCenter`, `ProductFaq`, `ImageGallery` (lightbox `<dialog>` com teclado), `MediaLibrary`
+  (vídeo só após clique, legendas `.vtt`), `RelatedProducts`. Secções sem conteúdo publicado não são
+  renderizadas (sem espaços vazios nem conteúdo fictício).

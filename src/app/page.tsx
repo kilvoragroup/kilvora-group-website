@@ -1,7 +1,20 @@
+import { Suspense } from "react";
+
 import { LinkButton } from "@/components/button";
+import { CampaignSlot } from "@/components/campaign-slot";
+import { ReviewsBlock } from "@/components/reviews-block";
 import { Card } from "@/components/card";
 import { Hero } from "@/components/hero";
-import { ArrowRightIcon, GlobeIcon, LayersIcon, StoreIcon, UsersIcon } from "@/components/icons";
+import {
+  ArrowRightIcon,
+  GlobeIcon,
+  LayersIcon,
+  MessageIcon,
+  PlayIcon,
+  SearchIcon,
+  StoreIcon,
+  UsersIcon,
+} from "@/components/icons";
 import { MediaFigure } from "@/components/media-figure";
 import { Section } from "@/components/section";
 import { media } from "@/config/media";
@@ -13,7 +26,11 @@ export default function Home() {
   const { about, areas, common, pages, products, productsIntro, websites } = getContent();
   const lowestPrice = Math.min(...websites.plans.map((plan) => plan.priceKz));
   const hcm = products.find((product) => product.slug === "kilvora-hcm") ?? products[0];
-  const productIcon = { "kilvora-core": <LayersIcon />, "kilvora-hcm": <UsersIcon /> } as const;
+  const productIcon = {
+    "kilvora-core": <LayersIcon />,
+    "kilvora-hcm": <UsersIcon />,
+    "kilvora-pos": <StoreIcon />,
+  } as const;
 
   return (
     <>
@@ -34,6 +51,10 @@ export default function Home() {
           </>
         }
       />
+
+      <Suspense>
+        <CampaignSlot position="home-destaque" />
+      </Suspense>
 
       <Section id="areas" eyebrow={pages.areas.title} title={pages.areas.intro}>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -77,7 +98,9 @@ export default function Home() {
             <div>
               <h3 className="text-title flex items-center gap-2 font-semibold">
                 <StoreIcon className="text-highlight size-5" />
-                {common.ecosystem.posName}
+                <a href={productHref("kilvora-pos")} className="hover:underline">
+                  {common.ecosystem.posName}
+                </a>
               </h3>
               <p className="text-muted-foreground mt-2 text-pretty">{common.ecosystem.posNote}</p>
               <p className="border-warning bg-warning/15 mt-4 inline-flex rounded-full border px-3 py-1 text-xs font-semibold">
@@ -108,7 +131,7 @@ export default function Home() {
       </Section>
 
       <Section id="produtos" tone="muted" eyebrow={pages.products.title} title={productsIntro}>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-4 md:grid-cols-3">
           {products.map((product) => (
             <li key={product.slug} className="flex">
               <Card
@@ -124,6 +147,14 @@ export default function Home() {
         </ul>
       </Section>
 
+      <Suspense>
+        <CampaignSlot position="home-faixa" />
+      </Suspense>
+
+      <Suspense>
+        <ReviewsBlock product="todos" />
+      </Suspense>
+
       <Section id="posicionamento" eyebrow="Sobre" title={about.positioning}>
         <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
           {about.differentiators.map((item) => (
@@ -136,6 +167,38 @@ export default function Home() {
         <LinkButton href="/sobre" variant="outline" className="mt-10">
           {common.cta.learnMore}
         </LinkButton>
+      </Section>
+
+      <Section id="apoio" tone="muted" eyebrow="Apoio" title="Respostas, formação e relacionamento">
+        <ul className="grid gap-4 md:grid-cols-3">
+          <li className="flex">
+            <Card
+              className="w-full"
+              icon={<SearchIcon className="text-gold" />}
+              title="Perguntas frequentes"
+              description="Respostas pesquisáveis sobre a KILVORA GROUP, os produtos, o MY KILVORA, o suporte e a contratação, com fonte e data de revisão."
+              href="/perguntas-frequentes"
+            />
+          </li>
+          <li className="flex">
+            <Card
+              className="w-full"
+              icon={<PlayIcon className="text-gold" />}
+              title="Media & Academy"
+              description="Biblioteca de vídeos institucionais, demonstrações, tutoriais e formação, à medida que os conteúdos são aprovados."
+              href="/academia"
+            />
+          </li>
+          <li className="flex">
+            <Card
+              className="w-full"
+              icon={<MessageIcon className="text-gold" />}
+              title="Reclamações e sugestões"
+              description="Canal de relacionamento com protocolo único, acompanhamento e resposta da equipa."
+              href="/relacionamento"
+            />
+          </li>
+        </ul>
       </Section>
 
       <Section

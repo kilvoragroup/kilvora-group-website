@@ -1452,6 +1452,85 @@ export type Database = {
         };
         Returns: undefined;
       };
+      web_admin_campaign_stats: { Args: { p_days: number }; Returns: Json };
+      web_admin_campaigns: { Args: Record<PropertyKey, never>; Returns: Json };
+      web_admin_faq: { Args: Record<PropertyKey, never>; Returns: Json };
+      web_admin_feedback: { Args: { p_status?: string }; Returns: Json };
+      web_admin_feedback_detail: { Args: { p_id: string }; Returns: Json };
+      web_admin_media: { Args: Record<PropertyKey, never>; Returns: Json };
+      web_admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json };
+      web_admin_moderate_review: {
+        Args: { p_action: string; p_expected_version: number; p_id: string; p_text: string };
+        Returns: Json;
+      };
+      web_admin_reviews: { Args: { p_status?: string }; Returns: Json };
+      web_admin_save_campaign: {
+        Args: { p_data: Json; p_expected_version: number; p_id: string };
+        Returns: Json;
+      };
+      web_admin_save_faq: {
+        Args: { p_data: Json; p_expected_version: number; p_id: string };
+        Returns: Json;
+      };
+      web_admin_save_media: {
+        Args: { p_data: Json; p_expected_version: number; p_id: string };
+        Returns: Json;
+      };
+      web_admin_update_feedback: {
+        Args: {
+          p_assign_self: boolean;
+          p_expected_version: number;
+          p_id: string;
+          p_note: string;
+          p_note_public: boolean;
+          p_priority: string;
+          p_resolution: string;
+          p_sd_reference: string;
+          p_status: string;
+        };
+        Returns: Json;
+      };
+      web_client_media: { Args: { p_product: string }; Returns: Json };
+      web_faq_vote: { Args: { p_key: string; p_useful: boolean }; Returns: Json };
+      web_feedback_reply: { Args: { p_id: string; p_message: string }; Returns: Json };
+      web_feedback_sd_link: { Args: { p_id: string }; Returns: Json };
+      web_my_feedback: { Args: Record<PropertyKey, never>; Returns: Json };
+      web_my_feedback_detail: { Args: { p_id: string }; Returns: Json };
+      web_my_reviews: { Args: Record<PropertyKey, never>; Returns: Json };
+      web_public_campaigns: {
+        Args: { p_market: string; p_position: string; p_product: string };
+        Returns: Json;
+      };
+      web_public_faq: { Args: Record<PropertyKey, never>; Returns: Json };
+      web_public_media: { Args: { p_product: string }; Returns: Json };
+      web_public_reviews: { Args: { p_product: string }; Returns: Json };
+      web_submit_feedback: {
+        Args: {
+          p_account_id: string;
+          p_company: string;
+          p_consent_contact: boolean;
+          p_consent_privacy: boolean;
+          p_contact_name: string;
+          p_description: string;
+          p_kind: string;
+          p_phone: string;
+          p_product: string;
+          p_subject: string;
+        };
+        Returns: Json;
+      };
+      web_submit_review: {
+        Args: {
+          p_comment: string;
+          p_company: string;
+          p_consent: boolean;
+          p_display_name: string;
+          p_product: string;
+          p_rating: number;
+        };
+        Returns: Json;
+      };
+      web_track_campaign: { Args: { p_id: string; p_kind: string }; Returns: boolean };
     };
     Enums: {
       account_status: "activa" | "arquivada";

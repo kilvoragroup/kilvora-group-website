@@ -42,6 +42,15 @@ export const mainNav: NavItem[] = [
 ];
 
 /**
+ * Recursos de apoio (WEB-PREMIUM-02): rodapé e sitemap. Fora do menu principal aprovado.
+ */
+export const resourceNav: NavLink[] = [
+  { label: "Perguntas frequentes", href: "/perguntas-frequentes" },
+  { label: "Media & Academy", href: "/academia" },
+  { label: v("Reclamações e sugestões", "Reclamações e sugestões"), href: "/relacionamento" },
+];
+
+/**
  * Rotas da área de clientes — RESERVADAS para W3 (portal de clientes).
  * Não existem páginas nem autenticação nesta fase.
  */
@@ -77,7 +86,7 @@ export function getNavigation(
     ...navActions,
     signIn: { ...navActions.signIn, available: portalEnabled },
   };
-  return { main: resolve(mainNav, locale), actions };
+  return { main: resolve(mainNav, locale), resources: resolve(resourceNav, locale), actions };
 }
 
 export type ResolvedNavItem = ReturnType<typeof getNavigation>["main"][number];
@@ -108,6 +117,7 @@ export function publicPaths(): string[] {
     paths.add(normalize(item.href));
     for (const child of item.children ?? []) paths.add(normalize(child.href));
   }
+  for (const link of resourceNav) paths.add(normalize(link.href));
   return [...paths];
 }
 

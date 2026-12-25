@@ -20,3 +20,17 @@ export const commercialPaths = { home: "/interno/comercial" } as const;
 export function commercialDetailPath(ticketId: string): string {
   return `/interno/comercial/${encodeURIComponent(ticketId)}`;
 }
+
+/** Conteúdos e relacionamento (WEB-PREMIUM-02). */
+export const webAdminPaths = {
+  home: "/interno/conteudos",
+  reviews: "/interno/conteudos/avaliacoes",
+  campaigns: "/interno/conteudos/campanhas",
+  media: "/interno/conteudos/media",
+  faq: "/interno/conteudos/faq",
+  relationship: "/interno/relacionamento",
+} as const;
+
+export function staffRelationshipPath(id: string): string {
+  return `/interno/relacionamento/${encodeURIComponent(id)}`;
+}

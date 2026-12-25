@@ -155,8 +155,15 @@ select tables_are('private',
                else array[]::text[] end
        || case when to_regclass('private.wc_demos') is not null
                then array['wc_demos', 'wc_simulations', 'wc_feedback', 'wc_events']
+               else array[]::text[] end
+       || case when to_regclass('private.web_reviews') is not null
+               then array['web_reviews', 'web_feedback', 'web_feedback_events', 'web_campaigns', 'web_media',
+                          'web_faq_entries', 'web_faq_votes']
+               else array[]::text[] end
+       || case when to_regclass('private.web_campaign_stats') is not null
+               then array['web_campaign_stats', 'web_track_buckets']
                else array[]::text[] end end,
-  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4; 10 tabelas G1 com a M5; 14 tabelas sd_* com a M6; 9 tabelas pt_* e team_status_changes com a M7; 10 tabelas pb_* com a M8; 4 tabelas wc_* com a M9)');
+  'S1: private contém exactamente as 3 tabelas da M1 (e system_bootstrap com a M2; auth_invite_facts com a M4; 10 tabelas G1 com a M5; 14 tabelas sd_* com a M6; 9 tabelas pt_* e team_status_changes com a M7; 10 tabelas pb_* com a M8; 4 tabelas wc_* com a M9; 7 tabelas web_* com a M10; 2 tabelas de contagem com a M11)');
 
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace

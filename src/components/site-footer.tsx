@@ -12,7 +12,7 @@ const footerLink =
   "text-inverse-muted hover:text-inverse-foreground underline-offset-4 hover:underline";
 
 export function SiteFooter() {
-  const { main } = getNavigation();
+  const { main, resources } = getNavigation();
   const { common } = getContent();
   const whatsapp = publicWhatsapp();
   const groups = main.filter((item) => item.children?.length);
@@ -56,6 +56,20 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2 text-sm">
               {pagesLinks.map((item) => (
                 <li key={item.id}>
+                  <Link href={item.href} className={footerLink}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-labelledby="rodape-apoio">
+            <h2 id="rodape-apoio" className="text-sm font-semibold">
+              Apoio
+            </h2>
+            <ul className="mt-4 space-y-2 text-sm">
+              {resources.map((item) => (
+                <li key={item.href}>
                   <Link href={item.href} className={footerLink}>
                     {item.label}
                   </Link>
