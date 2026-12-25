@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { buttonClasses } from "@/components/button";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { myKilvora } from "@/content/my-kilvora";
+import { webPremium } from "@/content/web-premium";
 import { portalClient, portalClientStatus, ticketStatusLabels } from "@/content/portal-client";
 import type { TicketStatus } from "@/domain/portal/types";
 import { cx } from "@/lib/cx";
@@ -34,6 +35,10 @@ export function PortalShell({
     { href: portalPaths.documents, label: t(nav.documents) },
     { href: portalPaths.notifications, label: t(nav.notifications) },
     { href: portalPaths.support, label: t(nav.support) },
+    // WEB-PREMIUM-02: relacionamento, avaliações e Academy.
+    { href: portalPaths.relationship, label: "Relacionamento" },
+    { href: portalPaths.reviews, label: t(webPremium.clientReviews.title) },
+    { href: portalPaths.academy, label: "Academy" },
     { href: portalPaths.account, label: t(nav.account) },
   ];
   return (

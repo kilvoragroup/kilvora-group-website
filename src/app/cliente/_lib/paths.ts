@@ -14,7 +14,16 @@ export const portalPaths = {
   // Integração comercial HCM (WC.INT-HCM)
   demo: "/cliente/demonstracao",
   proposal: "/cliente/proposta",
+  // WEB-PREMIUM-02
+  relationship: "/cliente/relacionamento",
+  reviews: "/cliente/avaliacoes",
+  academy: "/cliente/academia",
 } as const;
+
+/** Detalhe de um registo de relacionamento (reclamação, sugestão, elogio, informação). */
+export function relationshipPath(id: string): string {
+  return `/cliente/relacionamento/${encodeURIComponent(id)}`;
+}
 
 export function ticketPath(id: string): string {
   return `/cliente/pedidos/${encodeURIComponent(id)}`;

@@ -45,9 +45,19 @@ describe("navegação principal", () => {
     ]);
   });
 
-  it("o painel Produtos tem apenas Kilvora Core e Kilvora HCM", () => {
+  it("o painel Produtos tem Kilvora Core, Kilvora HCM e Kilvora POS (em desenvolvimento)", () => {
     const panel = getNavigation("pt-AO").main.find((item) => item.id === "produtos");
-    expect(panel?.children?.map((child) => child.label)).toEqual(["Kilvora Core", "Kilvora HCM"]);
+    expect(panel?.children?.map((child) => child.label)).toEqual([
+      "Kilvora Core",
+      "Kilvora HCM",
+      "Kilvora POS",
+    ]);
+  });
+
+  it("os recursos de apoio (FAQ, Media & Academy, relacionamento) entram no sitemap", () => {
+    const resources = getNavigation("pt-AO").resources.map((item) => item.href);
+    expect(resources).toEqual(["/perguntas-frequentes", "/academia", "/relacionamento"]);
+    for (const path of resources) expect(publicPaths()).toContain(path);
   });
 
   it("não ultrapassa dois níveis", () => {

@@ -11,7 +11,7 @@ import { consolePaths } from "@/lib/portal/dal";
 import { signOutAction } from "../../cliente/actions";
 import { t } from "../../cliente/_lib/text";
 import { partnerAdminPaths } from "../../parceiro/_lib/paths";
-import { commercialPaths, supportPaths } from "../_lib/paths";
+import { commercialPaths, supportPaths, webAdminPaths } from "../_lib/paths";
 
 /**
  * Enquadramento da consola interna (A4). Componente de servidor SEM leitura de sessão: cada
@@ -35,6 +35,8 @@ export function ConsoleShell({
         { href: supportPaths.queue, label: t(support.agent.nav) },
         { href: partnerAdminPaths.home, label: t(partner.admin.nav) },
         { href: commercialPaths.home, label: t(commercialHcm.console.nav) },
+        { href: webAdminPaths.home, label: "Conteúdos" },
+        { href: webAdminPaths.relationship, label: "Relacionamento" },
       ]
     : [];
   return (

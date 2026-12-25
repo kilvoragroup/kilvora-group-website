@@ -105,6 +105,42 @@ create function pg_temp.m9_rpcs()
                'wc_admin_demos', 'wc_admin_commercial', 'wc_admin_set_demo', 'wc_admin_feedback_summary']
 $fn$;
 
+-- WEB-PREMIUM-02 (M10) aplicada? (avaliações, relacionamento, campanhas, media e FAQ: private.web_* e RPCs web_*)
+create function pg_temp.m10_applied()
+  returns boolean language sql stable as $fn$
+  select to_regclass('private.web_reviews') is not null
+$fn$;
+
+create function pg_temp.m10_rpcs()
+  returns text[] language sql immutable as $fn$
+  select array['web_public_reviews', 'web_public_campaigns', 'web_public_media', 'web_public_faq',
+               'web_submit_review', 'web_my_reviews', 'web_submit_feedback', 'web_my_feedback',
+               'web_my_feedback_detail', 'web_feedback_reply', 'web_client_media', 'web_faq_vote',
+               'web_admin_reviews', 'web_admin_moderate_review', 'web_admin_campaigns', 'web_admin_save_campaign',
+               'web_admin_media', 'web_admin_save_media', 'web_admin_faq', 'web_admin_save_faq',
+               'web_admin_metrics', 'web_admin_feedback', 'web_admin_feedback_detail', 'web_admin_update_feedback']
+$fn$;
+
+-- WEB-PREMIUM-02.R1 (M11) aplicada? (C9-R/C9-W: excepção anónima nominal; ligação SD)
+create function pg_temp.m11_applied()
+  returns boolean language sql stable as $fn$
+  select to_regclass('private.web_campaign_stats') is not null
+$fn$;
+
+create function pg_temp.m11_rpcs()
+  returns text[] language sql immutable as $fn$
+  select array['web_track_campaign', 'web_admin_campaign_stats', 'web_feedback_sd_link']
+$fn$;
+
+-- Excepção C9-R/C9-W (DP-WEB-17/18): as ÚNICAS funções executáveis por anon com a M11.
+create function pg_temp.m11_anon_allowed()
+  returns text[] language sql stable as $fn$
+  select case when pg_temp.m11_applied()
+              then array['web_public_reviews(text)', 'web_public_campaigns(text,text,text)', 'web_public_media(text)',
+                         'web_public_faq()', 'web_track_campaign(uuid,text)']
+              else array[]::text[] end
+$fn$;
+
 create function pg_temp.m8_rpcs()
   returns text[] language sql immutable as $fn$
   select array['pb_mfa_status', 'pb_request_mfa_recovery', 'pb_my_commissions', 'pb_my_commission_terms', 'pb_my_library', 'pb_training',
@@ -212,8 +248,9 @@ select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.p
           then array['pt_is_commercial', 'pt_owns_partner', 'pt_is_active_partner', 'pt_is_partner',
                      'pt_can_view', 'pt_prospect_taken']
           else array[]::text[] end
-  || case when pg_temp.m8_applied() then array['pb_is_entitled_partner'] else array[]::text[] end,
-  'C5/G2: portal_guard é dono exactamente das 6 funções auxiliares (+ has_role e can_view_account_ticket com a M5; + 8 auxiliares sd_* com a M6; + 6 auxiliares pt_* com a M7; + pb_is_entitled_partner com a M8)');
+  || case when pg_temp.m8_applied() then array['pb_is_entitled_partner'] else array[]::text[] end
+  || case when pg_temp.m10_applied() then array['web_is_customer', 'web_can_view_metrics'] else array[]::text[] end,
+  'C5/G2: portal_guard é dono exactamente das 6 funções auxiliares (+ has_role e can_view_account_ticket com a M5; + 8 auxiliares sd_* com a M6; + 6 auxiliares pt_* com a M7; + pb_is_entitled_partner com a M8; + web_is_customer e web_can_view_metrics com a M10)');
 
 select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.proowner) = 'portal_definer' $$,
   array['require_user', 'write_audit', 'next_ticket_reference', 'create_ticket', 'add_ticket_message',
@@ -237,8 +274,12 @@ select set_eq($$ select p.proname::text from pg_proc p where pg_get_userbyid(p.p
   || case when pg_temp.m8_applied()
           then pg_temp.m8_rpcs() || array['pb_require_admin', 'pb_reason', 'pb_commission_compute', 'pb_visible_course']
           else array[]::text[] end
-  || case when pg_temp.m9_applied() then pg_temp.m9_rpcs() || array['wc_add_event', 'wc_reason'] else array[]::text[] end,
-  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4; + 32 RPCs G1 e require_client com a M5; + 48 RPCs sd_* e 10 funções internas com a M6; + 30 RPCs e 8 funções internas com a M7; + 37 RPCs pb_* e 4 funções internas com a M8; + 8 RPCs wc_* e 2 funções internas com a M9)');
+  || case when pg_temp.m9_applied() then pg_temp.m9_rpcs() || array['wc_add_event', 'wc_reason'] else array[]::text[] end
+  || case when pg_temp.m10_applied()
+          then pg_temp.m10_rpcs() || array['web_text', 'web_hash', 'web_feedback_event']
+          else array[]::text[] end
+  || case when pg_temp.m11_applied() then pg_temp.m11_rpcs() else array[]::text[] end,
+  'C6/G2: portal_definer é dono exactamente das 13 RPCs e 3 funções internas (+ 2 RPCs F2 com a M4; + 32 RPCs G1 e require_client com a M5; + 48 RPCs sd_* e 10 funções internas com a M6; + 30 RPCs e 8 funções internas com a M7; + 37 RPCs pb_* e 4 funções internas com a M8; + 8 RPCs wc_* e 2 funções internas com a M9; + 24 RPCs web_* e 3 funções internas com a M10; + 3 RPCs web_* com a M11)');
 
 select is_empty($$
   select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -256,8 +297,10 @@ select is_empty($$
   where n.nspname in ('public', 'private')
     and (p.proacl is null or exists (
       select 1 from aclexplode(p.proacl) a
-      where a.grantee = 0 or a.grantee in (select oid from pg_roles where rolname in ('anon', 'service_role'))))
-$$, 'C9/F2: nenhuma função com EXECUTE para PUBLIC, anon ou service_role');
+      where a.grantee = 0 or a.grantee in (select oid from pg_roles where rolname = 'service_role')
+         or (a.grantee in (select oid from pg_roles where rolname = 'anon')
+             and not (p.oid::regprocedure::text = any (pg_temp.m11_anon_allowed())))))
+$$, 'C9/F2: nenhuma função com EXECUTE para PUBLIC ou service_role; anon só nas 5 excepções nominais C9-R/C9-W da M11');
 
 select set_eq($$
   select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -274,8 +317,10 @@ $$, array['jwt_claims', 'jwt_sub', 'jwt_aal', 'jwt_role',
   || case when pg_temp.m6_applied() then pg_temp.m6_rpcs() else array[]::text[] end
   || case when pg_temp.m7_applied() then pg_temp.m7_rpcs() else array[]::text[] end
   || case when pg_temp.m8_applied() then pg_temp.m8_rpcs() else array[]::text[] end
-  || case when pg_temp.m9_applied() then pg_temp.m9_rpcs() else array[]::text[] end,
-  'C10: authenticated executa exactamente as funções aprovadas (+ RPCs G1, jwt_email, has_role e can_view_account_ticket com a M5; + 48 RPCs sd_* com a M6; + 30 RPCs com a M7; + 37 RPCs pb_* com a M8; + 8 RPCs wc_* com a M9)');
+  || case when pg_temp.m9_applied() then pg_temp.m9_rpcs() else array[]::text[] end
+  || case when pg_temp.m10_applied() then pg_temp.m10_rpcs() else array[]::text[] end
+  || case when pg_temp.m11_applied() then pg_temp.m11_rpcs() else array[]::text[] end,
+  'C10: authenticated executa exactamente as funções aprovadas (+ RPCs G1, jwt_email, has_role e can_view_account_ticket com a M5; + 48 RPCs sd_* com a M6; + 30 RPCs com a M7; + 37 RPCs pb_* com a M8; + 8 RPCs wc_* com a M9; + 24 RPCs web_* com a M10)');
 
 select is_empty($$
   select p.proname::text from pg_proc p

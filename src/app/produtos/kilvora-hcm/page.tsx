@@ -1,9 +1,14 @@
 import Image from "next/image";
+import { Suspense } from "react";
 
 import { LinkButton } from "@/components/button";
 import { Hero } from "@/components/hero";
 import { CheckIcon } from "@/components/icons";
-import { MediaFigure } from "@/components/media-figure";
+import { CampaignSlot } from "@/components/campaign-slot";
+import { ImageGallery } from "@/components/image-gallery";
+import { ProductFaq } from "@/components/product-faq";
+import { RelatedProducts } from "@/components/related-products";
+import { ReviewsBlock } from "@/components/reviews-block";
 import { ProcessSteps } from "@/components/process-steps";
 import { Section } from "@/components/section";
 import { isHcmPricingPublic } from "@/config/commercial";
@@ -15,6 +20,7 @@ import { annualPrice, formatMoney } from "@/domain/hcm-pricing";
 import { pageMetadata } from "@/lib/metadata";
 
 import { portalPaths } from "../../cliente/_lib/paths";
+import { ProductMedia, galleryLabels } from "../_components/product-page";
 import { FeatureExplorer } from "./_components/feature-explorer";
 import { PricingSimulator } from "./_components/pricing-simulator";
 
@@ -79,6 +85,10 @@ export default function KilvoraHcmPage() {
         }
       />
 
+      <Suspense>
+        <CampaignSlot position="produto-faixa" product="hcm" />
+      </Suspense>
+
       <Section id="visao-geral" title={page.benefitsTitle} status={page.status}>
         <p
           role="note"
@@ -129,10 +139,15 @@ export default function KilvoraHcmPage() {
         eyebrow={common.media.illustrative}
         title={common.ecosystem.hcmIllustrationsTitle}
       >
-        <div className="grid gap-8 lg:grid-cols-2">
-          <MediaFigure asset={media.hcmDashboard} caption={common.ecosystem.hcmCaption} />
-          <MediaFigure asset={media.hcmRecrutamento} caption={common.ecosystem.hcmSecondCaption} />
-        </div>
+        <ImageGallery
+          labels={galleryLabels()}
+          items={[
+            { asset: media.hcmDashboard, caption: common.ecosystem.hcmCaption },
+            { asset: media.hcmColaboradores, caption: "Kilvora HCM — gestão de colaboradores" },
+            { asset: media.hcmRecrutamento, caption: common.ecosystem.hcmSecondCaption },
+            { asset: media.hcmPortalColaborador, caption: "Kilvora HCM — portal do colaborador" },
+          ]}
+        />
       </Section>
 
       <Section id="capturas" tone="muted" title={page.gallery.title}>
@@ -422,6 +437,20 @@ export default function KilvoraHcmPage() {
       <Section id="arranque" tone="muted" title="Da demonstração ao arranque">
         <ProcessSteps steps={page.steps} />
       </Section>
+
+      <Suspense>
+        <ProductMedia product="hcm" />
+      </Suspense>
+
+      <Suspense>
+        <ReviewsBlock product="hcm" tone="muted" />
+      </Suspense>
+
+      <Suspense>
+        <ProductFaq area="hcm" name="Kilvora HCM" limit={10} />
+      </Suspense>
+
+      <RelatedProducts current="hcm" title="Produtos e serviços relacionados" />
 
       <Section
         id="contacto"

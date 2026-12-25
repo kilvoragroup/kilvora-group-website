@@ -7,7 +7,7 @@
  */
 import { v, type ContentStatus, type Text } from "./types";
 
-export const productSlugs = ["kilvora-core", "kilvora-hcm"] as const;
+export const productSlugs = ["kilvora-core", "kilvora-hcm", "kilvora-pos"] as const;
 export type ProductSlug = (typeof productSlugs)[number];
 
 export type Product = {
@@ -53,6 +53,21 @@ export const products: Record<ProductSlug, Product> = {
     },
     notice:
       "As funcionalidades e a disponibilidade comercial do Kilvora HCM estão em validação e serão publicadas após confirmação.",
+  },
+  "kilvora-pos": {
+    slug: "kilvora-pos",
+    name: "Kilvora POS",
+    category: v("Ponto de venda e gestão comercial", "Ponto de venda e gestão comercial"),
+    description: {
+      status: "provisorio",
+      source: "Proposta visual premium (R4) e imagens ilustrativas aprovadas (UX-PREMIUM)",
+      text: v(
+        "O Kilvora POS é a solução de ponto de venda e gestão comercial da KILVORA GROUP, em desenvolvimento como produto autónomo.",
+        "O Kilvora POS é a solução de ponto de venda e gestão comercial da KILVORA GROUP, em desenvolvimento como produto autônomo.",
+      ),
+    },
+    notice:
+      "Produto em desenvolvimento. As funcionalidades, os planos e a disponibilidade comercial do Kilvora POS serão publicados após validação; as imagens são ilustrativas, com dados fictícios.",
   },
 };
 

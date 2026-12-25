@@ -9,6 +9,8 @@
  * Regras de contraste (WCAG AA, validadas em src/styles/tokens.test.ts):
  * - Laranja (`accent`) usa sempre texto navy (`accent-foreground`).
  * - Verde de marca (`highlight`) só em elementos gráficos ou com texto navy.
+ * - Dourado institucional (`gold`, WEB-PREMIUM-02): iconografia e filetes; claro #956214 (5,6:1 sobre
+ *   branco), escuro #f4ce7e (11:1 sobre navy). Texto sobre `bg-gold` sempre `gold-foreground`.
  * - Superfícies navy (`inverse`) usam anel de foco laranja (data-tone="inverse").
  *
  * Tema: segue o sistema; pode ser forçado com <html data-theme="light|dark"> (selector de
@@ -38,6 +40,8 @@
   --ds-accent-foreground: #0b1f3a;
   --ds-highlight: #16a34a;
   --ds-highlight-foreground: #0b1f3a;
+  --ds-gold: #956214;
+  --ds-gold-foreground: #ffffff;
 
   /* Superfície institucional navy (hero, faixas de destaque) */
   --ds-inverse: #0b1f3a;
@@ -95,6 +99,8 @@
     --ds-accent-foreground: #0b1f3a;
     --ds-highlight: #22c55e;
     --ds-highlight-foreground: #071426;
+    --ds-gold: #f4ce7e;
+    --ds-gold-foreground: #071426;
 
     --ds-inverse: #0b1f3a;
     --ds-inverse-foreground: #f1f5f9;
@@ -143,6 +149,8 @@
   --ds-accent-foreground: #0b1f3a;
   --ds-highlight: #22c55e;
   --ds-highlight-foreground: #071426;
+  --ds-gold: #f4ce7e;
+  --ds-gold-foreground: #071426;
 
   --ds-inverse: #0b1f3a;
   --ds-inverse-foreground: #f1f5f9;
@@ -189,6 +197,8 @@
   --color-accent-foreground: var(--ds-accent-foreground);
   --color-highlight: var(--ds-highlight);
   --color-highlight-foreground: var(--ds-highlight-foreground);
+  --color-gold: var(--ds-gold);
+  --color-gold-foreground: var(--ds-gold-foreground);
   --color-inverse: var(--ds-inverse);
   --color-inverse-foreground: var(--ds-inverse-foreground);
   --color-inverse-muted: var(--ds-inverse-muted);

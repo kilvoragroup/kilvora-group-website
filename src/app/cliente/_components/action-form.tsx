@@ -38,6 +38,7 @@ export type FieldSpec =
       readonly maxLength: number;
       readonly required?: boolean;
       readonly rows?: number;
+      readonly defaultValue?: string;
     }
   | {
       readonly kind: "select";
@@ -46,6 +47,15 @@ export type FieldSpec =
       readonly hint?: string;
       readonly options: readonly { readonly value: string; readonly label: string }[];
       readonly defaultValue?: string;
+    }
+  | {
+      /** Consentimentos e opções sim/não: o valor enviado é `on` quando marcado. */
+      readonly kind: "checkbox";
+      readonly name: string;
+      readonly label: string;
+      readonly hint?: string;
+      readonly required?: boolean;
+      readonly defaultChecked?: boolean;
     };
 
 export function ActionForm({
@@ -96,11 +106,45 @@ export function ActionForm({
               label={field.label}
               hint={field.hint}
               error={error}
-              defaultValue={sent[field.name]}
+              defaultValue={sent[field.name] ?? field.defaultValue}
               maxLength={field.maxLength}
               rows={field.rows ?? 4}
               required={field.required}
             />
+          );
+        }
+        if (field.kind === "checkbox") {
+          const hintId = field.hint ? `${fieldId}-dica` : undefined;
+          const errorId = error ? `${fieldId}-erro` : undefined;
+          return (
+            <div key={field.name} className="grid gap-1">
+              <label htmlFor={fieldId} className="flex items-start gap-3 text-sm">
+                <input
+                  id={fieldId}
+                  name={field.name}
+                  type="checkbox"
+                  required={field.required}
+                  aria-required={field.required || undefined}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
+                  defaultChecked={
+                    state.status === "error" ? sent[field.name] === "on" : field.defaultChecked
+                  }
+                  className="accent-primary mt-1 size-4 shrink-0"
+                />
+                <span>{field.label}</span>
+              </label>
+              {field.hint && (
+                <p id={hintId} className="text-muted-foreground ml-7 text-xs">
+                  {field.hint}
+                </p>
+              )}
+              {error && (
+                <p id={errorId} className="text-danger ml-7 text-xs">
+                  {error}
+                </p>
+              )}
+            </div>
           );
         }
         if (field.kind === "select") {
