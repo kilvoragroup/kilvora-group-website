@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } f
 import { activeState, type ResolvedNavItem } from "@/config/navigation";
 import { cx } from "@/lib/cx";
 
+import { AccountLink, type AccountTarget } from "./account-link";
 import { buttonClasses } from "./button";
 import { ChevronDownIcon, CloseIcon, MenuIcon } from "./icons";
 
@@ -26,19 +27,13 @@ type MobileNavProps = {
   /** Selector de tema dentro do painel (em ecrãs estreitos não cabe no cabeçalho). */
   themeToggle?: ReactNode;
   /** Só definido com o portal activo (P1); ausente → «Em breve», sem ligação. */
-  signInHref?: string;
+  account?: Promise<AccountTarget>;
 };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Menu móvel expansível e acessível (abaixo de `lg`). */
-export function MobileNav({
-  items,
-  labels,
-  proposalHref,
-  signInHref,
-  themeToggle,
-}: MobileNavProps) {
+export function MobileNav({ items, labels, proposalHref, account, themeToggle }: MobileNavProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -198,14 +193,12 @@ export function MobileNav({
 
           <div className="border-border mt-6 grid gap-3 border-t pt-6">
             {themeToggle && <div className="flex justify-center sm:hidden">{themeToggle}</div>}
-            {signInHref ? (
-              <Link
-                href={signInHref}
-                onNavigate={() => close()}
+            {account ? (
+              <AccountLink
+                account={account}
+                onNavigateAction={() => close()}
                 className={buttonClasses("outline", "lg", "w-full")}
-              >
-                {labels.signIn}
-              </Link>
+              />
             ) : (
               <p className="text-muted-foreground flex min-h-11 items-center gap-2 px-2">
                 <span>{labels.signIn}</span>

@@ -76,17 +76,22 @@
 
 /* Áreas de trabalho (portais e consola) têm navegação própria: escondem a navegação pública,
    o rodapé e o WhatsApp do website (UX-PREMIUM). Fora de camadas para prevalecer sobre os
-   utilitários de visualização (`contents`, `flex`). */
-body:has([data-workspace]) [data-public-only] {
+   utilitários de visualização (`contents`, `flex`).
+   UX-PREMIUM.R3: só conta uma área de trabalho VISÍVEL. Com `cacheComponents`, o Next 16
+   preserva a rota anterior oculta (Activity, `display: none !important`); sem esta exclusão, ao
+   regressar a uma página pública por navegação suave o cabeçalho público ficava escondido. */
+body:has([data-workspace]:not([style*="display: none"], [style*="display: none"] *))
+  [data-public-only] {
   display: none;
 }
 
 /* O fundo da área de trabalho estende-se até ao fim da página. */
-html:has([data-workspace]) {
+html:has([data-workspace]:not([style*="display: none"], [style*="display: none"] *)) {
   background-color: var(--color-surface);
 }
 
 /* Nas áreas de trabalho o selector de tema fica sempre no cabeçalho (não há menu móvel público). */
-body:has([data-workspace]) [data-workspace-visible] {
+body:has([data-workspace]:not([style*="display: none"], [style*="display: none"] *))
+  [data-workspace-visible] {
   display: inline-flex;
 }
