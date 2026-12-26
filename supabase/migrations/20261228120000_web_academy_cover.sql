@@ -25,6 +25,14 @@ begin
 
   -- Mesma RPC da M10: só o conflito deste índice passa a PT409. CREATE OR REPLACE
   -- conserva proprietário, assinatura e ACL. Mantém papel, AAL, versão e auditoria.
+  -- M1: postgres pode assumir o proprietário, mas não herda os seus privilégios.
+  -- Mesmo CREATE transitório de M10/M11, inteiramente dentro desta transacção.
+  if pg_catalog.has_schema_privilege('portal_definer', 'public', 'CREATE') then
+    raise exception 'M12: privilégio CREATE inesperado antes de actualizar a RPC';
+  end if;
+  grant create on schema public to portal_definer;
+  set local role portal_definer;
+
 create or replace function public.web_admin_save_media(p_id uuid, p_data jsonb, p_expected_version integer)
   returns jsonb
   language plpgsql
@@ -92,5 +100,11 @@ begin
   return pg_catalog.jsonb_build_object('id', m.id, 'version', m.version + 1);
 end
 $fn$;
+
+  reset role;
+  revoke create on schema public from portal_definer;
+  if pg_catalog.has_schema_privilege('portal_definer', 'public', 'CREATE') then
+    raise exception 'M12: privilégio CREATE residual';
+  end if;
 end
 $m12$;
