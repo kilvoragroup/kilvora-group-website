@@ -90,6 +90,9 @@ async function finish(
   run: () => Promise<Result>,
 ): Promise<PortalFormState> {
   const result = await run();
+  // M12: outro gestor pode ter reservado a capa depois da pré-validação.
+  if (!result.ok && result.error.reason === "academy_cover_taken")
+    return issuesState({ thumbnail_key: "coverTaken" }, sent);
   if (!result.ok) return failureState(result, sent);
   refresh();
   return { status: "success", message: text(webPremium.admin.saved) };

@@ -110,6 +110,7 @@ export type PortalErrorReason =
   | "holiday_exists"
   | "no_change"
   | "slug_in_use"
+  | "academy_cover_taken"
   | "version_conflict"
   | "assign_others_forbidden"
   | "assignee_not_eligible"
@@ -737,6 +738,10 @@ const REASONS: Readonly<
       "Já existe um artigo com este identificador.",
       "Já existe um artigo com este identificador.",
     ),
+  },
+  academy_cover_taken: {
+    code: "PT409",
+    message: v("Capa já ocupada.", "Capa já ocupada."),
   },
   version_conflict: {
     code: "PT409",

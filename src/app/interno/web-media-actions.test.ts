@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { mapPortalError } from "@/domain/portal/errors";
+
 vi.mock("server-only", () => ({}));
 
 /** WEB-PREMIUM-04.R1 — `saveMediaAction`: capa de cartão ocupada e vídeo importado inexistente. */
@@ -69,6 +71,24 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("saveMediaAction — Academia", () => {
+  it("mostra a capa ocupada se outra sessão gravou depois da leitura", async () => {
+    services.adminMedia.mockResolvedValue({ ok: true, value: [] });
+    const error = mapPortalError({ code: "PT409", message: "academy_cover_taken" });
+    services.saveMedia.mockResolvedValue({ ok: false, error });
+    const state = await saveMediaAction(PORTAL_IDLE, form(video));
+    expect(services.saveMedia).toHaveBeenCalledTimes(1);
+    expect(state.status === "error" && state.fieldErrors.thumbnail_key).toMatch(/capa/i);
+  });
+
+  it("um conflito de versão não é um conflito de capa", async () => {
+    services.adminMedia.mockResolvedValue({ ok: true, value: [] });
+    const error = mapPortalError({ code: "PT409", message: "version_conflict" });
+    services.saveMedia.mockResolvedValue({ ok: false, error });
+    const state = await saveMediaAction(PORTAL_IDLE, form(video));
+    expect(state.status).toBe("error");
+    expect(state.status === "error" && state.fieldErrors.thumbnail_key).toBeUndefined();
+  });
+
   it("recusa um segundo vídeo activo com a capa de um cartão já ocupado (sem gravar)", async () => {
     services.adminMedia.mockResolvedValue({ ok: true, value: [held] });
     const state = await saveMediaAction(PORTAL_IDLE, form(video));
