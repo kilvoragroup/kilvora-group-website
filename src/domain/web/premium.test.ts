@@ -155,6 +155,31 @@ describe("WEB-PREMIUM-02 — Media & Academy", () => {
     expect(bad.ok).toBe(false);
   });
 
+  it("WEB-PREMIUM-04.R1: YouTube normalizado no servidor; canais, listas e PDF como vídeo recusados", () => {
+    const base = { title: "Vídeo sintético", category: "comercial", source_kind: "ligacao" };
+    const yt = parseMedia({ ...base, url: "https://youtu.be/Abc123Az_12?si=x" });
+    expect(yt.ok && yt.value.data.url).toBe("https://www.youtube.com/watch?v=Abc123Az_12");
+    for (const url of [
+      "https://www.youtube.com/@canal",
+      "https://www.youtube.com/playlist?list=PL123",
+      "https://www.youtube.com/watch?v=curto",
+    ])
+      expect(parseMedia({ ...base, url }).ok).toBe(false);
+    expect(parseMedia({ ...base, url: "https://vimeo.com/123" }).ok).toBe(true);
+    expect(
+      parseMedia({ title: "Vídeo sintético", category: "comercial", url: "/media/academia/a.pdf" })
+        .ok,
+    ).toBe(false);
+    expect(
+      parseMedia({
+        title: "Documento sintético",
+        category: "comercial",
+        kind: "documento",
+        url: "/media/academia/a.pdf",
+      }).ok,
+    ).toBe(true);
+  });
+
   it("formata a duração", () => {
     expect(formatDuration(null)).toBeNull();
     expect(formatDuration(65)).toBe("1:05");

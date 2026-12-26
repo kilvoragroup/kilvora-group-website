@@ -1,17 +1,17 @@
 /*
  * KILVORA GROUP — Design tokens
  *
- * Identidade institucional PROVISÓRIA (W2-B), baseada na paleta proposta no
- * dossiê institucional e no Plano Director: navy #0B1F3A (dominante),
- * verde #16A34A (acento), laranja #F28C28 (chamadas à acção) e açafrão #E5A823
- * (apenas quando necessário). A paleta final depende do manual de marca.
+ * Identidade «Premium Transversal» (WEB-PREMIUM-04), aprovada pelo proprietário:
+ * - Marfim (tema claro): fundo #faf9f6, texto azul-noite #0c233e, bronze #956214 nos ícones e
+ *   filetes, cartões brancos com brilho dourado.
+ * - Azul-noite (tema escuro): fundo #061629, superfícies #0c233e, dourado #f4ce7e.
+ * - Chamadas à acção em dourado (gradiente #ffe4a1 → #e2b359) com texto azul-noite.
+ * - Cabeçalho, hero, faixas e rodapé são sempre azul-noite (`data-surface="navy"`).
  *
  * Regras de contraste (WCAG AA, validadas em src/styles/tokens.test.ts):
- * - Laranja (`accent`) usa sempre texto navy (`accent-foreground`).
- * - Verde de marca (`highlight`) só em elementos gráficos ou com texto navy.
- * - Dourado institucional (`gold`, WEB-PREMIUM-02): iconografia e filetes; claro #956214 (5,6:1 sobre
- *   branco), escuro #f4ce7e (11:1 sobre navy). Texto sobre `bg-gold` sempre `gold-foreground`.
- * - Superfícies navy (`inverse`) usam anel de foco laranja (data-tone="inverse").
+ * - Dourado (`accent`) usa sempre texto azul-noite (`accent-foreground`).
+ * - Bronze (`gold`/`highlight`) claro: 5,6:1 sobre branco; dourado escuro: 11:1 sobre navy.
+ * - Superfícies navy (`inverse`) usam anel de foco dourado (data-tone="inverse").
  *
  * Tema: segue o sistema; pode ser forçado com <html data-theme="light|dark"> (selector de
  * tema e script sem flash em src/lib/theme.ts).
@@ -22,31 +22,31 @@
   color-scheme: light;
 
   /* Superfícies e texto */
-  --ds-background: #ffffff;
-  --ds-foreground: #0b1f3a;
-  --ds-surface: #f8fafc;
-  --ds-surface-foreground: #0b1f3a;
-  --ds-muted: #eef2f7;
-  --ds-muted-foreground: #475569;
-  --ds-border: #dce3ec;
-  --ds-input: #64748b;
+  --ds-background: #faf9f6;
+  --ds-foreground: #0c233e;
+  --ds-surface: #f3f4f6;
+  --ds-surface-foreground: #0c233e;
+  --ds-muted: #efece5;
+  --ds-muted-foreground: #52637a;
+  --ds-border: #e4dfd4;
+  --ds-input: #6f7d90;
 
   /* Marca */
-  --ds-primary: #0b1f3a;
+  --ds-primary: #0c233e;
   --ds-primary-foreground: #ffffff;
-  --ds-secondary: #e6ecf4;
-  --ds-secondary-foreground: #0b1f3a;
-  --ds-accent: #f28c28;
-  --ds-accent-foreground: #0b1f3a;
-  --ds-highlight: #16a34a;
-  --ds-highlight-foreground: #0b1f3a;
+  --ds-secondary: #f3ecdd;
+  --ds-secondary-foreground: #0c233e;
+  --ds-accent: #ebc272;
+  --ds-accent-foreground: #0a1f37;
+  --ds-highlight: #956214;
+  --ds-highlight-foreground: #ffffff;
   --ds-gold: #956214;
   --ds-gold-foreground: #ffffff;
 
   /* Superfície institucional navy (hero, faixas de destaque) */
-  --ds-inverse: #0b1f3a;
+  --ds-inverse: #071a30;
   --ds-inverse-foreground: #ffffff;
-  --ds-inverse-muted: #c3cedd;
+  --ds-inverse-muted: #c8d5e6;
 
   /* Estados de feedback */
   --ds-success: #15803d;
@@ -60,19 +60,36 @@
 
   /* Elevação (UX-PREMIUM): superfícies elevadas e sombras suaves */
   --ds-elevated: #ffffff;
-  --elevation-sm: 0 1px 2px rgb(11 31 58 / 0.06), 0 1px 3px rgb(11 31 58 / 0.08);
-  --elevation-md: 0 4px 12px -2px rgb(11 31 58 / 0.1), 0 2px 6px -2px rgb(11 31 58 / 0.06);
-  --elevation-lg: 0 18px 40px -12px rgb(11 31 58 / 0.22);
-  /* Véu do hero (superfície navy em ambos os temas) */
-  --hero-overlay: linear-gradient(
-    100deg,
-    rgb(7 20 38 / 0.96) 0%,
-    rgb(11 31 58 / 0.9) 45%,
-    rgb(11 31 58 / 0.55) 100%
-  );
+  --elevation-sm: 0 8px 30px rgb(10 29 53 / 0.024);
+  --elevation-md: 0 20px 35px rgb(8 30 56 / 0.07);
+  --elevation-lg: 0 25px 60px rgb(0 0 0 / 0.4);
+  /* Véu do hero (fotografia institucional sob azul-noite, em ambos os temas) */
+  --hero-overlay:
+    linear-gradient(
+      90deg,
+      rgb(6 25 50 / 0.98) 0%,
+      rgb(8 28 53 / 0.89) 28%,
+      rgb(8 26 49 / 0.44) 63%,
+      rgb(9 27 53 / 0.13)
+    ),
+    linear-gradient(0deg, rgb(8 24 44 / 0.86), transparent 42%, rgb(7 35 73 / 0.2));
+  --hero-overlay-product:
+    radial-gradient(ellipse at 90% 17%, rgb(42 84 125 / 0.67), transparent 57%),
+    linear-gradient(110deg, #051931 9%, rgb(13 41 70 / 0.67));
+  --hero-overlay-page:
+    linear-gradient(90deg, #071933 4%, rgb(5 32 65 / 0.8) 30%, rgb(4 24 49 / 0.32) 96%),
+    linear-gradient(0deg, rgb(12 36 63 / 0.49), transparent 53%);
+  /* Chamadas à acção douradas e brilho dos cartões */
+  --gold-gradient: linear-gradient(117deg, #ffe4a1, #e2b359 96%);
+  --card-glow: radial-gradient(ellipse at 100% 0, rgb(228 186 103 / 0.12), transparent 55%);
+  --card-night: linear-gradient(125deg, #112e50, #0b1f38);
+  --band-glow: radial-gradient(ellipse at 92% 0, #1d3c58, transparent 72%);
+  --picture-glow: radial-gradient(ellipse at 100% 0, #28496c, transparent 70%);
+  --core-glow: radial-gradient(ellipse at 52% 48%, #29517c, #09213f 67%, #051932);
+  --result-gradient: linear-gradient(130deg, #0a203c, #11385c);
 
   /* Foco (sempre visível, contraste ≥ 3:1) */
-  --ds-ring: #1d4ed8;
+  --ds-ring: #2385bf;
   --ds-ring-width: 2px;
   --ds-ring-offset: 2px;
 }
@@ -82,29 +99,29 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --ds-background: #071426;
-    --ds-foreground: #f1f5f9;
-    --ds-surface: #0b1f3a;
-    --ds-surface-foreground: #f1f5f9;
+    --ds-background: #061629;
+    --ds-foreground: #f7f9fb;
+    --ds-surface: #0a1e37;
+    --ds-surface-foreground: #f7f9fb;
     --ds-muted: #12294a;
-    --ds-muted-foreground: #aab7c8;
-    --ds-border: #1f3a5f;
+    --ds-muted-foreground: #c6d3e4;
+    --ds-border: #2b3f5c;
     --ds-input: #6b819e;
 
-    --ds-primary: #f1f5f9;
-    --ds-primary-foreground: #0b1f3a;
+    --ds-primary: #f4ce7e;
+    --ds-primary-foreground: #0c233e;
     --ds-secondary: #16305a;
-    --ds-secondary-foreground: #f1f5f9;
-    --ds-accent: #f28c28;
-    --ds-accent-foreground: #0b1f3a;
-    --ds-highlight: #22c55e;
-    --ds-highlight-foreground: #071426;
+    --ds-secondary-foreground: #f7f9fb;
+    --ds-accent: #f0c879;
+    --ds-accent-foreground: #0a1f37;
+    --ds-highlight: #f2c97d;
+    --ds-highlight-foreground: #061629;
     --ds-gold: #f4ce7e;
     --ds-gold-foreground: #071426;
 
-    --ds-inverse: #0b1f3a;
-    --ds-inverse-foreground: #f1f5f9;
-    --ds-inverse-muted: #c3cedd;
+    --ds-inverse: #071a30;
+    --ds-inverse-foreground: #ffffff;
+    --ds-inverse-muted: #c8d5e6;
 
     --ds-success: #22c55e;
     --ds-success-foreground: #071426;
@@ -115,9 +132,9 @@
     --ds-info: #60a5fa;
     --ds-info-foreground: #071426;
 
-    --ds-ring: #f28c28;
+    --ds-ring: #f4ce7e;
 
-    --ds-elevated: #0e2545;
+    --ds-elevated: #0c233e;
     --elevation-sm: 0 1px 2px rgb(0 0 0 / 0.35);
     --elevation-md: 0 6px 16px -4px rgb(0 0 0 / 0.5);
     --elevation-lg: 0 22px 44px -12px rgb(0 0 0 / 0.65);
@@ -127,34 +144,34 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --ds-elevated: #0e2545;
+  --ds-elevated: #0c233e;
   --elevation-sm: 0 1px 2px rgb(0 0 0 / 0.35);
   --elevation-md: 0 6px 16px -4px rgb(0 0 0 / 0.5);
   --elevation-lg: 0 22px 44px -12px rgb(0 0 0 / 0.65);
 
-  --ds-background: #071426;
-  --ds-foreground: #f1f5f9;
-  --ds-surface: #0b1f3a;
-  --ds-surface-foreground: #f1f5f9;
+  --ds-background: #061629;
+  --ds-foreground: #f7f9fb;
+  --ds-surface: #0a1e37;
+  --ds-surface-foreground: #f7f9fb;
   --ds-muted: #12294a;
-  --ds-muted-foreground: #aab7c8;
-  --ds-border: #1f3a5f;
+  --ds-muted-foreground: #c6d3e4;
+  --ds-border: #2b3f5c;
   --ds-input: #6b819e;
 
-  --ds-primary: #f1f5f9;
-  --ds-primary-foreground: #0b1f3a;
+  --ds-primary: #f4ce7e;
+  --ds-primary-foreground: #0c233e;
   --ds-secondary: #16305a;
-  --ds-secondary-foreground: #f1f5f9;
-  --ds-accent: #f28c28;
-  --ds-accent-foreground: #0b1f3a;
-  --ds-highlight: #22c55e;
-  --ds-highlight-foreground: #071426;
+  --ds-secondary-foreground: #f7f9fb;
+  --ds-accent: #f0c879;
+  --ds-accent-foreground: #0a1f37;
+  --ds-highlight: #f2c97d;
+  --ds-highlight-foreground: #061629;
   --ds-gold: #f4ce7e;
   --ds-gold-foreground: #071426;
 
-  --ds-inverse: #0b1f3a;
-  --ds-inverse-foreground: #f1f5f9;
-  --ds-inverse-muted: #c3cedd;
+  --ds-inverse: #071a30;
+  --ds-inverse-foreground: #ffffff;
+  --ds-inverse-muted: #c8d5e6;
 
   --ds-success: #22c55e;
   --ds-success-foreground: #071426;
@@ -165,12 +182,34 @@
   --ds-info: #60a5fa;
   --ds-info-foreground: #071426;
 
-  --ds-ring: #f28c28;
+  --ds-ring: #f4ce7e;
+}
+
+/*
+ * Superfícies sempre azul-noite (cabeçalho, hero, faixas, rodapé, painéis do menu): os
+ * utilitários semânticos (`bg-background`, `text-muted-foreground`, `border-border`…) passam a
+ * ler os valores escuros dentro desta ilha, em qualquer tema.
+ */
+[data-surface="navy"] {
+  color-scheme: dark;
+  --ds-background: #0a213c;
+  --ds-foreground: #ffffff;
+  --ds-surface: #071a30;
+  --ds-surface-foreground: #ffffff;
+  --ds-muted: #12294a;
+  --ds-muted-foreground: #cfdaea;
+  --ds-border: #2b3f5c;
+  --ds-primary: #f4ce7e;
+  --ds-primary-foreground: #0c233e;
+  --ds-highlight: #f4ce7e;
+  --ds-gold: #f4ce7e;
+  --ds-elevated: #0e2747;
+  --ds-ring: #f4ce7e;
 }
 
 /* Anel de foco em superfícies navy, em ambos os temas */
 [data-tone="inverse"] {
-  --ds-ring: #f28c28;
+  --ds-ring: #f4ce7e;
 }
 
 /*
@@ -218,21 +257,36 @@
   --shadow-raised: var(--elevation-md);
   --shadow-float: var(--elevation-lg);
 
-  /* Tipografia (Geist provisória até aprovação da tipografia oficial) */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Tipografia institucional: Manrope (WEB-PREMIUM-04) */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
 }
 
 @theme {
   /* Escala tipográfica semântica */
-  --text-display: clamp(2.25rem, 1.5rem + 3.5vw, 4rem);
+  --text-hero: clamp(2.5rem, 1.2rem + 5.4vw, 5.625rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.047em;
+  --text-display: clamp(2.45rem, 1.4rem + 3.6vw, 4.625rem);
   --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.025em;
-  --text-heading: clamp(1.625rem, 1.25rem + 1.6vw, 2.5rem);
-  --text-heading--line-height: 1.15;
-  --text-heading--letter-spacing: -0.015em;
+  --text-display--letter-spacing: -0.047em;
+  --text-display-sm: clamp(2.2rem, 1.3rem + 2.9vw, 4.25rem);
+  --text-display-sm--line-height: 1.05;
+  --text-display-sm--letter-spacing: -0.049em;
+  --text-heading: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+  --text-heading--line-height: 1.1;
+  --text-heading--letter-spacing: -0.047em;
+  --text-subheading: clamp(1.75rem, 1.2rem + 1.4vw, 2.6875rem);
+  --text-subheading--line-height: 1.1;
+  --text-subheading--letter-spacing: -0.04em;
   --text-title: 1.25rem;
-  --text-title--line-height: 1.35;
+  --text-title--line-height: 1.3;
+  --text-title--letter-spacing: -0.02em;
+  --text-card: clamp(1.375rem, 1.2rem + 0.5vw, 1.5625rem);
+  --text-card--line-height: 1.1;
+  --text-card--letter-spacing: -0.04em;
+  --text-tag: 0.6875rem;
+  --text-tag--line-height: 1.4;
   --text-body: 1rem;
   --text-body--line-height: 1.6;
   --text-lead: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
@@ -249,8 +303,11 @@
   /* Espaçamento semântico */
   --spacing-gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
   --spacing-section: clamp(3.5rem, 2rem + 5vw, 6.5rem);
-  --spacing-anchor: 8.5rem;
-  --container-content: 76rem;
+  --spacing-anchor: 6.5rem;
+  --spacing-header: 4.25rem;
+  --spacing-header-lg: 5.125rem;
+  --tracking-tag: 0.18em;
+  --container-content: 80rem;
   --spacing-sidebar: 15rem;
   --spacing-sidebar-collapsed: 4.5rem;
   --container-prose: 42rem;
@@ -260,5 +317,7 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-btn: 0.5625rem;
   --radius-full: 9999px;
 }

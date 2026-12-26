@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/premium.css";
 
 @layer base {
   html {
@@ -11,6 +12,15 @@
   body {
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+    overflow-wrap: break-word;
+  }
+
+  /* Títulos da identidade Premium Transversal: tracking apertado e linhas equilibradas */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.04em;
+    text-wrap: balance;
   }
 
   /* Foco visível consistente em todos os elementos interactivos.

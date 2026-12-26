@@ -38,7 +38,7 @@ export function ContextNav({ title, label, sections }: ContextNavProps) {
   return (
     <nav
       aria-label={label}
-      className="border-border bg-background/95 sticky top-16 z-30 border-b backdrop-blur"
+      className="border-border bg-background/95 top-header lg:top-header-lg sticky z-30 border-b backdrop-blur"
     >
       <Container className="flex items-center gap-6">
         <p className="hidden shrink-0 font-semibold md:block">{title}</p>

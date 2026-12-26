@@ -1,29 +1,35 @@
 import { cx } from "@/lib/cx";
 
+import { LogoMark } from "./premium-icons";
+
 /**
- * MARCA NOMINATIVA PROVISÓRIA «KILVORA GROUP».
- *
- * Substitui temporariamente o logótipo oficial, que só existe em PNG 3D sem
- * transparência (inutilizável na web). Trocar por SVG aprovado quando disponível.
- * Os filetes verde/laranja evocam o logótipo sem o reproduzir.
+ * Logótipo KILVORA GROUP da identidade Premium Transversal (WEB-PREMIUM-04): monograma «K»
+ * dourado, «KILVORA» espaçado e «GROUP» entre filetes dourados, conforme a referência visual
+ * aprovada. Usa-se sobre superfícies azul-noite (cabeçalho e rodapé).
  */
-export function BrandWordmark({ inverse = false }: { inverse?: boolean }) {
+export function BrandWordmark({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="inline-flex flex-col leading-none" data-brand="provisorio">
-      <span className="tracking-brand text-lg font-bold">KILVORA</span>
-      <span className="mt-1 flex items-center gap-1.5" aria-hidden="true">
-        <span className="bg-highlight h-0.5 w-4" />
+    <span className="inline-flex w-max items-center gap-2 font-bold sm:gap-3" data-brand="premium">
+      <LogoMark
+        className={cx("text-gold shrink-0", compact ? "h-8 w-7" : "h-9 w-8 lg:h-11 lg:w-10")}
+      />
+      <span
+        className={cx(
+          "tracking-brand leading-tight whitespace-nowrap",
+          compact ? "text-base" : "text-base lg:text-xl",
+        )}
+      >
+        KILVORA
         <span
-          className={cx(
-            "text-micro tracking-brand-wide font-semibold",
-            inverse ? "text-inverse-muted" : "text-muted-foreground",
-          )}
+          aria-hidden="true"
+          className="text-micro tracking-brand-wide mt-1 flex items-center justify-between gap-1 font-bold"
         >
+          <span className="bg-gold h-px w-1/5" />
           GROUP
+          <span className="bg-gold h-px w-1/5" />
         </span>
-        <span className="bg-accent h-0.5 w-4" />
+        <span className="sr-only"> GROUP</span>
       </span>
-      <span className="sr-only">GROUP</span>
     </span>
   );
 }

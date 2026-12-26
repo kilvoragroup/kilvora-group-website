@@ -41,8 +41,8 @@ export const common = {
   },
   theme: {
     label: "Tema",
-    light: "Claro",
-    dark: "Escuro",
+    light: "Marfim",
+    dark: "Azul-noite",
     system: v("Automático (dispositivo)", "Automático (dispositivo)"),
   },
   media: {

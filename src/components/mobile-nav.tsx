@@ -101,7 +101,7 @@ export function MobileNav({ items, labels, proposalHref, account, themeToggle }:
         aria-controls={panelId}
         aria-label={open ? labels.close : labels.open}
         onClick={() => setOpen((value) => !value)}
-        className="hover:bg-muted inline-flex size-11 items-center justify-center rounded-md"
+        className="text-gold hover:bg-muted inline-flex size-11 items-center justify-center rounded-md"
       >
         {open ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
       </button>
@@ -110,7 +110,7 @@ export function MobileNav({ items, labels, proposalHref, account, themeToggle }:
         ref={panelRef}
         id={panelId}
         hidden={!open}
-        className="bg-background fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto overscroll-contain"
+        className="bg-background top-header fixed inset-x-0 bottom-0 z-40 overflow-y-auto overscroll-contain"
       >
         <nav aria-label={labels.navigation} className="px-gutter py-6">
           <ul className="divide-border divide-y">

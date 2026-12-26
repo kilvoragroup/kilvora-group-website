@@ -25,11 +25,11 @@ export function RelatedProducts({ current, title }: { current: WebProduct; title
             <li key={p}>
               <Link
                 href={productPages[p]}
-                className="border-border bg-background hover:border-gold focus-visible:ring-ring group flex h-full items-start gap-4 rounded-xl border p-5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                className="kg-card kg-card-hover focus-visible:ring-ring group flex h-full items-start gap-4 p-6 focus-visible:ring-2 focus-visible:outline-none"
               >
                 <Icon className="text-gold mt-1 shrink-0 text-2xl" />
                 <span className="grid gap-1">
-                  <span className="font-semibold">{productLabels[p]}</span>
+                  <span className="text-lg font-bold tracking-tight">{productLabels[p]}</span>
                   <span className="text-muted-foreground text-sm">{blurbs[p]}</span>
                 </span>
                 <ArrowRightIcon className="text-muted-foreground mt-1 ml-auto shrink-0 transition-transform group-hover:translate-x-0.5" />

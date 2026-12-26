@@ -36,13 +36,15 @@ export const mainNav: NavItem[] = [
   },
   { id: "solucoes", label: "Soluções", href: "/solucoes" },
   { id: "websites", label: "Websites", href: "/websites" },
+  { id: "academia", label: "Academia", href: "/academia" },
   { id: "parceiros", label: "Parceiros", href: "/parceiros" },
   { id: "sobre", label: "Sobre", href: "/sobre" },
   { id: "contactos", label: v("Contactos", "Contato"), href: "/contactos" },
 ];
 
 /**
- * Recursos de apoio (WEB-PREMIUM-02): rodapé e sitemap. Fora do menu principal aprovado.
+ * Recursos de apoio (WEB-PREMIUM-02): rodapé e sitemap. A Academia está também no menu principal
+ * desde WEB-PREMIUM-04.R1.
  */
 export const resourceNav: NavLink[] = [
   { label: "Perguntas frequentes", href: "/perguntas-frequentes" },

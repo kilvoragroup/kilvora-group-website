@@ -6,7 +6,7 @@ import type { FaqItem } from "@/content/faq";
 import { matchesFaq } from "@/content/faq";
 import { cx } from "@/lib/cx";
 
-import { ChevronDownIcon, SearchIcon } from "./icons";
+import { SearchIcon } from "./icons";
 
 export type FaqCenterLabels = {
   search: string;
@@ -112,11 +112,11 @@ export function FaqCenter({
   return (
     <div className="grid gap-6">
       {!compact && (
-        <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr]" role="search">
-          <label className="grid gap-1 text-sm font-medium" htmlFor={`${id}-q`}>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[2fr_1fr_1fr]" role="search">
+          <label className="grid min-w-0 gap-1 text-sm font-medium" htmlFor={`${id}-q`}>
             {labels.search}
             <span className="relative">
-              <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
+              <SearchIcon className="text-gold pointer-events-none absolute top-1/2 left-4 -translate-y-1/2" />
               <input
                 id={`${id}-q`}
                 type="search"
@@ -126,11 +126,11 @@ export function FaqCenter({
                   setPage(1);
                 }}
                 placeholder={labels.searchPlaceholder}
-                className="border-input bg-background focus-visible:ring-ring h-11 w-full rounded-md border pr-3 pl-9 focus-visible:ring-2 focus-visible:outline-none"
+                className="border-border bg-elevated focus-visible:ring-ring focus-visible:border-gold h-12 w-full rounded-lg border pr-3 pl-11 focus-visible:ring-2 focus-visible:outline-none"
               />
             </span>
           </label>
-          <label className="grid gap-1 text-sm font-medium" htmlFor={`${id}-a`}>
+          <label className="grid min-w-0 gap-1 text-sm font-medium" htmlFor={`${id}-a`}>
             {labels.area}
             <select
               id={`${id}-a`}
@@ -140,7 +140,7 @@ export function FaqCenter({
                 setCategory("");
                 setPage(1);
               }}
-              className="border-input bg-background h-11 rounded-md border px-3"
+              className="border-border bg-elevated h-12 w-full min-w-0 rounded-lg border px-4"
             >
               <option value="">{labels.all}</option>
               {areaOptions.map((a) => (
@@ -150,7 +150,7 @@ export function FaqCenter({
               ))}
             </select>
           </label>
-          <label className="grid gap-1 text-sm font-medium" htmlFor={`${id}-c`}>
+          <label className="grid min-w-0 gap-1 text-sm font-medium" htmlFor={`${id}-c`}>
             {labels.category}
             <select
               id={`${id}-c`}
@@ -159,7 +159,7 @@ export function FaqCenter({
                 setCategory(e.target.value);
                 setPage(1);
               }}
-              className="border-input bg-background h-11 rounded-md border px-3"
+              className="border-border bg-elevated h-12 w-full min-w-0 rounded-lg border px-4"
             >
               <option value="">{labels.all}</option>
               {categoryOptions.map((c) => (
@@ -180,18 +180,22 @@ export function FaqCenter({
         <p className="border-border rounded-lg border p-6">{labels.empty}</p>
       ) : (
         <ul
-          className="divide-border border-border divide-y rounded-xl border"
+          className="divide-border border-border divide-y border-b"
           data-testid="faq-list"
           id={`${id}-lista`}
         >
           {shown.map((item) => (
             <li key={item.id} id={`faq-${item.id}`}>
-              <details className="group">
-                <summary className="hover:bg-surface focus-visible:ring-ring flex cursor-pointer list-none items-start justify-between gap-4 p-5 font-semibold focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
-                  <span>{item.question}</span>
-                  <ChevronDownIcon className="text-gold mt-1 shrink-0 transition-transform group-open:rotate-180" />
+              <details className="kg-details group">
+                <summary className="focus-visible:ring-ring flex cursor-pointer items-center justify-between gap-4 px-1 py-5 text-base font-bold tracking-tight focus-visible:ring-2 focus-visible:outline-none sm:text-lg">
+                  <span>
+                    <span className="text-gold mb-1.5 block text-xs font-bold tracking-wider uppercase">
+                      {labels.areas[item.area] ?? item.area}
+                    </span>
+                    {item.question}
+                  </span>
                 </summary>
-                <div className="grid gap-3 px-5 pb-5">
+                <div className="text-muted-foreground grid gap-3 px-1 pb-6">
                   <p className="max-w-prose text-pretty">{item.answer}</p>
                   <p className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
                     {labels.availability[item.availability] && (
@@ -249,7 +253,7 @@ export function FaqCenter({
             type="button"
             onClick={() => goTo(page - 1)}
             disabled={page === 1}
-            className="border-border hover:bg-surface rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
+            className="border-border bg-elevated hover:border-gold rounded-full border px-4 py-2 text-sm disabled:opacity-50"
           >
             {labels.previous}
           </button>
@@ -261,7 +265,7 @@ export function FaqCenter({
                   onClick={() => goTo(n)}
                   aria-current={n === page ? "page" : undefined}
                   aria-label={labels.goToPage.replace("{page}", String(n))}
-                  className="border-border hover:bg-surface aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground min-w-9 rounded-md border px-2 py-1.5 text-sm"
+                  className="border-border bg-elevated hover:border-gold aria-[current=page]:bg-inverse aria-[current=page]:text-gold grid size-10 place-items-center rounded-full border text-sm"
                 >
                   {n}
                 </button>
@@ -272,7 +276,7 @@ export function FaqCenter({
             type="button"
             onClick={() => goTo(page + 1)}
             disabled={page === totalPages}
-            className="border-border hover:bg-surface rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
+            className="border-border bg-elevated hover:border-gold rounded-full border px-4 py-2 text-sm disabled:opacity-50"
           >
             {labels.next}
           </button>

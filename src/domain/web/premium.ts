@@ -8,6 +8,8 @@
 import { media } from "@/config/media";
 import { isAuthorisedMediaHost } from "@/config/media-providers";
 
+import { isYoutubeHost, youtubeLink } from "./academy-links";
+
 type Raw = Record<string, unknown>;
 
 export const WEB_PRODUCTS = ["grupo", "hcm", "core", "pos", "websites"] as const;
@@ -115,7 +117,8 @@ export type WebIssue =
   | "owner"
   | "sort"
   | "action"
-  | "response";
+  | "response"
+  | "coverTaken";
 
 export type WebIssues = Partial<Record<string, WebIssue>>;
 export type WebParsed<T> =
@@ -479,7 +482,11 @@ export function isSafeMediaUrl(sourceKind: string, url: string): boolean {
   if (sourceKind === "ficheiro") return /^\/media\/[a-z0-9/_.-]+\.(mp4|webm|pdf)$/.test(url);
   if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[^\s<>"]*)?$/.test(url)) return false;
   // Ligações externas só para fornecedores admitidos (DP-WEB-22).
-  return isAuthorisedMediaHost(new URL(url).hostname);
+  try {
+    return isAuthorisedMediaHost(new URL(url).hostname);
+  } catch {
+    return false;
+  }
 }
 
 export function parseMedia(
@@ -501,9 +508,17 @@ export function parseMedia(
   if (product && !oneOf(WEB_PRODUCTS, product)) issues.product = "product";
   const kind = str(raw, "kind") === "documento" ? "documento" : "video";
   const sourceKind = str(raw, "source_kind") === "ligacao" ? "ligacao" : "ficheiro";
-  const url = str(raw, "url");
+  let url = str(raw, "url");
   if (!url) issues.url = "required";
   else if (!isSafeMediaUrl(sourceKind, url)) issues.url = "url";
+  // WEB-PREMIUM-04.R1: vídeo próprio só MP4/WebM; YouTube só um vídeo concreto, normalizado.
+  else if (kind === "video" && sourceKind === "ficheiro" && !/\.(mp4|webm)$/.test(url))
+    issues.url = "url";
+  else if (sourceKind === "ligacao" && isYoutubeHost(new URL(url).hostname)) {
+    const canonical = kind === "video" ? youtubeLink(url) : null;
+    if (canonical) url = canonical;
+    else issues.url = "url";
+  }
   const thumb = str(raw, "thumbnail_key") || null;
   if (thumb && !isMediaKey(thumb)) issues.thumbnail_key = "mediaKey";
   const durationRaw = str(raw, "duration_seconds");

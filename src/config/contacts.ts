@@ -4,7 +4,8 @@
  * Só contactos com `status: "aprovado"` são apresentados no site.
  * Nunca acrescentar contactos sem confirmação documental do proprietário.
  *
- * - Email: aprovado em materiais comerciais anteriores (Plano Director §8).
+ * - Email público: substituído por decisão expressa do proprietário (WEB-PREMIUM-04.R1). O endereço
+ *   anterior continua a ser apenas a conta de acesso do administrador (não é contacto público).
  * - WhatsApp comercial: aprovado expressamente pelo proprietário em UX-PREMIUM.R1 (2026-12-23).
  *   Ligação directa `wa.me`, sem API oficial, rastreadores nem mensagens automáticas.
  * - Morada: não confirmada para publicação → não incluída.
@@ -19,9 +20,9 @@ export type Contact = {
 
 export const contacts = {
   email: {
-    value: "admin.kilvoragroup@gmail.com",
+    value: "contacto.kilvoragroup@gmail.com",
     status: "aprovado",
-    source: "Plano Director v1.0 §8; Proposta comercial (p. 17)",
+    source: "Aprovação expressa do proprietário (WEB-PREMIUM-04.R1)",
   },
   whatsapp: {
     value: "+55 47 98457-5883",

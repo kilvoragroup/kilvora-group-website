@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Manrope } from "next/font/google";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -12,15 +12,11 @@ import { themeInitScript } from "@/lib/theme";
 
 import "./globals.css";
 
-// Tipografia provisória (Geist) até aprovação da tipografia oficial.
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Tipografia institucional aprovada (WEB-PREMIUM-04): Manrope, licença SIL OFL 1.1.
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 const { pages } = getContent();
@@ -46,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={site.locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${manrope.variable} h-full antialiased`}
       // O script de tema define `data-theme` antes da hidratação (preferência do utilizador).
       suppressHydrationWarning
     >

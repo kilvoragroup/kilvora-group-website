@@ -5,7 +5,8 @@ import { LinkButton } from "@/components/button";
 import { Hero } from "@/components/hero";
 import { CheckIcon } from "@/components/icons";
 import { CampaignSlot } from "@/components/campaign-slot";
-import { ImageGallery } from "@/components/image-gallery";
+import { ArtIcon, Ornament, UiIcon } from "@/components/premium-icons";
+import { ProductHeroScreen, ProductShowcase } from "@/components/product-showcase";
 import { ProductFaq } from "@/components/product-faq";
 import { RelatedProducts } from "@/components/related-products";
 import { ReviewsBlock } from "@/components/reviews-block";
@@ -20,7 +21,7 @@ import { annualPrice, formatMoney } from "@/domain/hcm-pricing";
 import { pageMetadata } from "@/lib/metadata";
 
 import { portalPaths } from "../../cliente/_lib/paths";
-import { ProductMedia, galleryLabels } from "../_components/product-page";
+import { ProductMedia, ProductStrip, showcaseLabels } from "../_components/product-page";
 import { FeatureExplorer } from "./_components/feature-explorer";
 import { PricingSimulator } from "./_components/pricing-simulator";
 
@@ -33,6 +34,7 @@ export const metadata = pageMetadata({
 });
 
 const th = "p-3 font-semibold";
+const benefitIcons = ["layers", "chart", "people", "invoice", "learn", "lock"] as const;
 
 /**
  * Página comercial do Kilvora HCM (WC-HCM). Preços só do catálogo central v3.1 e só quando
@@ -51,6 +53,32 @@ export default function KilvoraHcmPage() {
     : email
       ? mailtoHref("Pedido de demonstração — Kilvora HCM")
       : "/contactos";
+  // Título com a segunda frase a dourado (referência Premium Transversal).
+  const [first, ...rest] = page.title.split(". ");
+  const titleMain = rest.length ? `${first}.` : page.title;
+  const titleAccent = rest.length ? rest.join(". ") : undefined;
+  const hcmViews = [
+    {
+      asset: media.hcmDashboard,
+      title: "Dashboard executivo",
+      text: "Indicadores de pessoas, assiduidade, desempenho e custos numa visão integrada.",
+    },
+    {
+      asset: media.hcmColaboradores,
+      title: "Gestão de colaboradores",
+      text: "Cadastro, histórico profissional, estrutura e documentação dos colaboradores.",
+    },
+    {
+      asset: media.hcmRecrutamento,
+      title: "Recrutamento e simulação",
+      text: "Acompanhe o ciclo de recrutamento e explore cenários de planeamento de efectivos.",
+    },
+    {
+      asset: media.hcmPortalColaborador,
+      title: "Portal do colaborador",
+      text: "Autosserviço, férias, documentos, formação e acompanhamento do desempenho.",
+    },
+  ];
   const proposalHref = email ? mailtoHref("Pedido de proposta — Kilvora HCM") : "/contactos";
   const both = (price: { ao: number | null; br: number | null }) =>
     price.ao === null || price.br === null
@@ -62,28 +90,42 @@ export default function KilvoraHcmPage() {
   return (
     <>
       <Hero
-        eyebrow={page.eyebrow}
-        title={page.title}
+        size="product"
+        longTitle
+        eyebrow={`${page.eyebrow} · Human Capital Management`}
+        title={titleMain}
+        accent={titleAccent}
         description={page.intro}
         actions={
-          <div className="flex flex-wrap gap-3">
-            <LinkButton href={demoHref} variant="accent" size="lg">
+          <>
+            <LinkButton href={demoHref} variant="accent">
               {page.cta.demo}
+              <UiIcon name="ne" className="size-4" />
             </LinkButton>
-            <LinkButton href={proposalHref} variant="inverse" size="lg">
+            <LinkButton href={proposalHref} variant="inverse">
               {page.cta.proposal}
+              <UiIcon name="next" className="size-4" />
             </LinkButton>
             <a
               href={page.catalogPdf.href}
               download
-              className="text-inverse-foreground focus-visible:ring-ring inline-flex h-12 items-center rounded-md px-2 font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
+              className="hover:text-gold focus-visible:ring-ring inline-flex min-h-12 items-center rounded-md px-1 text-sm font-bold underline underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
             >
               {page.cta.catalog}
               <span className="sr-only">, {page.catalogPdf.size}</span>
             </a>
-          </div>
+          </>
+        }
+        aside={
+          <ProductHeroScreen
+            views={hcmViews}
+            labels={showcaseLabels()}
+            caption={common.media.illustrativeHint}
+          />
         }
       />
+
+      <ProductStrip items={page.profiles} />
 
       <Suspense>
         <CampaignSlot position="produto-faixa" product="hcm" />
@@ -96,12 +138,16 @@ export default function KilvoraHcmPage() {
         >
           {page.availability}
         </p>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="hcm-beneficios">
-          {page.benefits.map((benefit) => (
-            <li key={benefit.title} className="border-border rounded-xl border p-6">
-              <span aria-hidden="true" className="bg-highlight mb-4 block h-0.5 w-8" />
-              <h3 className="text-title font-semibold">{benefit.title}</h3>
-              <p className="text-muted-foreground mt-2">{benefit.text}</p>
+        <ul
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
+          data-testid="hcm-beneficios"
+        >
+          {page.benefits.map((benefit, i) => (
+            <li key={benefit.title} className="kg-card p-6 lg:p-7">
+              <Ornament />
+              <ArtIcon name={benefitIcons[i % benefitIcons.length]!} className="size-11" />
+              <h3 className="text-card mt-5 font-bold">{benefit.title}</h3>
+              <p className="text-muted-foreground mt-2 text-sm sm:text-base">{benefit.text}</p>
             </li>
           ))}
         </ul>
@@ -110,7 +156,7 @@ export default function KilvoraHcmPage() {
 
       <Section
         id="funcionalidades"
-        tone="muted"
+        eyebrow="Catálogo funcional · em homologação"
         title={page.featuresTitle}
         intro={page.featuresIntro}
       >
@@ -121,33 +167,26 @@ export default function KilvoraHcmPage() {
         />
       </Section>
 
-      <Section id="perfis" title={page.profilesTitle}>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Ilustrações (dados fictícios), separadas da galeria de capturas reais homologadas. */}
+      <Section
+        id="experiencia"
+        eyebrow={`Experiência do produto · ${common.media.illustrative}`}
+        title="Conheça o Kilvora HCM."
+      >
+        <span id="ilustracoes" />
+        <ProductShowcase layout="tour" views={hcmViews} labels={showcaseLabels()} />
+      </Section>
+
+      <Section id="perfis" tone="muted" title={page.profilesTitle}>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {page.profiles.map((profile) => (
-            <li key={profile.title}>
-              <h3 className="text-title font-semibold">{profile.title}</h3>
-              <p className="text-muted-foreground mt-2">{profile.text}</p>
+            <li key={profile.title} className="kg-card p-6">
+              <h3 className="text-card font-bold">{profile.title}</h3>
+              <p className="text-muted-foreground mt-2 text-sm">{profile.text}</p>
             </li>
           ))}
         </ul>
         <p className="text-muted-foreground mt-8 max-w-prose text-sm">{page.devices}</p>
-      </Section>
-
-      {/* Ilustrações (dados fictícios), separadas da galeria de capturas reais homologadas. */}
-      <Section
-        id="ilustracoes"
-        eyebrow={common.media.illustrative}
-        title={common.ecosystem.hcmIllustrationsTitle}
-      >
-        <ImageGallery
-          labels={galleryLabels()}
-          items={[
-            { asset: media.hcmDashboard, caption: common.ecosystem.hcmCaption },
-            { asset: media.hcmColaboradores, caption: "Kilvora HCM — gestão de colaboradores" },
-            { asset: media.hcmRecrutamento, caption: common.ecosystem.hcmSecondCaption },
-            { asset: media.hcmPortalColaborador, caption: "Kilvora HCM — portal do colaborador" },
-          ]}
-        />
       </Section>
 
       <Section id="capturas" tone="muted" title={page.gallery.title}>
@@ -155,7 +194,7 @@ export default function KilvoraHcmPage() {
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {captures.map((capture) => (
               <li key={capture.id}>
-                <figure className="border-border bg-background overflow-hidden rounded-xl border">
+                <figure className="kg-card overflow-hidden">
                   <Image
                     src={capture.src}
                     alt={capture.alt}
@@ -242,18 +281,22 @@ export default function KilvoraHcmPage() {
               ))}
             </div>
             <div className="mt-8 grid gap-6 lg:grid-cols-2">
-              <article className="border-border rounded-xl border p-6">
+              <article className="kg-card p-6">
                 <h3 className="text-title font-semibold">Incluído em todos os escalões</h3>
                 <ul className="mt-4 space-y-2 text-sm">
                   {catalog.includedInAllTiers.map((item) => (
                     <li key={item} className="flex gap-2">
-                      <CheckIcon className="text-highlight mt-0.5 size-4 shrink-0" />
+                      <CheckIcon className="text-gold mt-0.5 size-4 shrink-0" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </article>
-              <article className="border-primary rounded-xl border p-6" data-testid="hcm-corporate">
+              <article
+                className="kg-card kg-card-feature text-foreground p-6"
+                data-surface="navy"
+                data-testid="hcm-corporate"
+              >
                 <h3 className="text-title font-semibold">
                   {catalog.corporate.name} · sob consulta
                 </h3>
@@ -297,7 +340,7 @@ export default function KilvoraHcmPage() {
 
       <Section id="servicos" title={page.servicesTitle}>
         <div className="grid gap-6 lg:grid-cols-3">
-          <article className="border-border rounded-xl border p-6">
+          <article className="kg-card p-6">
             <h3 className="text-title font-semibold">Implementação</h3>
             <ul className="mt-4 space-y-4 text-sm">
               {catalog.implementation.map((item) => (
@@ -316,7 +359,7 @@ export default function KilvoraHcmPage() {
               ))}
             </ul>
           </article>
-          <article className="border-border rounded-xl border p-6">
+          <article className="kg-card p-6">
             <h3 className="text-title font-semibold">Migração, formação e consultoria</h3>
             <ul className="divide-border mt-4 divide-y text-sm">
               {catalog.services.map((item) => (
@@ -327,7 +370,7 @@ export default function KilvoraHcmPage() {
               ))}
             </ul>
           </article>
-          <article className="border-border rounded-xl border p-6">
+          <article className="kg-card p-6">
             <h3 className="text-title font-semibold">Recursos opcionais (mensais)</h3>
             <ul className="divide-border mt-4 divide-y text-sm">
               {[...catalog.storage, catalog.testEnvironment].map((item) => (
@@ -459,11 +502,13 @@ export default function KilvoraHcmPage() {
         intro={page.availability}
       >
         <div className="flex flex-wrap gap-3">
-          <LinkButton href={proposalHref} variant="accent" size="lg">
+          <LinkButton href={proposalHref} variant="accent">
             {page.cta.proposal}
+            <UiIcon name="ne" className="size-4" />
           </LinkButton>
-          <LinkButton href={demoHref} variant="inverse" size="lg">
+          <LinkButton href={demoHref} variant="inverse">
             {page.cta.demo}
+            <UiIcon name="next" className="size-4" />
           </LinkButton>
         </div>
       </Section>

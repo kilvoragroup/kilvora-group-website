@@ -85,9 +85,12 @@ describe("design tokens", () => {
   });
 
   it("inclui os tokens de chamada à acção accent e accent-foreground", () => {
-    expect(light["--ds-accent"]).toBe("#f28c28");
-    expect(light["--ds-accent-foreground"]).toBeDefined();
-    expect(light["--ds-primary"]).toBe("#0b1f3a");
+    // Identidade Premium Transversal (WEB-PREMIUM-04): dourado e azul-noite.
+    expect(light["--ds-accent"]).toBe("#ebc272");
+    expect(light["--ds-accent-foreground"]).toBe("#0a1f37");
+    expect(light["--ds-primary"]).toBe("#0c233e");
+    expect(light["--ds-background"]).toBe("#faf9f6");
+    expect(darkMedia["--ds-background"]).toBe("#061629");
   });
 
   for (const [theme, tokens] of [
@@ -102,6 +105,23 @@ describe("design tokens", () => {
       expect(contrast(a!, b!)).toBeGreaterThanOrEqual(min);
     });
   }
+
+  it("a ilha azul-noite mantém texto e anel de foco legíveis em qualquer tema", () => {
+    const navy = values(block('[data-surface="navy"]'));
+    expect(contrast(navy["--ds-foreground"]!, navy["--ds-background"]!)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(
+      contrast(navy["--ds-muted-foreground"]!, navy["--ds-background"]!),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(navy["--ds-muted-foreground"]!, navy["--ds-surface"]!)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(
+      contrast(navy["--ds-primary-foreground"]!, navy["--ds-primary"]!),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(navy["--ds-ring"]!, navy["--ds-background"]!)).toBeGreaterThanOrEqual(3);
+  });
 
   it("superfícies navy usam anel de foco com contraste ≥ 3:1", () => {
     const ring = values(block('[data-tone="inverse"]'))["--ds-ring"]!;

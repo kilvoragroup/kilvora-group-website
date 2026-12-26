@@ -21,12 +21,68 @@ function read(): Theme {
 }
 
 function subscribe(onChange: () => void) {
+  const media = window.matchMedia?.("(prefers-color-scheme: dark)");
   window.addEventListener(EVENT, onChange);
   window.addEventListener("storage", onChange);
+  media?.addEventListener("change", onChange);
   return () => {
     window.removeEventListener(EVENT, onChange);
     window.removeEventListener("storage", onChange);
+    media?.removeEventListener("change", onChange);
   };
+}
+
+function systemDark(): boolean {
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+}
+
+/** Aplica e guarda uma preferência de tema (mesma política do selector completo). */
+export function applyTheme(next: Theme) {
+  try {
+    if (next === "system") localStorage.removeItem(THEME_STORAGE_KEY);
+    else localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // Sem armazenamento: aplica-se só a esta página.
+  }
+  const attribute = themeAttribute(next);
+  if (attribute) document.documentElement.setAttribute("data-theme", attribute);
+  else document.documentElement.removeAttribute("data-theme");
+  window.dispatchEvent(new Event(EVENT));
+}
+
+/** Tema efectivo (Marfim/Azul-noite), resolvendo «automático» pelo dispositivo; null no servidor. */
+function readEffective(): "light" | "dark" {
+  const theme = read();
+  if (theme === "system") return systemDark() ? "dark" : "light";
+  return theme;
+}
+
+export function useEffectiveTheme(): "light" | "dark" | null {
+  return useSyncExternalStore(subscribe, readEffective, () => null);
+}
+
+/**
+ * Botão compacto do cabeçalho (referência Premium Transversal): alterna Marfim ↔ Azul-noite.
+ * A opção «automático» continua no selector completo (menu móvel e áreas de trabalho).
+ */
+export function ThemeSwitch({ labels, className }: { labels: Labels; className?: string }) {
+  const effective = useEffectiveTheme();
+  const toDark = effective !== "dark";
+  const label = `${labels.label}: ${toDark ? labels.dark : labels.light}`;
+  return (
+    <button
+      type="button"
+      onClick={() => applyTheme(toDark ? "dark" : "light")}
+      aria-label={label}
+      title={label}
+      className={cx(
+        "text-gold hover:bg-foreground/10 inline-grid size-9 shrink-0 place-items-center rounded-full",
+        className,
+      )}
+    >
+      {effective === "dark" ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
+    </button>
+  );
 }
 
 /**
@@ -46,18 +102,7 @@ export function ThemeToggle({
 }) {
   const theme = useSyncExternalStore(subscribe, read, () => null);
 
-  const choose = useCallback((next: Theme) => {
-    try {
-      if (next === "system") localStorage.removeItem(THEME_STORAGE_KEY);
-      else localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Sem armazenamento: aplica-se só a esta página.
-    }
-    const attribute = themeAttribute(next);
-    if (attribute) document.documentElement.setAttribute("data-theme", attribute);
-    else document.documentElement.removeAttribute("data-theme");
-    window.dispatchEvent(new Event(EVENT));
-  }, []);
+  const choose = useCallback((next: Theme) => applyTheme(next), []);
 
   const options: { value: Theme; label: string; Icon: typeof SunIcon }[] = [
     { value: "light", label: labels.light, Icon: SunIcon },

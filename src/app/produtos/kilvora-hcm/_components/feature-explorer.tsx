@@ -33,10 +33,10 @@ export function FeatureExplorer({
             aria-pressed={active === category.id}
             onClick={() => setActive(category.id)}
             className={cx(
-              "focus-visible:ring-ring rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none",
+              "focus-visible:ring-ring rounded-lg border px-4 py-2.5 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none motion-reduce:transition-none",
               active === category.id
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-background hover:bg-muted",
+                ? "border-inverse bg-inverse text-inverse-foreground"
+                : "border-border bg-elevated hover:border-gold",
             )}
           >
             {category.label}
@@ -58,21 +58,19 @@ export function FeatureExplorer({
             <li
               key={feature.id}
               className={cx(
-                "bg-background flex flex-col rounded-xl border p-5 transition-shadow motion-reduce:transition-none",
-                expanded ? "border-primary shadow-md" : "border-border",
+                "kg-card flex flex-col p-6 transition-shadow motion-reduce:transition-none",
+                expanded && "border-gold shadow-raised",
               )}
             >
-              <p className="border-highlight text-foreground self-start rounded-sm border px-2 py-0.5 text-xs font-semibold tracking-wide uppercase">
-                {categoryLabel}
-              </p>
-              <h3 className="text-title mt-3 font-semibold">{feature.title}</h3>
+              <p className="kg-tag self-start">{categoryLabel}</p>
+              <h3 className="text-card mt-4 font-bold">{feature.title}</h3>
               <p className="text-muted-foreground mt-2 text-sm text-pretty">{feature.summary}</p>
               <button
                 type="button"
                 aria-expanded={expanded}
                 aria-controls={panelId}
                 onClick={() => setOpen(expanded ? null : feature.id)}
-                className="text-primary focus-visible:ring-ring mt-4 inline-flex items-center gap-1 self-start rounded-sm text-sm font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                className="text-gold focus-visible:ring-ring mt-4 inline-flex items-center gap-1 self-start rounded-sm text-sm font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
               >
                 {expanded ? labels.hide : labels.details}
                 <ChevronDownIcon
@@ -91,7 +89,7 @@ export function FeatureExplorer({
                 <ul className="space-y-1.5">
                   {feature.details.map((detail) => (
                     <li key={detail} className="flex gap-2">
-                      <span aria-hidden="true" className="bg-highlight mt-2 h-0.5 w-3 shrink-0" />
+                      <span aria-hidden="true" className="bg-gold mt-2 h-0.5 w-3 shrink-0" />
                       <span>{detail}</span>
                     </li>
                   ))}

@@ -187,6 +187,10 @@ export const webIssueMessages: Readonly<Record<WebIssue, Text>> = {
     "Use um caminho interno (/…) ou um endereço https.",
   ),
   mediaKey: v("Escolha uma imagem do registo central.", "Escolha uma imagem do registro central."),
+  coverTaken: v(
+    "Esta capa já identifica outro vídeo activo da biblioteca. Retire esse vídeo ou escolha outra capa.",
+    "Esta capa já identifica outro vídeo ativo da biblioteca. Retire esse vídeo ou escolha outra capa.",
+  ),
   position: v("Escolha a posição.", "Escolha a posição."),
   market: "Escolha o mercado.",
   dates: v(

@@ -12,7 +12,8 @@ import { Container } from "./container";
 import { MegaMenu } from "./mega-menu";
 import { getHeaderAccount } from "./header-account";
 import { MobileNav } from "./mobile-nav";
-import { ThemeToggle } from "./theme-toggle";
+import { UiIcon } from "./premium-icons";
+import { ThemeSwitch, ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   // Decidido no servidor (fixado no build): o interruptor não entra no bundle do navegador.
@@ -24,8 +25,12 @@ export function SiteHeader() {
   // Sem backdrop-filter no cabeçalho: criaria um bloco de contenção que anula o
   // `position: fixed` do painel do menu móvel (defeito W2-C).
   return (
-    <header className="border-border bg-background/95 shadow-card sticky top-0 z-40 border-b">
-      <Container className="flex h-16 items-center justify-between gap-4">
+    <header
+      data-surface="navy"
+      data-tone="inverse"
+      className="border-foreground/10 bg-surface text-foreground sticky top-0 z-40 border-b"
+    >
+      <Container className="h-header lg:h-header-lg flex items-center justify-between gap-4">
         <Link href="/" aria-label={`${site.name} — início`} className="shrink-0 rounded-sm">
           <BrandWordmark />
         </Link>
@@ -34,17 +39,23 @@ export function SiteHeader() {
           <MegaMenu items={main} label={common.mainNavigation} overviewLabel={common.overview} />
         </div>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle labels={common.theme} className="max-sm:hidden" data-workspace-visible />
+        <div className="flex items-center gap-2 xl:gap-4">
+          <div data-public-only className="contents">
+            <ThemeSwitch labels={common.theme} className="max-sm:hidden" />
+          </div>
+          <span data-workspace-visible className="hidden">
+            <ThemeToggle labels={common.theme} />
+          </span>
           <div data-public-only className="contents">
             {account ? (
               <AccountLink
                 account={account}
-                className={buttonClasses("ghost", "sm", "max-xl:hidden")}
+                className="hover:text-gold [&_svg]:text-gold inline-flex items-center gap-2 text-sm font-bold max-xl:hidden"
               />
             ) : (
-              <p className="text-muted-foreground hidden items-center gap-2 text-sm xl:flex">
-                <span>{actions.signIn.label}</span>
+              <p className="text-muted-foreground hidden items-center gap-2 text-sm whitespace-nowrap xl:flex">
+                <UiIcon name="user" className="text-gold size-4" />
+                <span className="text-foreground font-bold">{actions.signIn.label}</span>
                 <span className="border-border rounded-full border px-2 py-0.5 text-xs">
                   {common.soon}
                 </span>
@@ -56,6 +67,7 @@ export function SiteHeader() {
               className={buttonClasses("accent", "sm", "max-sm:hidden")}
             >
               {actions.proposal.label}
+              <UiIcon name="ne" className="size-4" />
             </Link>
             <MobileNav
               items={main}
