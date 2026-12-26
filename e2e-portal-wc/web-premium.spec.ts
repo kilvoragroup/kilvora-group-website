@@ -141,9 +141,12 @@ test("WP-01 páginas públicas: FAQ paginada e pesquisável, Academy, relacionam
   await expect(anon.getByText("Em validação").first()).toBeVisible();
 
   await open(anon, "/produtos/kilvora-hcm");
+  // WEB-PREMIUM-04: quatro vistas seleccionáveis; a vista activa amplia-se em <dialog>.
   const gallery = anon.getByTestId("gallery");
-  await expect(gallery.locator("li")).toHaveCount(4);
-  await gallery.getByRole("button").first().click();
+  await expect(gallery.getByRole("button")).toHaveCount(4);
+  await gallery.getByRole("button").nth(1).click();
+  await expect(gallery.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+  await anon.getByRole("button", { name: "Ampliar: Gestão de colaboradores" }).click();
   await expect(anon.locator("dialog[open]")).toBeVisible();
   await anon.keyboard.press("Escape");
   await expect(anon.locator("dialog[open]")).toHaveCount(0);

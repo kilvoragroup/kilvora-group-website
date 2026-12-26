@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { academyLabels, managedAcademyEntries } from "@/components/academy-entries";
 import { FormMessage } from "@/components/form-message";
 import { isPortalEnabled } from "@/config/portal";
+import { academySlots } from "@/content/academy";
 import { portalAuth } from "@/content/portal-auth";
 import { mediaCategoryLabels, productLabels, webPremium } from "@/content/web-premium";
 import { formatDuration } from "@/domain/web/premium";
+import { localAcademyStore } from "@/lib/media-store/academy-local";
 import { requireConsoleStaff } from "@/lib/portal/dal";
 import { adminMedia } from "@/services/web/premium";
 import type { AdminMedia } from "@/services/web/types";
@@ -16,6 +19,8 @@ import { Loading } from "../../../cliente/_components/auth-shell";
 import { t } from "../../../cliente/_lib/text";
 import { ConsoleShell } from "../../_components/console-shell";
 import { saveMediaAction } from "../../web-actions";
+import { AcademyManager } from "./academy-manager";
+import { managerLabels } from "./manager-labels";
 import {
   ContentNav,
   card,
@@ -163,6 +168,16 @@ async function MediaAdmin() {
   return (
     <div className="grid max-w-5xl gap-6">
       <ContentNav current="media" />
+      <AcademyManager
+        cards={managedAcademyEntries(result.value).map(({ entry, record }) => ({
+          entry,
+          record,
+          sort: academySlots.find((slot) => slot.id === entry.slotId)?.sort ?? 100,
+        }))}
+        libraryLabels={academyLabels()}
+        labels={managerLabels()}
+        uploadEnabled={localAcademyStore() !== null}
+      />
       <details className={card}>
         <summary className="cursor-pointer font-semibold">{a.newItem}</summary>
         <ActionForm

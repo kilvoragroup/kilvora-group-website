@@ -52,3 +52,23 @@ Ver `documentacao/engenharia/ux-premium.md`. Acréscimos aos tokens: `--ds-eleva
   `FaqCenter`, `ProductFaq`, `ImageGallery` (lightbox `<dialog>` com teclado), `MediaLibrary`
   (vídeo só após clique, legendas `.vtt`), `RelatedProducts`. Secções sem conteúdo publicado não são
   renderizadas (sem espaços vazios nem conteúdo fictício).
+
+## WEB-PREMIUM-04 — Premium Transversal (2026-12-25, local)
+
+Identidade aprovada pelo proprietário (referência HTML local, SHA-256 `549fe4ae…a4be`, não versionada) aplicada a todo o website:
+
+- Temas **Marfim** (claro) e **Azul-noite** (escuro); política de preferência inalterada (`kg-theme`, sem flash). Tokens revistos em `tokens.css`; tipografia Manrope (`next/font`, OFL).
+- **Ilha azul-noite** `[data-surface="navy"]`: redefine os `--ds-*` localmente (cabeçalho, heróis, faixas, rodapé, diálogos, cartões em destaque). Em CSS usar sempre `var(--ds-*)`, nunca `var(--color-*)` (resolvido em `:root`).
+- Classes de composição em `src/styles/premium.css` (`kg-card`, `kg-tag`, `kg-heading`, `kg-band`, `kg-picture`, `kg-show-grid`, `kg-tour-grid`, `kg-details`, movimento com `prefers-reduced-motion`).
+- Ícones dourados `src/components/premium-icons.tsx` (gerados dos símbolos da referência); componentes `home-hero`, `areas-grid`, `web-plans`, `product-showcase` (galeria com zoom em `<dialog>`), `core-graph` (representação conceptual identificada).
+- Novas imagens ilustrativas POS `pos-visao-geral` e `pos-sectores` (registo em `media.ts`).
+- Divergências deliberadas: conteúdos, menu e catálogos seguem as fontes aprovadas do projecto (não os textos de exemplo da referência); preços, países e planos da referência são ilustrativos.
+
+### WEB-PREMIUM-04.R1 — Academia e contacto público (2026-12-25, local)
+
+- `/academia`: herói azul-noite com fotografia («Conheça os produtos em acção.»), biblioteca «Apresentações e formação» (`academy-library.tsx`, conteúdo em `src/content/academy.ts`) com separadores Todos/Comercial/Formação e seis apresentações ilustrativas. Academia no cabeçalho e no menu móvel.
+- Vínculo estável cartão ↔ vídeo: chave da capa em `web_media.thumbnail_key` (sem migração). Um vídeo publicado com a mesma capa e produto ocupa o lugar do cartão.
+- Gestão só na consola (`/interno/conteudos/media`, `academy-manager.tsx`): ficheiro próprio ou YouTube (validado e normalizado também no servidor), rascunho, publicação com confirmação, substituição e retirada, pela Server Action e RPC existentes.
+- Ficheiros próprios: adaptador LOCAL opt-in (`src/lib/media-store/academy-local.ts`; `KILVORA_LOCAL_MEDIA_UPLOAD=true` + `KILVORA_LOCAL_MEDIA_DIR` fora do repositório; só `next dev`, nunca na Vercel). Importação em `/media/academia/importar` (fora do `proxy`), leitura com Range em `/media/academia/[file]` autorizada pelo estado do registo. Na versão alojada: importação 503 até existir armazenamento seguro aprovado.
+- A CSP global (`default-src 'self'`, sem `media-src blob:`) impede pré-visualizar o ficheiro antes do envio; a pré-visualização é feita após a importação privada. Não alterada.
+- E-mail público central: `contacto.kilvoragroup@gmail.com` (`src/config/contacts.ts`).

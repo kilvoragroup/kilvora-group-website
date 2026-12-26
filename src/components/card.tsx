@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
 
-import { ArrowRightIcon } from "./icons";
+import { Ornament, UiIcon } from "./premium-icons";
 
 type CardProps = {
   title: string;
@@ -31,24 +31,23 @@ export function Card({
   return (
     <article
       className={cx(
-        "group border-border bg-elevated shadow-card relative flex flex-col rounded-xl border p-6",
+        "group kg-card flex flex-col p-6 sm:p-8",
         href &&
-          "hover:border-primary/30 hover:shadow-raised has-[a:focus-visible]:outline-ring transition-[box-shadow,border-color,translate] hover:-translate-y-0.5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+          "kg-card-hover has-[a:focus-visible]:outline-ring has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2",
         className,
       )}
     >
+      <Ornament />
       {icon ? (
-        <span
-          aria-hidden="true"
-          className="bg-secondary text-primary mb-5 inline-flex size-11 items-center justify-center rounded-lg text-xl"
-        >
+        <span aria-hidden="true" className="text-gold mb-6 inline-flex text-5xl">
           {icon}
         </span>
       ) : (
-        <span aria-hidden="true" className="bg-highlight mb-5 block h-0.5 w-8" />
+        <span aria-hidden="true" className="bg-gold mb-6 block h-0.5 w-8" />
       )}
-      {eyebrow && <p className="text-muted-foreground mb-2 text-sm font-medium">{eyebrow}</p>}
-      <Heading className="text-title font-semibold">
+      {href && <UiIcon name="ne" className="kg-arrow absolute top-7 right-6" />}
+      {eyebrow && <p className="kg-tag mb-3">{eyebrow}</p>}
+      <Heading className="text-card font-bold">
         {href ? (
           <Link
             href={href}
@@ -60,11 +59,10 @@ export function Card({
           title
         )}
       </Heading>
-      {description && <p className="text-muted-foreground mt-2 text-pretty">{description}</p>}
-      {children && <div className="mt-4">{children}</div>}
-      {href && (
-        <ArrowRightIcon className="text-muted-foreground group-hover:text-foreground mt-auto size-5 self-end pt-4" />
+      {description && (
+        <p className="text-muted-foreground mt-3 text-sm text-pretty sm:text-base">{description}</p>
       )}
+      {children && <div className="mt-4">{children}</div>}
     </article>
   );
 }

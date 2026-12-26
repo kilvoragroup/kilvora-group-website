@@ -71,7 +71,7 @@ export function PricingSimulator({
   return (
     <div className="grid gap-8 lg:grid-cols-5" data-testid="hcm-simulador">
       <form
-        className="grid content-start gap-4 sm:grid-cols-2 lg:col-span-3"
+        className="kg-card grid content-start gap-4 p-6 sm:grid-cols-2 lg:col-span-3 lg:p-8"
         onSubmit={(e) => e.preventDefault()}
       >
         <fieldset className="sm:col-span-2">
@@ -216,7 +216,8 @@ export function PricingSimulator({
       <section
         aria-labelledby={`${id}-result`}
         aria-live="polite"
-        className="border-border bg-background rounded-xl border p-6 lg:col-span-2 lg:self-start"
+        data-surface="navy"
+        className="kg-result text-foreground rounded-2xl p-6 lg:col-span-2 lg:self-start lg:p-8"
       >
         <h3 id={`${id}-result`} className="text-title font-semibold">
           Estimativa indicativa

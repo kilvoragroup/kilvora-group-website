@@ -25,6 +25,8 @@ describe("navegação principal", () => {
       "Produtos",
       "Soluções",
       "Websites",
+      // WEB-PREMIUM-04.R1: Academia visível no cabeçalho e no menu móvel.
+      "Academia",
       "Parceiros",
       "Sobre",
       "Contactos",

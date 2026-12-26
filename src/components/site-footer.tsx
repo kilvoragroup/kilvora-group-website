@@ -1,15 +1,17 @@
 import Link from "next/link";
 
 import { contacts, isPublic, mailtoHref, publicWhatsapp } from "@/config/contacts";
-import { getNavigation } from "@/config/navigation";
+import { getNavigation, navActions } from "@/config/navigation";
 import { site } from "@/config/site";
 import { getContent } from "@/content";
 
 import { BrandWordmark } from "./brand-wordmark";
+import { buttonClasses } from "./button";
+import { UiIcon } from "./premium-icons";
 import { Container } from "./container";
 
-const footerLink =
-  "text-inverse-muted hover:text-inverse-foreground underline-offset-4 hover:underline";
+const footerLink = "text-muted-foreground hover:text-gold transition-colors";
+const footerHeading = "kg-tag mb-1";
 
 export function SiteFooter() {
   const { main, resources } = getNavigation();
@@ -19,24 +21,25 @@ export function SiteFooter() {
   const pagesLinks = main.filter((item) => !item.children?.length);
 
   return (
-    <footer data-tone="inverse" className="bg-inverse text-inverse-foreground">
-      <div aria-hidden="true" className="flex h-1">
-        <span className="bg-highlight w-2/3" />
-        <span className="bg-accent w-1/3" />
-      </div>
-      <Container className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-5">
-        <div className="lg:col-span-2">
-          <BrandWordmark inverse />
-          <p className="mt-6 font-semibold">{site.signature}</p>
-          <p className="text-inverse-muted mt-2 max-w-sm">{site.tagline}</p>
+    <footer data-surface="navy" data-tone="inverse" className="bg-surface text-foreground">
+      <Container className="grid grid-cols-2 gap-x-6 gap-y-10 pt-11 pb-8 md:grid-cols-3 lg:grid-cols-6">
+        <div className="col-span-2 md:col-span-3 lg:col-span-2">
+          <Link href="/" aria-label={`${site.name} — início`} className="inline-block rounded-sm">
+            <BrandWordmark />
+          </Link>
+          <p className="text-muted-foreground mt-4 max-w-xs text-sm">{site.tagline}</p>
+          <Link href={navActions.proposal.href} className={buttonClasses("accent", "sm", "mt-5")}>
+            {navActions.proposal.label}
+            <UiIcon name="ne" className="size-4" />
+          </Link>
         </div>
 
         {groups.map((group) => (
           <nav key={group.id} aria-labelledby={`rodape-${group.id}`}>
-            <h2 id={`rodape-${group.id}`} className="text-sm font-semibold">
+            <h2 id={`rodape-${group.id}`} className={footerHeading}>
               {group.label}
             </h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <ul className="mt-3 space-y-2.5 text-sm">
               {group.children?.map((child) => (
                 <li key={child.href}>
                   <Link href={child.href} className={footerLink}>
@@ -48,12 +51,12 @@ export function SiteFooter() {
           </nav>
         ))}
 
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-1">
+        <div className="col-span-2 grid gap-10 sm:grid-cols-3 md:col-span-3 lg:col-span-2 lg:grid-cols-2">
           <nav aria-labelledby="rodape-empresa">
-            <h2 id="rodape-empresa" className="text-sm font-semibold">
+            <h2 id="rodape-empresa" className={footerHeading}>
               {common.footer.company}
             </h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <ul className="mt-3 space-y-2.5 text-sm">
               {pagesLinks.map((item) => (
                 <li key={item.id}>
                   <Link href={item.href} className={footerLink}>
@@ -64,10 +67,10 @@ export function SiteFooter() {
             </ul>
           </nav>
           <nav aria-labelledby="rodape-apoio">
-            <h2 id="rodape-apoio" className="text-sm font-semibold">
+            <h2 id="rodape-apoio" className={footerHeading}>
               Apoio
             </h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <ul className="mt-3 space-y-2.5 text-sm">
               {resources.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={footerLink}>
@@ -78,8 +81,8 @@ export function SiteFooter() {
             </ul>
           </nav>
           <div>
-            <h2 className="text-sm font-semibold">{common.footer.contact}</h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <h2 className={footerHeading}>{common.footer.contact}</h2>
+            <ul className="mt-3 space-y-2.5 text-sm">
               {isPublic(contacts.email) && (
                 <li>
                   <a href={mailtoHref()} className={`${footerLink} break-all`}>
@@ -103,12 +106,15 @@ export function SiteFooter() {
           </div>
         </div>
       </Container>
-      <div className="border-inverse-foreground/15 border-t">
-        <Container className="text-inverse-muted flex flex-col gap-2 py-6 text-sm sm:flex-row sm:justify-between">
+      <Container>
+        <div className="border-foreground/20 text-muted-foreground flex flex-col gap-2 border-t py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>© {common.footer.rights}</p>
-          <p>{common.footer.provisionalBrand}</p>
-        </Container>
-      </div>
+          <a href="#conteudo" className="hover:text-gold inline-flex items-center gap-3">
+            Voltar ao topo
+            <UiIcon name="ne" className="size-4 -rotate-45" />
+          </a>
+        </div>
+      </Container>
     </footer>
   );
 }

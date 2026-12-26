@@ -6,11 +6,11 @@ import { contacts, isPublic, mailtoHref, publicWhatsapp, whatsappHref } from "./
 
 describe("contactos", () => {
   it("o email institucional aprovado é público", () => {
-    expect(contacts.email.value).toBe("admin.kilvoragroup@gmail.com");
+    expect(contacts.email.value).toBe("contacto.kilvoragroup@gmail.com");
     expect(isPublic(contacts.email)).toBe(true);
-    expect(mailtoHref()).toBe("mailto:admin.kilvoragroup@gmail.com");
+    expect(mailtoHref()).toBe("mailto:contacto.kilvoragroup@gmail.com");
     expect(mailtoHref("Pedido de proposta")).toBe(
-      "mailto:admin.kilvoragroup@gmail.com?subject=Pedido%20de%20proposta",
+      "mailto:contacto.kilvoragroup@gmail.com?subject=Pedido%20de%20proposta",
     );
   });
 

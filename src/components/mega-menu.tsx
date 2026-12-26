@@ -7,8 +7,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { activeState, type ResolvedNavItem } from "@/config/navigation";
 import { cx } from "@/lib/cx";
 
-import { Container } from "./container";
 import { ChevronDownIcon } from "./icons";
+import { UiIcon } from "./premium-icons";
 
 type MegaMenuProps = {
   items: ResolvedNavItem[];
@@ -17,7 +17,7 @@ type MegaMenuProps = {
 };
 
 const linkBase =
-  "inline-flex h-10 items-center gap-1 rounded-md px-3 text-sm font-medium transition-colors motion-reduce:transition-none hover:bg-muted";
+  "inline-flex h-10 items-center gap-1.5 text-sm font-medium transition-colors motion-reduce:transition-none hover:text-gold";
 
 /** Navegação principal desktop com painéis (padrão «disclosure»). */
 export function MegaMenu({ items, label, overviewLabel }: MegaMenuProps) {
@@ -54,7 +54,7 @@ export function MegaMenu({ items, label, overviewLabel }: MegaMenuProps) {
 
   return (
     <nav ref={navRef} aria-label={label} className="hidden lg:block">
-      <ul className="flex items-center gap-1">
+      <ul className="flex items-center gap-3 xl:gap-8">
         {items.map((item) => {
           const state = activeState(pathname, item.href);
           const children = item.children ?? [];
@@ -65,11 +65,7 @@ export function MegaMenu({ items, label, overviewLabel }: MegaMenuProps) {
                 <Link
                   href={item.href}
                   aria-current={state === "page" ? "page" : undefined}
-                  className={cx(
-                    linkBase,
-                    state &&
-                      "text-primary decoration-highlight underline decoration-2 underline-offset-8",
-                  )}
+                  className={cx(linkBase, state && "text-gold")}
                 >
                   {item.label}
                 </Link>
@@ -82,6 +78,7 @@ export function MegaMenu({ items, label, overviewLabel }: MegaMenuProps) {
           return (
             <li
               key={item.id}
+              className="relative"
               // Fecha o painel quando o foco sai do item (botão + painel).
               onBlur={(event) => {
                 if (open && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -97,12 +94,12 @@ export function MegaMenu({ items, label, overviewLabel }: MegaMenuProps) {
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setOpenId(open ? null : item.id)}
-                className={cx(linkBase, (open || state) && "bg-muted", state && "text-primary")}
+                className={cx(linkBase, (open || state) && "text-gold")}
               >
                 {item.label}
                 <ChevronDownIcon
                   className={cx(
-                    "size-4 transition-transform motion-reduce:transition-none",
+                    "text-gold size-3.5 transition-transform motion-reduce:transition-none",
                     open && "rotate-180",
                   )}
                 />
@@ -111,49 +108,45 @@ export function MegaMenu({ items, label, overviewLabel }: MegaMenuProps) {
               <div
                 id={panelId}
                 hidden={!open}
-                className="border-border bg-background absolute inset-x-0 top-full border-y shadow-lg"
+                className="border-gold/35 bg-background shadow-float absolute top-full -left-6 mt-1 w-80 rounded-2xl border p-2"
               >
-                <Container className="grid grid-cols-4 gap-8 py-8">
-                  <div className="col-span-1">
-                    <p className="text-title font-semibold">{item.label}</p>
-                    {item.description && (
-                      <p className="text-muted-foreground mt-1 text-sm">{item.description}</p>
-                    )}
-                    <Link
-                      href={item.href}
-                      onNavigate={close}
-                      aria-current={state === "page" ? "page" : undefined}
-                      className="text-primary mt-4 inline-flex text-sm font-semibold underline-offset-4 hover:underline"
-                    >
-                      {overviewLabel}
-                    </Link>
-                  </div>
-                  <ul className="col-span-3 grid grid-cols-2 gap-2 xl:grid-cols-3">
-                    {children.map((child) => {
-                      const childState = activeState(pathname, child.href);
-                      return (
-                        <li key={child.href}>
-                          <Link
-                            href={child.href}
-                            onNavigate={close}
-                            aria-current={childState === "page" ? "page" : undefined}
-                            className={cx(
-                              "hover:bg-muted block rounded-md p-3 transition-colors motion-reduce:transition-none",
-                              childState && "bg-muted",
-                            )}
-                          >
-                            <span className="block font-semibold">{child.label}</span>
+                <ul>
+                  {children.map((child) => {
+                    const childState = activeState(pathname, child.href);
+                    return (
+                      <li key={child.href}>
+                        <Link
+                          href={child.href}
+                          onNavigate={close}
+                          aria-current={childState === "page" ? "page" : undefined}
+                          className={cx(
+                            "hover:bg-foreground/5 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none",
+                            childState && "bg-foreground/5",
+                          )}
+                        >
+                          <span className="min-w-0">
+                            <span className="block">{child.label}</span>
                             {child.description && (
-                              <span className="text-muted-foreground mt-0.5 block text-sm">
+                              <span className="text-muted-foreground mt-0.5 block text-xs font-normal">
                                 {child.description}
                               </span>
                             )}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </Container>
+                          </span>
+                          <UiIcon name="next" className="text-gold ml-auto size-4" />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <Link
+                  href={item.href}
+                  onNavigate={close}
+                  aria-current={state === "page" ? "page" : undefined}
+                  className="border-foreground/15 text-gold mt-1 flex items-center justify-between border-t px-3 py-3 text-sm font-bold"
+                >
+                  {overviewLabel} · {item.label}
+                  <UiIcon name="ne" className="size-4" />
+                </Link>
               </div>
             </li>
           );

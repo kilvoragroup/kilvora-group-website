@@ -89,6 +89,24 @@ export const media = {
     kind: "ilustrativa",
     source: "Docs/UX-PREMIUM/Painel de Vendas Kilvora POS.png",
   },
+  posVisaoGeral: {
+    id: "pos-visao-geral",
+    widths: [1600, 800],
+    width: 1600,
+    height: 900,
+    alt: "Ilustração da visão geral do Kilvora POS com vendas, categorias, alertas e movimentos de stock (dados fictícios).",
+    kind: "ilustrativa",
+    source: "Referência WEB-PREMIUM-04 (KILVORA-WEB-Premium-Transversal.html, vista POS 1)",
+  },
+  posSectores: {
+    id: "pos-sectores",
+    widths: [1600, 800],
+    width: 1600,
+    height: 900,
+    alt: "Ilustração de exemplos de aplicação do Kilvora POS no comércio, na restauração e nos serviços (conceito, dados fictícios).",
+    kind: "ilustrativa",
+    source: "Referência WEB-PREMIUM-04 (KILVORA-WEB-Premium-Transversal.html, vista POS 4)",
+  },
 } as const satisfies Record<string, MediaAsset>;
 
 export type MediaKey = keyof typeof media;

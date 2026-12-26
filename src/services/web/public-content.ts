@@ -73,6 +73,16 @@ export async function getPublicMedia(product: WebProduct | null): Promise<MediaI
   return toMediaList(data);
 }
 
+/**
+ * WEB-PREMIUM-04.R1 — Leitura SEM cache para autorizar a entrega de um vídeo próprio: só um
+ * registo publicado e público (estado actual, não o da cache) é servido a visitantes.
+ */
+export async function isPublishedPublicMedia(url: string): Promise<boolean> {
+  if (!isWebDynamicContentEnabled()) return false;
+  const data = await call("web_public_media", { p_product: null });
+  return data ? toMediaList(data).some((item) => item.url === url) : false;
+}
+
 export async function getFaqOverlay(): Promise<FaqOverlay> {
   "use cache";
   cacheLife("minutes");

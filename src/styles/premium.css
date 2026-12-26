@@ -1,0 +1,417 @@
+/*
+ * Identidade Premium Transversal (WEB-PREMIUM-04): componentes visuais partilhados.
+ * Reproduz a referência aprovada (KILVORA-WEB-Premium-Transversal.html) com os tokens de
+ * src/styles/tokens.css. Os componentes React só usam estas classes e utilitários semânticos.
+ */
+
+@layer components {
+  /* Rótulo de secção com filete (bronze no Marfim, dourado no Azul-noite e superfícies navy) */
+  .kg-tag {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--text-tag);
+    line-height: var(--text-tag--line-height);
+    font-weight: 700;
+    letter-spacing: var(--tracking-tag);
+    text-transform: uppercase;
+    color: var(--ds-gold);
+  }
+  .kg-tag::before {
+    content: "";
+    display: block;
+    width: 2rem;
+    height: 2px;
+    flex-shrink: 0;
+    background: currentColor;
+  }
+
+  /* Títulos da identidade: tracking apertado e equilíbrio de linhas */
+  .kg-heading {
+    font-weight: 700;
+    letter-spacing: -0.047em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .kg-heading em,
+  .kg-em {
+    font-style: normal;
+    color: var(--ds-gold);
+  }
+
+  /* Chamada à acção dourada */
+  .kg-gold {
+    background-image: var(--gold-gradient);
+    box-shadow: 0 6px 24px rgb(66 39 2 / 0.075);
+  }
+  .kg-lift {
+    transition:
+      transform 0.25s,
+      filter 0.25s,
+      box-shadow 0.25s;
+  }
+  .kg-lift:hover {
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.13);
+  }
+
+  /* Iconografia */
+  .kg-art {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    color: var(--ds-gold);
+    flex-shrink: 0;
+  }
+  .kg-ui {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+  .kg-lit {
+    fill: rgb(241 197 100 / 0.21);
+    stroke: #b47a10;
+  }
+  :root[data-theme="dark"] .kg-lit,
+  [data-surface="navy"] .kg-lit,
+  .kg-night .kg-lit {
+    stroke: #ffe7ae;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .kg-lit {
+      stroke: #ffe7ae;
+    }
+  }
+  .kg-orn {
+    position: absolute;
+    z-index: -1;
+    width: 190px;
+    height: 140px;
+    right: -30px;
+    top: -6px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.7;
+    color: #ba8e39;
+    opacity: 0.22;
+    pointer-events: none;
+  }
+
+  /* Cartão de área / módulo / plano: brilho dourado, ornamento e elevação ao passar */
+  .kg-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--ds-border);
+    background-color: var(--ds-elevated);
+    box-shadow: var(--elevation-sm);
+    text-align: left;
+  }
+  .kg-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--card-glow);
+  }
+  .kg-card-hover {
+    transition:
+      transform 0.28s,
+      border-color 0.28s,
+      box-shadow 0.28s;
+  }
+  .kg-card-hover:hover,
+  .kg-card-hover:focus-within {
+    border-color: #bd9145;
+    transform: translateY(-5px);
+    box-shadow: var(--elevation-md);
+  }
+  .kg-card-hover:hover .kg-arrow {
+    transform: translate(3px, -3px);
+  }
+  .kg-arrow {
+    transition: transform 0.25s;
+    color: var(--ds-gold);
+  }
+  :root[data-theme="dark"] .kg-card,
+  [data-surface="navy"] .kg-card,
+  .kg-night .kg-card {
+    background-image: var(--card-night);
+    border-color: rgb(185 155 98 / 0.35);
+  }
+  :root[data-theme="dark"] .kg-card-hover:hover,
+  [data-surface="navy"] .kg-card-hover:hover,
+  .kg-night .kg-card-hover:hover {
+    border-color: #dfbd71;
+  }
+  :root[data-theme="dark"] .kg-orn,
+  [data-surface="navy"] .kg-orn,
+  .kg-night .kg-orn {
+    color: var(--ds-gold);
+    opacity: 0.38;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .kg-card {
+      background-image: var(--card-night);
+      border-color: rgb(185 155 98 / 0.35);
+    }
+    :root:not([data-theme="light"]) .kg-orn {
+      color: var(--ds-gold);
+      opacity: 0.38;
+    }
+  }
+  .kg-card-feature {
+    background-image: linear-gradient(135deg, #143253, #081b35);
+    border-color: #c79947;
+    box-shadow: 0 17px 35px rgb(5 33 66 / 0.125);
+  }
+
+  /* Cartão de produto com imagem emoldurada */
+  .kg-promo {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--ds-border);
+    background-color: var(--ds-elevated);
+    box-shadow: var(--elevation-sm);
+    transition:
+      translate 0.3s,
+      border-color 0.3s;
+  }
+  .kg-promo:hover {
+    translate: 0 -4px;
+    border-color: #c79336;
+  }
+  .kg-picture {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    aspect-ratio: 1.94;
+    overflow: hidden;
+    background: var(--picture-glow), #081d36;
+  }
+  .kg-picture > picture,
+  .kg-picture > img {
+    width: 88%;
+    translate: 0 8%;
+    transition: translate 0.4s;
+  }
+  .kg-picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 3px solid #152b44;
+    border-bottom: 0;
+    outline: 1px solid rgb(239 205 126 / 0.5);
+    border-radius: 9px 9px 0 0;
+    box-shadow: 0 0 22px rgb(0 19 38 / 0.33);
+  }
+  .kg-promo:hover .kg-picture > picture {
+    translate: 0 3%;
+  }
+
+  /* Ecrã emoldurado (hero de produto, visita guiada) */
+  .kg-screen img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 5px solid #132238;
+    outline: 1px solid rgb(255 223 149 / 0.74);
+    border-radius: 14px;
+    box-shadow: 0 25px 60px rgb(0 0 0 / 0.4);
+  }
+  .kg-screen-sm img {
+    border-width: 3px;
+    outline-color: #bd9249;
+  }
+  .kg-zoom {
+    position: absolute;
+    bottom: 13px;
+    right: 13px;
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    background: rgb(7 28 55 / 0.9);
+    color: #f4ce7e;
+    box-shadow: 0 0 0 1px rgb(239 205 126 / 0.58);
+    transition: transform 0.2s;
+  }
+  .kg-zoomable:hover .kg-zoom {
+    transform: scale(1.12);
+  }
+
+  /* Grelhas da vitrine de produto (proporções da referência) */
+  @media (min-width: 64rem) {
+    .kg-show-grid {
+      grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+      gap: 4.4%;
+    }
+    .kg-tour-grid {
+      grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
+      gap: 5%;
+    }
+  }
+  /* Diálogos de edição: margem visível acima e abaixo em qualquer ecrã. */
+  .kg-modal {
+    max-height: calc(100dvh - 2rem);
+  }
+  .kg-lightbox-img {
+    max-height: 78dvh;
+  }
+
+  /* Gráfico conceptual do Kilvora Core */
+  .kg-coregraph {
+    width: 100%;
+    border-radius: 14px;
+    background: var(--core-glow);
+    color: #f6ce80;
+  }
+
+  .kg-coregraph .kg-art {
+    color: #f5ce7a;
+    stroke-width: 1.8;
+  }
+  .kg-coregraph .kg-lit {
+    stroke: #ffe7ae;
+  }
+
+  /* Hero: fotografia, véus, fitas douradas */
+  .kg-photo {
+    animation: kg-move 19s ease-in-out infinite alternate;
+    object-position: center 55%;
+  }
+  .kg-veil-home {
+    background: var(--hero-overlay);
+  }
+  .kg-veil-product {
+    background: var(--hero-overlay-product);
+  }
+  .kg-veil-page {
+    background: var(--hero-overlay-page);
+  }
+  .kg-ribbons {
+    fill: none;
+    stroke-width: 1;
+    opacity: 0.88;
+  }
+  .kg-ribbons circle {
+    animation: kg-drift 12s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 5px #ffbc4c);
+  }
+  .kg-paused *,
+  .kg-paused {
+    animation-play-state: paused !important;
+  }
+  .kg-rise {
+    animation: kg-reveal 0.3s both;
+  }
+  @keyframes kg-move {
+    to {
+      transform: scale(1.07);
+    }
+  }
+  @keyframes kg-drift {
+    from {
+      offset-distance: 15%;
+    }
+    to {
+      offset-distance: 95%;
+    }
+  }
+  @keyframes kg-reveal {
+    from {
+      opacity: 0.2;
+      translate: 0 7px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @media (max-width: 790px) {
+    .kg-ribbons {
+      opacity: 0.5;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kg-photo,
+    .kg-rise {
+      animation: none;
+    }
+    .kg-ribbons circle,
+    .kg-motion {
+      display: none;
+    }
+    .kg-card-hover:hover,
+    .kg-promo:hover,
+    .kg-lift:hover {
+      transform: none;
+      translate: none;
+    }
+  }
+
+  /* Separadores do destaque (hero) */
+  .kg-ctrl button[aria-pressed="true"] {
+    border-color: var(--ds-gold);
+    color: var(--ds-foreground);
+    font-weight: 700;
+  }
+
+  /* Faixa azul-noite com brilho */
+  .kg-band {
+    background: var(--band-glow), var(--ds-background);
+  }
+  .kg-campaign {
+    background: radial-gradient(ellipse at 95% 40%, #224265, transparent 52%), #071d36;
+  }
+  .kg-peek img {
+    border-radius: 12px;
+    border: 4px solid #06152b;
+    outline: 1px solid rgb(255 255 255 / 0.37);
+    box-shadow: 0 12px 50px rgb(0 0 0 / 0.4);
+    transition: transform 0.3s;
+  }
+  .kg-peek:hover img {
+    transform: translateY(-14px);
+  }
+  .kg-result {
+    background: var(--result-gradient);
+  }
+
+  /* Perguntas frequentes: «+» bronze e pergunta aberta destacada */
+  .kg-details > summary {
+    list-style: none;
+  }
+  .kg-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .kg-details > summary::after {
+    content: "+";
+    color: var(--ds-gold);
+    font-size: 1.45rem;
+    line-height: 1.2;
+    font-weight: 400;
+  }
+  .kg-details[open] > summary {
+    color: var(--ds-gold);
+  }
+  .kg-details[open] > summary::after {
+    content: "\2212";
+  }
+}

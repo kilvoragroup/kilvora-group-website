@@ -3,6 +3,13 @@ import { cx } from "@/lib/cx";
 
 import { LinkButton } from "./button";
 import { CheckIcon, MinusIcon } from "./icons";
+import { type ArtIconName, ArtIcon, Ornament } from "./premium-icons";
+
+const icons: Record<string, ArtIconName> = {
+  starter: "web",
+  business: "chart",
+  premium: "diamond",
+};
 
 type Plan = Content["websites"]["plans"][number];
 
@@ -18,18 +25,23 @@ export function PricingCard({ plan, ctaLabel, ctaHref, featured = false }: Prici
   return (
     <article
       aria-labelledby={headingId}
+      data-surface={featured ? "navy" : undefined}
       className={cx(
-        "bg-background flex flex-col rounded-xl border p-6 sm:p-8",
-        featured ? "border-primary ring-primary ring-1" : "border-border",
+        "kg-card flex flex-col p-6 sm:p-8",
+        featured && "kg-card-feature text-foreground",
       )}
     >
+      <Ornament />
       <header>
-        <h3 id={headingId} className="text-title font-semibold">
+        <ArtIcon name={icons[plan.id] ?? "web"} className="mb-5 size-13" />
+        <h3 id={headingId} className="kg-heading text-3xl">
           {plan.name}
         </h3>
         <p className="text-muted-foreground">{plan.subtitle}</p>
         <p className="mt-6">
-          <span className="text-heading font-semibold tabular-nums">{formatKz(plan.priceKz)}</span>
+          <span className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+            {formatKz(plan.priceKz)}
+          </span>
         </p>
         <p className="text-muted-foreground text-sm">Preço de desenvolvimento · Angola</p>
         <p className="mt-4 text-pretty">{plan.audience}</p>
@@ -57,7 +69,7 @@ export function PricingCard({ plan, ctaLabel, ctaHref, featured = false }: Prici
       <ul className="mt-3 space-y-2 text-sm">
         {plan.includes.map((item) => (
           <li key={item} className="flex gap-2">
-            <CheckIcon className="text-highlight mt-0.5 size-4 shrink-0" />
+            <CheckIcon className="text-gold mt-0.5 size-4 shrink-0" />
             <span>{item}</span>
           </li>
         ))}
@@ -74,7 +86,7 @@ export function PricingCard({ plan, ctaLabel, ctaHref, featured = false }: Prici
       </ul>
 
       <div className="mt-auto pt-8">
-        <LinkButton href={ctaHref} variant={featured ? "accent" : "primary"} className="w-full">
+        <LinkButton href={ctaHref} variant={featured ? "accent" : "ink"} className="w-full">
           {ctaLabel}
         </LinkButton>
       </div>

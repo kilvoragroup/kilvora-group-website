@@ -5,10 +5,12 @@ import { redirect } from "next/navigation";
 
 import { clientRoutes } from "@/config/navigation";
 import { site } from "@/config/site";
+import { academySlots } from "@/content/academy";
 import { faqAreas, faqCategories } from "@/content/faq/types";
 import { resolve, type Text } from "@/content/types";
 import { webIssueMessages, webPremium } from "@/content/web-premium";
 import { mapPortalError } from "@/domain/portal/errors";
+import { academyCoverConflict } from "@/domain/web/academy";
 import {
   parseCampaign,
   parseFaq,
@@ -17,10 +19,13 @@ import {
   parseModeration,
   type WebIssues,
 } from "@/domain/web/premium";
+import { ACADEMY_VIDEO_URL } from "@/domain/web/media-upload";
+import { academyVideoExists, localAcademyStore } from "@/lib/media-store/academy-local";
 import { checkStaffAccess, consolePaths } from "@/lib/portal/dal";
 import { assertPortalEnabled } from "@/lib/portal/portal-guard";
 import type { Failure } from "@/services/portal/client-portal";
 import {
+  adminMedia,
   moderateReview,
   saveCampaign,
   saveFaq,
@@ -125,6 +130,30 @@ export async function saveMediaAction(
   const parsed = parseMedia(sent);
   if (!parsed.ok) return issuesState(parsed.issues, sent);
   const { id, version, data } = parsed.value;
+  // WEB-PREMIUM-04.R1: um vídeo importado (/media/academia/<id>) tem de existir no armazenamento
+  // aprovado; sem armazenamento (versão alojada) o registo é recusado, nunca simulado.
+  if (ACADEMY_VIDEO_URL.test(data.url)) {
+    const store = localAcademyStore();
+    if (!store || !(await academyVideoExists(store, data.url)))
+      return issuesState({ url: "url" }, sent);
+  }
+  // WEB-PREMIUM-04.R1: a capa de um cartão da Academia só pode estar ligada a um vídeo activo.
+  const existing = await adminMedia();
+  if (!existing.ok) return failureState(existing, sent);
+  if (
+    academyCoverConflict(
+      {
+        id,
+        kind: data.kind,
+        thumbnailKey: data.thumbnail_key,
+        product: data.product,
+        status: data.status,
+      },
+      existing.value,
+      academySlots.map((slot) => slot.id),
+    )
+  )
+    return issuesState({ thumbnail_key: "coverTaken" }, sent);
   return finish(sent, () => saveMedia(id, data, version));
 }
 
