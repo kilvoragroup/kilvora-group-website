@@ -30,12 +30,17 @@ db <<'SQL'
 begin;
 do $guard$
 begin
+  if (select count(*) from private.staff_provisioning) <> 1 or not exists (
+      select 1 from private.staff_provisioning where email_normalized = 'ci-bs0@example.test' and expires_at > now()
+  ) then
+    raise exception 'M12 CI: esperava o convite sintético da prova BS-0';
+  end if;
   if exists (select from private.web_media) or exists (select from private.system_bootstrap) then
     raise exception 'M12 CI: base não vazia';
   end if;
 end
 $guard$;
-\set c_adm  '{"sub":"a1000000-0000-4000-8000-0000000000ad","role":"authenticated","aal":"aal2","email":"web-adm@example.test"}'
+\set c_adm  '{"sub":"a1000000-0000-4000-8000-0000000000ad","role":"authenticated","aal":"aal2","email":"ci-bs0@example.test"}'
 create function pg_temp.new_user(p_id uuid, p_email text, p_meta jsonb default '{}'::jsonb, p_invited boolean default false)
   returns void language plpgsql as $fn$
 begin
@@ -81,9 +86,8 @@ begin
 end
 $fn$;
 
-insert into private.staff_provisioning (email_normalized, expires_at)
-  values ('web-adm@example.test', now() + interval '72 hours');
-select pg_temp.new_user('a1000000-0000-4000-8000-0000000000ad', 'web-adm@example.test', '{"full_name":"Admin WEB"}', true);
+-- Consumir o único convite sintético deixado pela prova BS-0, sem o duplicar.
+select pg_temp.new_user('a1000000-0000-4000-8000-0000000000ad', 'ci-bs0@example.test', '{"full_name":"Admin WEB"}', true);
 insert into private.audit_log (action, entity_type, entity_id, after)
   values ('bootstrap_admin_granted', 'user_role', 'a1000000-0000-4000-8000-0000000000ad', '{"method":"teste"}');
 insert into public.user_roles (user_id, role) values ('a1000000-0000-4000-8000-0000000000ad', 'admin');
@@ -111,6 +115,7 @@ select pg_advisory_xact_lock(1204, 1);
 do $wait$
 begin
   for i in 1..300 loop
+    perform pg_stat_clear_snapshot();
     if exists (select 1 from pg_stat_activity where application_name = 'm12_second'
                and pg_backend_pid() = any(pg_blocking_pids(pid))) then
       return;
